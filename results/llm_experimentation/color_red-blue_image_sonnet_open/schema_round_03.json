@@ -1,0 +1,24 @@
+{
+  "approach": "Encode Pokemon by color profile focusing on three groups: (1) blue/water/cool dominant, (2) fire/warm/red-orange dominant, (3) neutral/earth/other. Add a dimension specifically for 'has significant blue' even if mixed with dark colors. Boost blue signal and add cool-dominant binary flag more sensitively.",
+  "instructions": "Look at the item image carefully. Determine the dominant colors. Score each:\n1. Red dominance: how much red/crimson color? (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n2. Orange dominance: how much orange color? (0-4)\n3. Yellow/gold dominance: how much yellow or gold? (0-4)\n4. Blue dominance: how much blue (any shade of blue including dark navy, steel blue)? (0-4)\n5. Cyan/light-blue dominance: how much cyan or light blue? (0-4)\n6. Green dominance: how much green? (0-4)\n7. White/light gray dominance: how much white or light gray? (0-4)\n8. Brown/dark-orange dominance: how much brown? (0-4)\n9. Purple/violet/pink dominance: how much purple, violet, or pink? (0-4)\n10. Black/dark dominance: how much black or very dark color? (0-4)\n11. Total warm score: red*2 + orange*1.5 + yellow*0.5 (compute this)\n12. Total cool score: blue*2.5 + cyan*2 + white*0.3 (compute this)\n13. Is blue+cyan > 3? (1=yes, 0=no)\n14. Is red+orange > 4? (1=yes, 0=no)\n15. Cool minus warm shifted: (cool_score - warm_score), clamped to -10 to 10, then add 10 to get 0-20\n16. Blue is a notable color (blue >= 2)? Score: blue*3 to emphasize blue Pokemon",
+  "outputs": [
+    "red dominance 0-4",
+    "orange dominance 0-4",
+    "yellow/gold dominance 0-4",
+    "blue dominance 0-4",
+    "cyan/light-blue dominance 0-4",
+    "green dominance 0-4",
+    "white/light-gray dominance 0-4",
+    "brown dominance 0-4",
+    "purple/pink dominance 0-4",
+    "black/dark dominance 0-4",
+    "total warm score",
+    "total cool score",
+    "blue+cyan > 3 (1=yes)",
+    "red+orange > 4 (1=yes)",
+    "cool minus warm shifted 0-20",
+    "blue emphasis (blue*3)"
+  ],
+  "reference_items": [],
+  "notes": "Testing boosted blue signal for item_080 which is dark but has blue elements"
+}

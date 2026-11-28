@@ -1,0 +1,20 @@
+{
+  "approach": "Encode Pokemon primarily by their dominant color temperature: warm (red/orange/yellow/fire tones) vs cool (blue/purple/white/ice tones) vs neutral (green/brown/gray). This seems to be the key grouping criterion based on hints - item_249 (blue/white) and item_033 (deep blue) should cluster together, away from all the warm-colored fire/bug/bird Pokemon.",
+  "instructions": "Look at the item image carefully. Determine the overall color temperature and dominant visual appearance. Produce these numeric values:\n1. Warm color dominance: how much red/orange/yellow/fire colors dominate the image (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n2. Cool color dominance: how much blue/purple/cyan/white/ice colors dominate (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n3. Neutral/dark dominance: how much green/brown/gray/black dominates (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n4. Is the Pokemon primarily blue or cyan colored? (1=yes, 0=no)\n5. Is the Pokemon primarily red or orange colored? (1=yes, 0=no)\n6. Is the Pokemon primarily yellow or gold colored? (1=yes, 0=no)\n7. Is the Pokemon primarily green colored? (1=yes, 0=no)\n8. Is the Pokemon primarily white or light gray? (1=yes, 0=no)\n9. Is the Pokemon primarily purple or dark purple? (1=yes, 0=no)\n10. Is the Pokemon primarily brown or dark brown? (1=yes, 0=no)\n11. Is the Pokemon primarily black or very dark? (1=yes, 0=no)\n12. Cool-warm ratio: assign 10 if mainly cool/blue, 5 if mixed, 0 if mainly warm/red",
+  "outputs": [
+    "warm color dominance 0-4",
+    "cool color dominance 0-4",
+    "neutral/dark dominance 0-4",
+    "primarily blue/cyan (1=yes)",
+    "primarily red/orange (1=yes)",
+    "primarily yellow/gold (1=yes)",
+    "primarily green (1=yes)",
+    "primarily white/light (1=yes)",
+    "primarily purple (1=yes)",
+    "primarily brown (1=yes)",
+    "primarily black/dark (1=yes)",
+    "cool-warm ratio: 10=cool, 5=mixed, 0=warm"
+  ],
+  "reference_items": [],
+  "notes": "Testing color temperature as main grouping axis"
+}

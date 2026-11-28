@@ -1,0 +1,10 @@
+{
+  "approach": "Score Pokemon by dominant warm vs cool/dark color. Warm = orange, red, brown, yellow, pink, cream. Cool/dark = navy blue, dark blue, black, steel gray, dark purple. Use two dimensions: warm color score and cool/dark color score.",
+  "instructions": "Look at the item image. Score on two dimensions: (1) Warm color score 0-10: how much the Pokemon is dominated by warm colors (orange, red, brown, yellow, cream, pink/warm-pink). 10 = almost entirely warm colored, 0 = no warm colors at all. (2) Cool/dark color score 0-10: how much the Pokemon is dominated by cool or dark colors (dark navy blue, dark blue-black, steel gray, dark purple, black). 10 = almost entirely cool/dark colored, 0 = no cool/dark colors.",
+  "outputs": [
+    "warm color dominance score (0-10, 10=very warm/orange/red/brown)",
+    "cool/dark color dominance score (0-10, 10=very dark navy/blue-black/steel)"
+  ],
+  "reference_items": [],
+  "notes": "Testing warm vs cool/dark color temperature as the primary grouping criterion."
+}

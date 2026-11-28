@@ -1,0 +1,1553 @@
+[
+  {
+    "round": 1,
+    "anchor_index": 82,
+    "anon_id": "item_249",
+    "name": "Meditite",
+    "target_label": "blue",
+    "target_cluster": 5,
+    "changes": {
+      "approach": "Encode Pokemon primarily by their dominant color temperature: warm (red/orange/yellow/fire tones) vs cool (blue/purple/white/ice tones) vs neutral (green/brown/gray). This seems to be the key grouping criterion based on hints - item_249 (blue/white) and item_033 (deep blue) should cluster together, away from all the warm-colored fire/bug/bird Pokemon.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.75,
+        "new": 0.75
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 1.0,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Encode Pokemon primarily by their dominant color temperature: warm (red/orange/yellow/fire tones) vs cool (blue/purple/white/ice tones) vs neutral (green/brown/gray). This seems to be the key grouping criterion based on hints - item_249 (blue/white) and item_033 (deep blue) should cluster together, away from all the warm-colored fire/bug/bird Pokemon.",
+            "instructions": "Look at the item image carefully. Determine the overall color temperature and dominant visual appearance. Produce these numeric values:\n1. Warm color dominance: how much red/orange/yellow/fire colors dominate the image (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n2. Cool color dominance: how much blue/purple/cyan/white/ice colors dominate (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n3. Neutral/dark dominance: how much green/brown/gray/black dominates (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n4. Is the Pokemon primarily blue or cyan colored? (1=yes, 0=no)\n5. Is the Pokemon primarily red or orange colored? (1=yes, 0=no)\n6. Is the Pokemon primarily yellow or gold colored? (1=yes, 0=no)\n7. Is the Pokemon primarily green colored? (1=yes, 0=no)\n8. Is the Pokemon primarily white or light gray? (1=yes, 0=no)\n9. Is the Pokemon primarily purple or dark purple? (1=yes, 0=no)\n10. Is the Pokemon primarily brown or dark brown? (1=yes, 0=no)\n11. Is the Pokemon primarily black or very dark? (1=yes, 0=no)\n12. Cool-warm ratio: assign 10 if mainly cool/blue, 5 if mixed, 0 if mainly warm/red",
+            "outputs": [
+              "warm color dominance 0-4",
+              "cool color dominance 0-4",
+              "neutral/dark dominance 0-4",
+              "primarily blue/cyan (1=yes)",
+              "primarily red/orange (1=yes)",
+              "primarily yellow/gold (1=yes)",
+              "primarily green (1=yes)",
+              "primarily white/light (1=yes)",
+              "primarily purple (1=yes)",
+              "primarily brown (1=yes)",
+              "primarily black/dark (1=yes)",
+              "cool-warm ratio: 10=cool, 5=mixed, 0=warm"
+            ],
+            "reference_items": [],
+            "notes": "Testing color temperature as main grouping axis"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "anchor_index": 98,
+    "anon_id": "item_136",
+    "name": "Sealeo",
+    "target_label": "blue",
+    "target_cluster": 23,
+    "changes": {
+      "approach": "Encode Pokemon by color profile with stronger separation. Focus on three main axes: (1) fire/warm dominant (red/orange/fire), (2) water/cool dominant (blue/cyan/water), (3) neutral/earth (brown/gray/green). Use multiple dimensions to separate these clearly.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.921875,
+        "new": 0.84375
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.984375,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Encode Pokemon by color profile with stronger separation. Focus on three main axes: (1) fire/warm dominant (red/orange/fire), (2) water/cool dominant (blue/cyan/water), (3) neutral/earth (brown/gray/green). Use multiple dimensions to separate these clearly.",
+            "instructions": "Look at the item image carefully. Determine the dominant colors. Score each:\n1. Red dominance: how much red/crimson color? (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n2. Orange dominance: how much orange color? (0-4)\n3. Yellow/gold dominance: how much yellow or gold? (0-4)\n4. Blue dominance: how much blue color? (0-4)\n5. Cyan/light-blue dominance: how much cyan or light blue? (0-4)\n6. Green dominance: how much green? (0-4)\n7. White/light gray dominance: how much white or light gray? (0-4)\n8. Brown/dark-orange dominance: how much brown? (0-4)\n9. Purple/violet dominance: how much purple? (0-4)\n10. Black/dark dominance: how much black? (0-4)\n11. Total warm score: red*2 + orange*1.5 + yellow*0.5 (compute this)\n12. Total cool score: blue*2 + cyan*1.5 + white*0.3 (compute this)\n13. Is the Pokemon primarily blue or cyan (blue/cyan together > 4)? (1=yes, 0=no)\n14. Is the Pokemon primarily red or orange (red+orange > 4)? (1=yes, 0=no)\n15. Cool minus warm: cool_score - warm_score, clamped to range -8 to 8, then add 8 to shift to 0-16",
+            "outputs": [
+              "red dominance 0-4",
+              "orange dominance 0-4",
+              "yellow/gold dominance 0-4",
+              "blue dominance 0-4",
+              "cyan/light-blue dominance 0-4",
+              "green dominance 0-4",
+              "white/light-gray dominance 0-4",
+              "brown dominance 0-4",
+              "purple dominance 0-4",
+              "black dominance 0-4",
+              "total warm score",
+              "total cool score",
+              "primarily blue/cyan (1=yes)",
+              "primarily red/orange (1=yes)",
+              "cool minus warm shifted 0-16"
+            ],
+            "reference_items": [],
+            "notes": "Testing richer color space representation"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 3,
+    "anchor_index": 186,
+    "anon_id": "item_080",
+    "name": "Hydreigon",
+    "target_label": "blue",
+    "target_cluster": 52,
+    "changes": {
+      "approach": "Encode Pokemon by color profile focusing on three groups: (1) blue/water/cool dominant, (2) fire/warm/red-orange dominant, (3) neutral/earth/other. Add a dimension specifically for 'has significant blue' even if mixed with dark colors. Boost blue signal and add cool-dominant binary flag more sensitively.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9583333333333334,
+        "new": 0.90625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.90625,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Encode Pokemon by color profile focusing on three groups: (1) blue/water/cool dominant, (2) fire/warm/red-orange dominant, (3) neutral/earth/other. Add a dimension specifically for 'has significant blue' even if mixed with dark colors. Boost blue signal and add cool-dominant binary flag more sensitively.",
+            "instructions": "Look at the item image carefully. Determine the dominant colors. Score each:\n1. Red dominance: how much red/crimson color? (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n2. Orange dominance: how much orange color? (0-4)\n3. Yellow/gold dominance: how much yellow or gold? (0-4)\n4. Blue dominance: how much blue (any shade of blue including dark navy, steel blue)? (0-4)\n5. Cyan/light-blue dominance: how much cyan or light blue? (0-4)\n6. Green dominance: how much green? (0-4)\n7. White/light gray dominance: how much white or light gray? (0-4)\n8. Brown/dark-orange dominance: how much brown? (0-4)\n9. Purple/violet/pink dominance: how much purple, violet, or pink? (0-4)\n10. Black/dark dominance: how much black or very dark color? (0-4)\n11. Total warm score: red*2 + orange*1.5 + yellow*0.5 (compute this)\n12. Total cool score: blue*2.5 + cyan*2 + white*0.3 (compute this)\n13. Is blue+cyan > 3? (1=yes, 0=no)\n14. Is red+orange > 4? (1=yes, 0=no)\n15. Cool minus warm shifted: (cool_score - warm_score), clamped to -10 to 10, then add 10 to get 0-20\n16. Blue is a notable color (blue >= 2)? Score: blue*3 to emphasize blue Pokemon",
+            "outputs": [
+              "red dominance 0-4",
+              "orange dominance 0-4",
+              "yellow/gold dominance 0-4",
+              "blue dominance 0-4",
+              "cyan/light-blue dominance 0-4",
+              "green dominance 0-4",
+              "white/light-gray dominance 0-4",
+              "brown dominance 0-4",
+              "purple/pink dominance 0-4",
+              "black/dark dominance 0-4",
+              "total warm score",
+              "total cool score",
+              "blue+cyan > 3 (1=yes)",
+              "red+orange > 4 (1=yes)",
+              "cool minus warm shifted 0-20",
+              "blue emphasis (blue*3)"
+            ],
+            "reference_items": [],
+            "notes": "Testing boosted blue signal for item_080 which is dark but has blue elements"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8854166666666666,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Encode Pokemon by color dominance with strong separation. Key insight: group 1 is primarily blue/water (blue is THE dominant color), group 2 is primarily warm/fire (red/orange dominant), group 3 is other/neutral. Use ratio-based features to capture dominance rather than just presence.",
+            "instructions": "Look at the item image carefully. Score colors 0-4 where 4=very dominant:\n1. Red: how much red/crimson? (0-4)\n2. Orange: how much orange? (0-4)\n3. Yellow/gold: how much yellow/gold? (0-4)\n4. Blue: how much blue (any shade)? (0-4)\n5. Cyan/light-blue: how much cyan/light-blue? (0-4)\n6. Green: how much green? (0-4)\n7. White/light-gray: how much white/light-gray? (0-4)\n8. Brown: how much brown? (0-4)\n9. Purple/pink: how much purple/pink? (0-4)\n10. Black/dark: how much black/very dark? (0-4)\n11. Warm total = red*2 + orange*1.5 + yellow*0.5\n12. Cool total = blue*3 + cyan*2 + white*0.5\n13. Is blue the single most dominant color (blue >= 3 AND blue > red AND blue > orange AND blue > purple)? 1=yes, 0=no. Score this as 8 if yes, 0 if no.\n14. Is warm dominant (red+orange > blue+cyan+2)? 8=yes, 0=no\n15. Net cool = cool_total - warm_total, add 12 to shift range\n16. Blue purity = blue*3 - red - orange - purple (how purely blue, can be negative)\n17. Add 6 to output 16 to shift range",
+            "outputs": [
+              "red dominance 0-4",
+              "orange dominance 0-4",
+              "yellow/gold dominance 0-4",
+              "blue dominance 0-4",
+              "cyan/light-blue dominance 0-4",
+              "green dominance 0-4",
+              "white/light-gray dominance 0-4",
+              "brown dominance 0-4",
+              "purple/pink dominance 0-4",
+              "black/dark dominance 0-4",
+              "warm total",
+              "cool total",
+              "blue is most dominant (8=yes, 0=no)",
+              "warm is dominant (8=yes, 0=no)",
+              "net cool shifted",
+              "blue purity shifted"
+            ],
+            "reference_items": [],
+            "notes": "Testing blue purity and dominance features"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 4,
+    "anchor_index": 177,
+    "anon_id": "item_123",
+    "name": "Shelmet",
+    "target_label": "red",
+    "target_cluster": 30,
+    "changes": {
+      "approach": "Encode Pokemon by whether they are primarily water/blue/ice types vs fire/warm types vs neutral/other. The key insight from hints is that gray/neutral Pokemon like item_123 cluster with FIRE types, not water types. So the main split is: (1) blue/water/cyan dominant = water group, (2) everything else including fire AND neutral/gray. Use strong blue signal to separate water group, and warm signal for fire subgroup.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.6796875,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8203125,
+          "sat_new": 0.46875,
+          "method": {
+            "approach": "Encode Pokemon by whether they are primarily water/blue/ice types vs fire/warm types vs neutral/other. The key insight from hints is that gray/neutral Pokemon like item_123 cluster with FIRE types, not water types. So the main split is: (1) blue/water/cyan dominant = water group, (2) everything else including fire AND neutral/gray. Use strong blue signal to separate water group, and warm signal for fire subgroup.",
+            "instructions": "Look at the item image carefully. Score each color dimension:\n1. Blue dominance: how much blue (any shade)? (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n2. Cyan/light-blue dominance: how much cyan or light blue? (0-4)\n3. Red dominance: how much red/crimson? (0-4)\n4. Orange dominance: how much orange? (0-4)\n5. Yellow/gold: how much yellow or gold? (0-4)\n6. Green dominance: how much green? (0-4)\n7. White/light gray: how much white or light gray? (0-4)\n8. Gray/silver: how much medium gray or silver? (0-4)\n9. Brown: how much brown? (0-4)\n10. Purple/pink: how much purple or pink? (0-4)\n11. Black/dark: how much black or very dark? (0-4)\n12. Blue+cyan total (blue + cyan, max 8)\n13. Warm total (red*2 + orange*1.5 + yellow*0.5)\n14. Is the Pokemon primarily blue/cyan colored? (blue+cyan >= 4): 1=yes, 0=no. Score this as 10 if yes, 0 if no.\n15. Is the Pokemon primarily warm/fire colored? (red+orange >= 4): 1=yes, 0=no. Score as 8 if yes, 0 if no.\n16. Is Pokemon neutral/gray/rock? (gray >= 2 AND blue <= 1 AND red <= 1): 1=yes, 0=no. Score as 5 if yes, 0 if no.\n17. Cool-dominant score: blue*3 + cyan*2 (emphasize blue heavily)\n18. Non-blue score: (red + orange + gray + brown + green) - (blue + cyan). Clamped 0-10.",
+            "outputs": [
+              "blue dominance 0-4",
+              "cyan dominance 0-4",
+              "red dominance 0-4",
+              "orange dominance 0-4",
+              "yellow/gold 0-4",
+              "green dominance 0-4",
+              "white/light-gray 0-4",
+              "gray/silver 0-4",
+              "brown 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue+cyan total",
+              "warm total",
+              "primarily blue flag *10",
+              "primarily warm flag *8",
+              "neutral/gray flag *5",
+              "cool-dominant score (blue*3 + cyan*2)",
+              "non-blue score clamped 0-10"
+            ],
+            "reference_items": [],
+            "notes": "item_123 is Omanyte - Rock/Water type but looks gray/green. It should cluster with fire types not water. The grouping might be 2 groups: blue-dominant vs everything else. Or 3 groups where neutral clusters with fire."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.65625,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three group encoding: (1) fire/warm (red/orange heavy), (2) water/cool (blue/cyan heavy), (3) neutral/rock/grass/other. Key insight: gray fossil Pokemon like item_123 go with fire/warm group NOT water. Use strong fire vs water dimension plus a neutral flag.",
+            "instructions": "Look at the item image carefully. Score each:\n1. Blue dominance: how much true blue (vibrant or dark blue)? (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n2. Cyan/light-blue dominance: how much cyan or light blue? (0-4)\n3. Red dominance: how much red/crimson? (0-4)\n4. Orange dominance: how much orange? (0-4)\n5. Yellow/gold: how much yellow or gold? (0-4)\n6. Green dominance: how much green? (0-4)\n7. White/light-gray: how much white or light gray? (0-4)\n8. Gray/silver: how much medium gray or silver? (0-4)\n9. Brown: how much brown? (0-4)\n10. Purple/pink: how much purple or pink? (0-4)\n11. Black/dark: how much black or very dark? (0-4)\n12. Fire score: red*3 + orange*2 + yellow*0.5 (compute)\n13. Water score: blue*3 + cyan*2 (compute)\n14. Is water score >= 8? Score as 15 if yes, 0 if no (strong water flag)\n15. Is fire score >= 8? Score as 15 if yes, 0 if no (strong fire flag)\n16. Water minus fire: water_score - fire_score, clamped -12 to 12, add 12 to get 0-24\n17. Is predominantly blue (blue >= 3 AND blue > red+orange)? Score 10 if yes, 0 if no\n18. Is predominantly warm (red+orange >= 4 AND red+orange > blue+cyan)? Score 10 if yes, 0 if no\n19. Neutral score: if blue <= 1 AND red <= 1 AND orange <= 1, score 8, else 0\n20. Gray prominence: gray * 2",
+            "outputs": [
+              "blue dominance 0-4",
+              "cyan dominance 0-4",
+              "red dominance 0-4",
+              "orange dominance 0-4",
+              "yellow/gold 0-4",
+              "green dominance 0-4",
+              "white/light-gray 0-4",
+              "gray/silver 0-4",
+              "brown 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "fire score",
+              "water score",
+              "strong water flag *15",
+              "strong fire flag *15",
+              "water minus fire shifted 0-24",
+              "predominantly blue flag *10",
+              "predominantly warm flag *10",
+              "neutral score",
+              "gray prominence"
+            ],
+            "reference_items": [],
+            "notes": "item_123 is a gray fossil Pokemon that should cluster with fire/warm types. The key: neutral gray Pokemon cluster with fire, blue water Pokemon cluster together."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 5,
+    "anchor_index": 9,
+    "anon_id": "item_242",
+    "name": "Oddish",
+    "target_label": "blue",
+    "target_cluster": 51,
+    "changes": {
+      "approach": "Three-group encoding: (1) blue/water dominant with minimal warm colors, (2) fire/warm dominant OR mixed blue+red, (3) neutral/gray. The key is 'pure blue' vs 'warm' vs 'neutral'. item_242 has blue body=water group. item_113 has blue+red=fire group. item_123 is gray=fire/neutral group.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.81875,
+        "new": 0.8125
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.75625,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Encode Pokemon by dominant body color. Three groups: (1) blue/water/cyan dominant body - blue or cyan is the main body color, (2) fire/warm dominant - red/orange is main color, (3) neutral/other. Key insight: item_242 has blue body with green leaves = blue group. Use strong binary flags for blue-dominant and fire-dominant. Blue flag should trigger even when green is present if blue is the body color.",
+            "instructions": "Carefully look at the Pokemon's BODY color (ignore background). Score each:\n1. Blue body: how much blue in the main body? (0=none, 1=slight, 2=moderate, 3=strong, 4=dominant)\n2. Cyan/light-blue body: how much cyan or light blue in body? (0-4)\n3. Red body: how much red/crimson in body? (0-4)\n4. Orange body: how much orange in body? (0-4)\n5. Yellow/gold body: how much yellow or gold? (0-4)\n6. Green body: how much green? (0-4)\n7. White/light gray: how much white or light gray? (0-4)\n8. Gray/dark gray: how much gray? (0-4)\n9. Brown: how much brown? (0-4)\n10. Purple/pink: how much purple or pink? (0-4)\n11. Black/very dark: how much black? (0-4)\n12. Blue+cyan combined (output blue+cyan, max 8)\n13. Warm total: red*2 + orange*1.5 + yellow*0.5\n14. Blue dominant flag: if blue >= 2 OR cyan >= 2, output 12, else 0\n15. Fire dominant flag: if (red + orange) >= 4 AND (blue + cyan) <= 2, output 12, else 0\n16. Neutral flag: if blue <= 1 AND cyan <= 1 AND red <= 1 AND orange <= 1, output 8, else 0\n17. Cool score: blue*4 + cyan*3 (heavily weight blue)\n18. Anti-fire: if blue >= 2, output 10, else 0\n19. Blue-only signal: blue * 5 (direct blue amplification)",
+            "outputs": [
+              "blue body 0-4",
+              "cyan body 0-4",
+              "red body 0-4",
+              "orange body 0-4",
+              "yellow/gold 0-4",
+              "green body 0-4",
+              "white/light-gray 0-4",
+              "gray 0-4",
+              "brown 0-4",
+              "purple/pink 0-4",
+              "black 0-4",
+              "blue+cyan combined",
+              "warm total",
+              "blue dominant flag *12",
+              "fire dominant flag *12",
+              "neutral flag *8",
+              "cool score blue*4+cyan*3",
+              "anti-fire if blue>=2 *10",
+              "blue*5 direct"
+            ],
+            "reference_items": [],
+            "notes": "item_242 is Oddish - blue spherical body with green leaves. Blue body score should be 3+. item_108 is blue dragon. item_121 is blue shark. All should cluster together. Fire types have red/orange dominant. Neutral types like item_123 (gray) cluster with fire group based on earlier hints."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.90625,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Three-group encoding: (1) blue/water dominant with minimal warm colors, (2) fire/warm dominant OR mixed blue+red, (3) neutral/gray. The key is 'pure blue' vs 'warm' vs 'neutral'. item_242 has blue body=water group. item_113 has blue+red=fire group. item_123 is gray=fire/neutral group.",
+            "instructions": "Look at the Pokemon's body carefully. Score:\n1. Pure blue score: how much blue/cyan in body WITH NO significant red/orange? Score 0-4. If red>=2 or orange>=2, cap this at 1.\n2. Blue raw: how much blue in body? 0-4\n3. Cyan raw: how much cyan/light blue? 0-4\n4. Red raw: how much red? 0-4\n5. Orange raw: how much orange? 0-4\n6. Yellow: how much yellow/gold? 0-4\n7. Green: how much green? 0-4\n8. White/light gray: 0-4\n9. Gray/silver: 0-4\n10. Brown: 0-4\n11. Purple/pink: 0-4\n12. Black/dark: 0-4\n13. Blue+cyan combined (blue+cyan)\n14. Warm score: red*2 + orange*1.5 + yellow*0.5\n15. PURE BLUE FLAG: if (blue>=2 OR cyan>=2) AND (red<=1) AND (orange<=1), output 15, else 0\n16. FIRE FLAG: if (red+orange)>=3, output 15, else 0\n17. NEUTRAL FLAG: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1, output 10, else 0\n18. Cool-pure: pure_blue_score * 5\n19. Blue body dominance: (blue+cyan) - (red+orange), clamped 0-10",
+            "outputs": [
+              "pure blue score 0-4",
+              "blue raw 0-4",
+              "cyan raw 0-4",
+              "red raw 0-4",
+              "orange raw 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light-gray 0-4",
+              "gray 0-4",
+              "brown 0-4",
+              "purple/pink 0-4",
+              "black 0-4",
+              "blue+cyan combined",
+              "warm score",
+              "pure blue flag *15",
+              "fire flag *15",
+              "neutral flag *10",
+              "cool-pure score",
+              "blue dominance over warm 0-10"
+            ],
+            "reference_items": [],
+            "notes": "item_242 Oddish: blue body, green leaves, no red = pure blue flag ON. item_113 blue dragon with red = pure blue flag OFF, fire flag ON. item_123 gray Omanyte = neutral flag ON, clusters with fire group."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 6,
+    "anchor_index": 84,
+    "anon_id": "item_030",
+    "name": "Carvanha",
+    "target_label": "red",
+    "target_cluster": 22,
+    "changes": {
+      "approach": "Three-group encoding focused on dominant color. The key is yellow/warm vs blue/cool vs neutral. Yellow counts strongly as warm. Dark blue with red/yellow still counts as water if blue is dominant body color.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.8950617283950617,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.7777777777777778,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding focused on dominant color. The key is yellow/warm vs blue/cool vs neutral. Yellow counts strongly as warm. Dark blue with red/yellow still counts as water if blue is dominant body color.",
+            "instructions": "Look at the Pokemon's dominant body color carefully. Score each color 0-4:\n1. Blue body (deep/navy/royal blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=2 OR cyan>=2) AND (orange+red<=2) AND (yellow<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score"
+            ],
+            "reference_items": [],
+            "notes": "item_030 has yellow spines dominant = warm group. item_172 orange+cyan = warm. item_177 orange = warm. item_211 dark blue body = water group."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.06790123456790123,
+          "sat_new": 0.5,
+          "method": {
+            "approach": "Three groups: WATER (pure blue/cyan dominant body), FIRE (warm: orange/red/yellow dominant), NEUTRAL (gray/brown/mixed or dark with colors). Key: yellow counts as warm, dark blue with significant other colors = neutral not water.",
+            "instructions": "Score the Pokemon's body colors 0-4 each:\n1. Blue (deep/navy/royal blue in body): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. WATER FLAG: if (blue+cyan)>=3 AND (red+orange+yellow)<=2 AND black<=1, output 20, else 0\n13. FIRE FLAG: if (orange+red+yellow)>=4, output 20, else 0\n14. NEUTRAL FLAG: if WATER FLAG==0 AND FIRE FLAG==0, output 20, else 0\n15. Blue score: (blue+cyan)*2\n16. Warm score: orange*2 + red*1.5 + yellow*1.5\n17. Pure water score: (blue+cyan) - (red+orange+yellow) clamped 0-8\n18. Fire score: orange*3 + red*2 + yellow*2\n19. Neutral score: gray*2 + brown*2 + black + white",
+            "outputs": [
+              "blue 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "WATER FLAG *20",
+              "FIRE FLAG *20",
+              "NEUTRAL FLAG *20",
+              "blue score",
+              "warm score",
+              "pure water score 0-8",
+              "fire score",
+              "neutral score"
+            ],
+            "reference_items": [],
+            "notes": "item_030: blue=2,cyan=0,red=2,yellow=3 -> water flag OFF (yellow=3 too high), fire flag ON (red+orange+yellow=5>=4). item_211: blue=3,red=2,yellow=2 -> water flag: blue+cyan=3 but red+orange+yellow=4>2 so OFF. fire flag: 4>=4 so ON. Hmm that puts 211 in fire. Need to reconsider."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 7,
+    "anchor_index": 162,
+    "anon_id": "item_235",
+    "name": "Scolipede",
+    "target_label": "red",
+    "target_cluster": 2,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Boost dark navy blue detection. item_163 has dark blue dominant body with red accents - should score high blue. item_235, item_074, item_062 are warm/red dominant.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.7682926829268293,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8353658536585366,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Boost dark navy blue detection. item_163 has dark blue dominant body with red accents - should score high blue. item_235, item_074, item_062 are warm/red dominant.",
+            "instructions": "Look at the Pokemon's dominant body color carefully. Score each color 0-4:\n1. Blue body (deep/navy/royal blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=2 OR cyan>=2) AND (orange+red<=2) AND (yellow<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=2, output 10, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost"
+            ],
+            "reference_items": [],
+            "notes": "item_163 has dark navy blue dominant body - needs blue>=3. item_235 red centipede = warm. item_074 red ladybug = warm. item_062 red/white penguin = warm."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.7439024390243902,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: (1) blue/water dominant - anything with significant blue or cyan body, (2) fire/warm dominant - red/orange/yellow heavy without dominant blue, (3) neutral/grass/other. item_163 dark navy blue = blue group. item_235 red centipede = warm. item_074 red ladybug = warm. item_062 red/white = warm. item_123 green = neutral.",
+            "instructions": "Look at the Pokemon image carefully. Score the dominant body colors 0-4:\n1. Blue (deep/navy/royal/dark blue body): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: (blue*3 + cyan*2) - (red + orange + yellow*0.5) clamped to 0-12\n13. Warm dominance: (red*3 + orange*3 + yellow*2) - (blue*2 + cyan) clamped to 0-15\n14. Pure blue flag: if (blue>=2 OR cyan>=2) AND (orange+red<=2), output 20, else 0\n15. Fire/warm flag: if (red+orange+yellow)>=5 AND blue<=1, output 20, else if (red+orange)>=4, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=2, output 12, else 0\n17. Green boost: green * 4\n18. Blue body score: (blue*3 + cyan*2)\n19. Warm color total: red + orange + yellow",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-12",
+              "warm dominance 0-15",
+              "pure blue flag *20",
+              "fire/warm flag *20or15",
+              "neutral flag *12",
+              "green boost",
+              "blue body score",
+              "warm color total"
+            ],
+            "reference_items": [],
+            "notes": "item_163 dark navy blue body needs blue>=3 to get pure blue flag. item_235 red+purple=warm. item_074 red dominant=warm. item_062 red+white=warm. item_123 green=neutral."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 8,
+    "anchor_index": 67,
+    "anon_id": "item_144",
+    "name": "Ho-Oh",
+    "target_label": "red",
+    "target_cluster": 49,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Boost dark navy blue detection. item_163 has dark blue dominant body with red accents - should score high blue. item_235, item_074, item_062 are warm/red dominant.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 0,
+      "satisfied_before": {
+        "all": 0.8622448979591837,
+        "new": 1.0
+      },
+      "drafts": []
+    }
+  },
+  {
+    "round": 9,
+    "anchor_index": 86,
+    "anon_id": "item_209",
+    "name": "Wailmer",
+    "target_label": "blue",
+    "target_cluster": 39,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Boost dark navy blue detection. item_163 has dark blue dominant body with red accents - should score high blue. item_235, item_074, item_062 are warm/red dominant.",
+      "committed": "draft 1",
+      "method_changed": false,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.881578947368421,
+        "new": 1.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.881578947368421,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Boost dark navy blue detection. item_163 has dark blue dominant body with red accents - should score high blue. item_235, item_074, item_062 are warm/red dominant.",
+            "instructions": "Look at the Pokemon's dominant body color carefully. Score each color 0-4:\n1. Blue body (deep/navy/royal blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=2 OR cyan>=2) AND (orange+red<=2) AND (yellow<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=2, output 10, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost"
+            ],
+            "reference_items": [],
+            "notes": "item_163 has dark navy blue dominant body - needs blue>=3. item_235 red centipede = warm. item_074 red ladybug = warm. item_062 red/white penguin = warm. Round 8: 100% this round, 86% overall."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8070175438596491,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Key fix: item_123 (gray) should cluster with fire group. Reduce neutral flag, make gray/brown items score slightly warm. item_080 should not be water.",
+            "instructions": "Look at the Pokemon's dominant body color carefully. Score each color 0-4:\n1. Blue body (deep/navy/royal blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=2 OR cyan>=2) AND (orange+red<=2) AND (yellow<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else if blue<=1 AND cyan<=1 AND (orange+red+yellow)>=2, output 8, else 0\n16. Non-blue boost: if blue<=1 AND cyan<=1, output 8, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=2, output 10, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag variable",
+              "non-blue boost",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost"
+            ],
+            "reference_items": [],
+            "notes": "Trying to fix item_123 clustering with fire group. Making non-blue items score higher warm."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 10,
+    "anchor_index": 106,
+    "anon_id": "item_159",
+    "name": "Metagross",
+    "target_label": "blue",
+    "target_cluster": 35,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Keep original method which achieved 91% this round. item_159 (Metagross) needs to be in same group as item_083 (blue bird) and item_222 (dark rock) - all neutral/mixed. The key issue is item_159 gets pure blue flag due to blue=2,cyan=2 which puts it in blue group instead of neutral.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.8846153846153846,
+        "new": 0.90625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8115384615384615,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Tighten blue flag: requires stronger blue signal. item_159 (Metagross) is steel/gray-blue - should not get pure blue flag. item_083 (blue bird with yellow) and item_222 (dark blue rock) should be neutral group.",
+            "instructions": "Look at the Pokemon's dominant body color carefully. Score each color 0-4:\n1. Blue body (deep/navy/royal blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=3)) AND (orange+red<=2) AND (yellow<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=2, output 10, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray/silver 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost"
+            ],
+            "reference_items": [],
+            "notes": "item_159 Metagross is steel/gray-blue - blue=2, cyan=2 but should NOT get pure blue flag. Tightened threshold to blue>=3 OR (blue>=2 AND cyan>=3). item_083 blue bird = neutral group. item_222 dark blue rock = neutral group."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.7153846153846154,
+          "sat_new": 0.875,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. item_159 steel-blue should be neutral. item_083 blue bird should be neutral. item_222 dark rock should be neutral. item_172 cyan electric should be blue group.",
+            "instructions": "Look at the Pokemon's dominant body color. Score each color 0-4:\n1. Blue body (deep/navy/royal blue, clearly blue-dominant): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver (metallic or stone gray): 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 AND cyan>=0) OR (blue>=2 AND cyan>=3) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1, output 15, else 0\n16. Neutral flag: if NOT pure_blue AND NOT fire_warm, output 8, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=2 AND gray<=1, output 10, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray/silver 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag",
+              "fire/warm flag",
+              "neutral flag",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost"
+            ],
+            "reference_items": [],
+            "notes": "Tightened pure blue flag: requires blue>=3 OR (blue>=2 AND cyan>=3), no gray. Fire flag requires blue<=1 not <=2. item_123 gray should land neutral or fire group per hints."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 11,
+    "anchor_index": 50,
+    "anon_id": "item_045",
+    "name": "Azumarill",
+    "target_label": "blue",
+    "target_cluster": 11,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Keep original method which achieved 91% this round. item_159 (Metagross) needs to be in same group as item_083 (blue bird) and item_222 (dark rock) - all neutral/mixed. The key issue is item_159 gets pure blue flag due to blue=2,cyan=2 which puts it in blue group instead of neutral.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 0,
+      "satisfied_before": {
+        "all": 0.8595890410958904,
+        "new": 1.0
+      },
+      "drafts": []
+    }
+  },
+  {
+    "round": 12,
+    "anchor_index": 153,
+    "anon_id": "item_163",
+    "name": "Gigalith",
+    "target_label": "blue",
+    "target_cluster": 9,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Dark navy blue bodies (even with colored accents) should score high on blue. The body's base/dominant color determines the blue score.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.8394648829431438,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.7759197324414716,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Add dark navy blue detection: Pokemon with significant blue+black can still be classified as blue group even if they have some red accents.",
+            "instructions": "Look at the Pokemon's dominant body color carefully. Score each color 0-4:\n1. Blue body (deep/navy/royal blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=3)) AND (orange+red<=2) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=2, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (orange<=1) AND (red<=2), output 15, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15"
+            ],
+            "reference_items": [],
+            "notes": "item_163 has blue=1 currently - need to reassess. Dark body with red crystal spikes. Actually the body IS dark navy blue. Need to score blue higher for item_163. item_078 is dark blue bird. Both should be in blue group."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.7993311036789298,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Dark navy blue Pokemon with black body get blue flag even with red/orange accents.",
+            "instructions": "Look at the Pokemon's dominant body color carefully. Score each color 0-4:\n1. Blue body (deep/navy/royal blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=3)) AND (orange+red<=2) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=2, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (orange<=2) AND (red<=2) AND (blue >= orange) AND (blue >= red), output 15, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15"
+            ],
+            "reference_items": [],
+            "notes": "item_163: blue=1,black=3,orange=2,red=2. Need blue>=2 for dark navy. Must score item_163 blue higher - body IS dark navy blue."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 13,
+    "anchor_index": 50,
+    "anon_id": "item_045",
+    "name": "Azumarill",
+    "target_label": "blue",
+    "target_cluster": 21,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. item_113 has blue body but significant red - should not be in blue group. item_123 is gray but should be in fire/warm group based on hints.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.7945619335347432,
+        "new": 0.90625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8580060422960725,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral. Adjusted pure blue flag threshold to include items with blue>=2 AND cyan>=2 (combined blue+cyan>=4) with low warm colors.",
+            "instructions": "Look at the Pokemon's dominant BODY color carefully (ignore small accents/details). Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=2) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=2, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15"
+            ],
+            "reference_items": [],
+            "notes": "item_045: blue=2, cyan=2 -> now triggers pure blue flag. item_062: blue=2, cyan=2, red=3 -> orange+red=3 > 2, so no pure blue flag. Good."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8761329305135952,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. item_113 has blue body but significant red - should not be in blue group. item_123 is gray but should be in fire/warm group based on hints.",
+            "instructions": "Look at the Pokemon's dominant BODY color carefully (ignore small accents/details). Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4 (only if red is a dominant body color)\n4. Orange: 0-4 (only if orange is a dominant body color)\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15"
+            ],
+            "reference_items": [],
+            "notes": "Tightened pure blue flag: orange+red<=1 (was <=2). This should prevent item_113 (blue=3,red=2) from getting pure blue flag. item_045: blue=2,cyan=2,orange+red=0 -> triggers pure blue. item_062: blue=2,cyan=2,red=3 -> orange+red=3>1, no blue flag. Good."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 14,
+    "anchor_index": 190,
+    "anon_id": "item_054",
+    "name": "Braixen",
+    "target_label": "red",
+    "target_cluster": 10,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. item_054 (fox) is warm/fire type. item_211 (dark blue snake) is neutral or blue group. Need to separate them.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.8708708708708709,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.7327327327327328,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Stricter warm flag: blue must be <=1. item_211 has blue=2 so won't get warm flag.",
+            "instructions": "Look at the Pokemon's dominant BODY color carefully (ignore small accents/details). Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4 (only if red is a dominant body color)\n4. Orange: 0-4 (only if orange is a dominant body color)\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 3\n18. Orange boost: orange * 3\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15"
+            ],
+            "reference_items": [],
+            "notes": "Changed fire/warm flag to require blue<=1 instead of blue<=2. This prevents item_211 (blue=2) from getting warm flag while keeping item_054 (blue=0) in warm group."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.7597597597597597,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. item_054 (fox) is warm/fire type. item_211 (dark blue snake) is neutral or blue group. Need to separate them.",
+            "instructions": "Look at the Pokemon's dominant BODY color carefully (ignore small accents/details). Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4 (only if red is a dominant body color)\n4. Orange: 0-4 (only if orange is a dominant body color)\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2), output 8, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance 0-10",
+              "pure blue flag *15",
+              "fire/warm flag *15",
+              "neutral flag *10",
+              "yellow boost *4",
+              "orange boost *4",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed"
+            ],
+            "reference_items": [],
+            "notes": "Added blue navy mixed flag for item_211 (blue=2,red=2,yellow=2) to push it away from warm group. Also boosted yellow/orange multiplier."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 15,
+    "anchor_index": 28,
+    "anon_id": "item_232",
+    "name": "Seaking",
+    "target_label": "red",
+    "target_cluster": 28,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. White-dominant bodies pushed to neutral. item_068 is white=orange=3, so white>=orange means it's neutral. item_232 is orange>white so stays warm.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.7507418397626113,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.7062314540059347,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Key fix: when white/light is the dominant body color, reduce warm classification. item_068 is white-dominant with orange markings = neutral/water group. item_232 is orange-dominant = warm group.",
+            "instructions": "Look at the Pokemon's dominant BODY color carefully (ignore small accents/details). Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4 (only if red is a dominant body color)\n4. Orange: 0-4 (only if orange is a dominant body color)\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: orange*3 + red*2 + yellow*2 - blue*2 - cyan - white*2 (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND white<=2, output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2), output 8, else 0\n23. White dominant penalty: if white>=3 AND (orange+red)<=2, output 10, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance 0-10",
+              "warm dominance (white penalized)",
+              "pure blue flag *15",
+              "fire/warm flag (white penalized)",
+              "neutral flag *10",
+              "yellow boost *4",
+              "orange boost *4",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed",
+              "white dominant bonus"
+            ],
+            "reference_items": [],
+            "notes": "Added white dominant penalty to warm score and fire flag. item_068 has white dominant body so should not be in warm group."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.7596439169139466,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Key fix: item_068 is white/orange squid - white dominant body pushes it to neutral. item_232 is orange-dominant fish = warm group.",
+            "instructions": "Look at the Pokemon's dominant BODY color carefully. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: if white >= 3 AND white > orange AND white > red, output max(0, orange*2 + red*1 - 3), else orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND NOT(white>=3 AND white>=orange), output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: if white>=3 AND white>orange, output 0, else orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2), output 8, else 0\n23. White dominant: if white>=3 AND white>orange AND white>red, output 8, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance",
+              "warm dominance (white penalized)",
+              "pure blue flag *15",
+              "fire/warm flag (white penalized)",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost (white penalized)",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed",
+              "white dominant *8"
+            ],
+            "reference_items": [],
+            "notes": "White-dominant bodies (like item_068) pushed to neutral group. Orange-dominant bodies (item_232) stay in warm group."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 16,
+    "anchor_index": 87,
+    "anon_id": "item_167",
+    "name": "Wailord",
+    "target_label": "blue",
+    "target_cluster": 12,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Pure blue flag requires very low red AND low warm colors. item_113 has blue=3 but red=2, so should NOT get pure blue flag - pushed toward mixed/warm. item_167 has blue=2, gray=2, white=2 - needs stronger blue signal.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.8365122615803815,
+        "new": 0.9
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.7602179836512262,
+          "sat_new": 0.8333333333333334,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Pure blue flag requires very low red AND low warm colors. item_113 has blue=3 but red=2, so should NOT get pure blue flag - pushed toward mixed/warm. item_167 has blue=2, gray=2, white=2 - needs stronger blue signal.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: if white >= 3 AND white >= orange AND white >= red, output max(0, orange + red - 3), else orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1) AND (red<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND NOT(white>=3 AND white>=orange), output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: if white>=3 AND white>=orange, output 0, else orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2) AND red<=2, output 5, else 0\n23. White dominant: if white>=3 AND white>=orange AND white>=red, output 10, else 0\n24. Blue whale boost: if blue>=2 AND gray>=2 AND orange<=0 AND red<=1, output 12, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance",
+              "warm dominance (white penalized)",
+              "pure blue flag *15",
+              "fire/warm flag (white penalized)",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost (white penalized)",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed *5",
+              "white dominant *10",
+              "blue whale boost *12"
+            ],
+            "reference_items": [],
+            "notes": "Added blue whale boost for blue+gray combos. Reduced blue navy mixed from 8 to 5 to avoid pulling item_113 (blue+red) too far into blue. Pure blue flag now explicitly requires red<=1."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.5367847411444142,
+          "sat_new": 0.36666666666666664,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. item_167 (blue whale) needs strong blue. item_113 (blue+red dragon) needs to be away from blue group. Add blue-gray whale boost. Penalize blue when red is significant.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: if white >= 3 AND white >= orange AND white >= red, output max(0, orange + red - 3), else orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1) AND (red<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND NOT(white>=3 AND white>=orange), output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: if white>=3 AND white>=orange, output 0, else orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2) AND red<=2, output 5, else if blue>=2 AND red>=3, output -5, else 0\n23. White dominant: if white>=3 AND white>=orange AND white>=red, output 10, else 0\n24. Blue whale boost: if (blue>=2 AND (gray>=2 OR white>=2)) AND orange<=0 AND red<=1, output 15, else 0\n25. Red penalty: red * 3\n26. Anti-warm-blue: if blue>=2 AND red>=2, output 10, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance",
+              "warm dominance (white penalized)",
+              "pure blue flag *15",
+              "fire/warm flag (white penalized)",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost (white penalized)",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed",
+              "white dominant *10",
+              "blue whale boost *15",
+              "red penalty *3",
+              "anti-warm-blue *10"
+            ],
+            "reference_items": [],
+            "notes": "item_167 blue+gray/white whale gets blue whale boost=15. item_113 blue+red gets anti-warm-blue=10 and red penalty=6. This should push item_113 away from blue group and item_167 into it."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 17,
+    "anchor_index": 113,
+    "anon_id": "item_098",
+    "name": "Piplup",
+    "target_label": "blue",
+    "target_cluster": 11,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Pure blue flag requires very low red AND low warm colors. item_113 has blue=3 but red=2, so should NOT get pure blue flag - pushed toward mixed/warm. item_167 has blue=2, gray=2, white=2 - needs stronger blue signal.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.7651715039577837,
+        "new": 0.9166666666666666
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.58311345646438,
+          "sat_new": 0.25,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Dark navy/black+blue bodies with blue>=orange should get dark navy flag. item_234 is black+blue dominant = water/blue group.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: if white >= 3 AND white >= orange AND white >= red, output max(0, orange + red - 3), else orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1) AND (red<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND NOT(white>=3 AND white>=orange), output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: if white>=3 AND white>=orange, output 0, else orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2) AND red<=2, output 5, else 0\n23. White dominant: if white>=3 AND white>=orange AND white>=red, output 10, else 0\n24. Blue whale boost: if blue>=2 AND gray>=2 AND orange<=0 AND red<=1, output 12, else 0\n25. Penguin blue flag: if (blue>=2 OR cyan>=2) AND (blue+cyan >= orange+red+yellow) AND black>=2, output 12, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance",
+              "warm dominance (white penalized)",
+              "pure blue flag *15",
+              "fire/warm flag (white penalized)",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost (white penalized)",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed *5",
+              "white dominant *10",
+              "blue whale boost *12",
+              "penguin blue flag *12"
+            ],
+            "reference_items": [],
+            "notes": "Added penguin blue flag: blue+cyan dominant over warm colors AND has black body = blue group. This helps item_234 (Empoleon) get blue classification."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.7203166226912929,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Dark black+blue bodies are water group even with yellow accents. item_234 is black+blue = water/blue group.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: if white >= 3 AND white >= orange AND white >= red, output max(0, orange + red - 3), else orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1) AND (red<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND black<=1 AND NOT(white>=3 AND white>=orange), output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: if white>=3 AND white>=orange, output 0, else if black>=2 AND blue>=2, output 0, else orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2) AND red<=2, output 5, else 0\n23. White dominant: if white>=3 AND white>=orange AND white>=red, output 10, else 0\n24. Blue whale boost: if blue>=2 AND gray>=2 AND orange<=0 AND red<=1, output 12, else 0\n25. Dark body blue flag: if black>=2 AND blue>=2 AND red<=1, output 12, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance",
+              "warm dominance (white penalized)",
+              "pure blue flag *15",
+              "fire/warm flag (black penalized)",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost (white/dark penalized)",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed *5",
+              "white dominant *10",
+              "blue whale boost *12",
+              "dark body blue flag *12"
+            ],
+            "reference_items": [],
+            "notes": "Fire/warm flag now requires black<=1, so dark pokemon with warm accents don't get fire flag. Dark body blue flag: black>=2 AND blue>=2 AND red<=1 = blue group. Orange boost zeroed for dark+blue bodies."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 18,
+    "anchor_index": 37,
+    "anon_id": "item_197",
+    "name": "Omastar",
+    "target_label": "blue",
+    "target_cluster": 35,
+    "changes": {
+      "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Pure blue flag requires very low red AND low warm colors. item_113 has blue=3 but red=2, so should NOT get pure blue flag - pushed toward mixed/warm. item_167 has blue=2, gray=2, white=2 - needs stronger blue signal. item_197 (Omanyte) has cyan body - should be in blue group with item_081 (Loudred) and item_061 (Riolu).",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.7834549878345499,
+        "new": 1.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.6472019464720195,
+          "sat_new": 0.375,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Pure blue flag requires very low red AND low warm colors. Stronger blue signal for cyan-dominant Pokemon. item_172 (Rotom) has cyan dominant but orange body - should be warm. item_201 (Porygon) is pink/purple - should be warm/neutral not blue.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: if white >= 3 AND white >= orange AND white >= red, output max(0, orange + red - 3), else orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1) AND (red<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND NOT(white>=3 AND white>=orange), output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: if white>=3 AND white>=orange, output 0, else orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2) AND red<=2, output 5, else 0\n23. White dominant: if white>=3 AND white>=orange AND white>=red, output 10, else 0\n24. Blue whale boost: if blue>=2 AND gray>=2 AND orange<=0 AND red<=1, output 12, else 0\n25. Cyan dominant boost: if cyan>=3 AND blue>=1 AND orange<=1 AND red<=1, output 12, else 0\n26. Pink/warm flag: if purple>=2 AND blue<=1 AND cyan<=1, output 8, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance",
+              "warm dominance (white penalized)",
+              "pure blue flag *15",
+              "fire/warm flag (white penalized)",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost (white penalized)",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed *5",
+              "white dominant *10",
+              "blue whale boost *12",
+              "cyan dominant boost *12",
+              "pink/warm flag *8"
+            ],
+            "reference_items": [],
+            "notes": "Testing addition of cyan dominant boost and pink/warm flag to fix item_197 and item_201 placement."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.7055961070559611,
+          "sat_new": 0.78125,
+          "method": {
+            "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Pure blue flag requires very low red AND low warm colors. Added stronger cyan/blue boost for items with cyan>=3 OR (blue>=2 AND cyan>=2).",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: if white >= 3 AND white >= orange AND white >= red, output max(0, orange + red - 3), else orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2) OR (cyan>=3 AND blue>=1)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1) AND (red<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND NOT(white>=3 AND white>=orange), output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: if white>=3 AND white>=orange, output 0, else orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2) AND red<=2, output 5, else 0\n23. White dominant: if white>=3 AND white>=orange AND white>=red, output 10, else 0\n24. Blue whale boost: if blue>=2 AND gray>=2 AND orange<=0 AND red<=1, output 12, else 0",
+            "outputs": [
+              "blue body 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white/light gray 0-4",
+              "gray 0-4",
+              "brown/tan 0-4",
+              "purple/pink 0-4",
+              "black/dark 0-4",
+              "blue dominance",
+              "warm dominance (white penalized)",
+              "pure blue flag *15",
+              "fire/warm flag (white penalized)",
+              "neutral flag *10",
+              "yellow boost",
+              "orange boost (white penalized)",
+              "blue body score",
+              "dark blue boost",
+              "dark navy flag *15",
+              "blue navy mixed *5",
+              "white dominant *10",
+              "blue whale boost *12"
+            ],
+            "reference_items": [],
+            "notes": "Testing cyan>=3 AND blue>=1 addition to pure blue flag condition."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 19,
+    "anchor_index": 26,
+    "anon_id": "item_009",
+    "name": "Seadra",
+    "target_label": "blue",
+    "target_cluster": 2,
+    "changes": {
+      "approach": "Three-group encoding: blue/water/cool (including white+blue/cyan combinations), fire/warm (red/orange/yellow dominant), neutral/other. White+blue/cyan = BLUE group. Pure red/orange = WARM. Gray/neutral = NEUTRAL. Key: items with significant red should not get blue flags even with cyan present.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.683371298405467,
+        "new": 0.10714285714285714
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.7015945330296127,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water/cool dominant (including white+blue combinations), fire/warm dominant, neutral/other. Key fix: white+cyan/blue combinations count as COOL group, not neutral. The white dominant flag was incorrectly pushing blue+white Pokemon away from blue group.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue (aqua, teal, sky blue): 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver (medium gray): 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Cool score: blue*3 + cyan*2 + white*1 - red*3 - orange*3 - yellow*2 (clamped 0-15)\n13. Warm score: red*3 + orange*3 + yellow*2 - blue*2 - cyan*1 (clamped 0-15)\n14. Neutral score: gray*2 + brown*2 + black*1 - blue*2 - cyan*1 - red*1 (clamped 0-10)\n15. Blue flag: if (blue>=2 OR cyan>=3 OR (blue>=1 AND cyan>=2)) AND red<=1 AND orange<=1, output 20, else 0\n16. Blue+white flag: if (blue>=1 OR cyan>=2) AND white>=2 AND red<=1 AND orange<=2, output 15, else 0\n17. Warm flag: if (red+orange+yellow)>=4 AND blue<=1 AND NOT(white>=3 AND (blue+cyan)>=2), output 20, else 0\n18. Gray neutral: if gray>=3 AND blue<=1 AND red<=1 AND orange<=1, output 15, else 0\n19. Yellow strong: yellow * 3\n20. Orange strong: if NOT(white>=3 AND (blue+cyan)>=2), orange * 3, else 0\n21. Blue body total: (blue + cyan) * 2\n22. Dark navy: if blue>=3 AND red<=1, output 10, else 0\n23. White cool: if white>=2 AND (blue>=1 OR cyan>=2) AND red<=1 AND orange<=1, output 10, else 0\n24. Red fire: red * 3",
+            "outputs": [
+              "blue 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white 0-4",
+              "gray 0-4",
+              "brown 0-4",
+              "purple/pink 0-4",
+              "black 0-4",
+              "cool score",
+              "warm score",
+              "neutral score",
+              "blue flag *20",
+              "blue+white flag *15",
+              "warm flag *20",
+              "gray neutral *15",
+              "yellow strong",
+              "orange strong",
+              "blue body total",
+              "dark navy *10",
+              "white cool *10",
+              "red fire"
+            ],
+            "reference_items": [],
+            "notes": "item_009 needs blue group. item_249, 055, 088, 028 are white+blue = should be cool group. item_207, 177, 260, 012, 245 are warm. item_123, 030 are mixed/neutral."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.6879271070615034,
+          "sat_new": 0.6428571428571429,
+          "method": {
+            "approach": "Three-group encoding: blue/water/cool dominant (including white+blue/cyan), fire/warm dominant, neutral/gray/other. White combined with blue/cyan = BLUE group. Red/orange/yellow dominant = WARM group. Gray/brown/neutral = NEUTRAL group.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue (aqua, teal, sky blue): 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray (very pale, nearly white): 0-4\n8. Gray/silver (medium gray): 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue+white cool total: blue*2 + cyan*2 + white (clamped 0-15)\n13. Warm total: red*2 + orange*2 + yellow (clamped 0-15)\n14. Cool minus warm: (blue*3 + cyan*2 + white) - (red*3 + orange*3 + yellow*2) (clamped -10 to 10, then add 10 to make 0-20)\n15. Blue flag: if (blue>=2 OR cyan>=3 OR (blue+cyan)>=3) AND red<=1 AND orange<=1 AND yellow<=1, output 20, else 0\n16. Blue+white flag: if (blue>=1 OR cyan>=2) AND white>=2 AND red<=1 AND orange<=1, output 20, else 0\n17. Cyan dominant flag: if cyan>=2 AND (orange+red)<=2 AND yellow<=1, output 15, else 0\n18. Warm flag: if (red+orange)>=3 AND (blue+cyan)<=2, output 20, else 0\n19. Gray neutral: if gray>=3 AND blue<=1 AND red<=1 AND orange<=1, output 15, else 0\n20. Yellow boost: yellow * 3\n21. Orange boost: if NOT(white>=2 AND (blue+cyan)>=1), orange*3, else 0\n22. Blue body total: (blue + cyan) * 2\n23. Dark navy: if blue>=3 AND red<=1, output 10, else 0\n24. Dark navy2: if blue>=2 AND black>=2 AND orange<=0 AND red<=1, output 10, else 0",
+            "outputs": [
+              "blue 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white 0-4",
+              "gray 0-4",
+              "brown 0-4",
+              "purple/pink 0-4",
+              "black 0-4",
+              "blue+white cool total",
+              "warm total",
+              "cool minus warm (+10 offset)",
+              "blue flag *20",
+              "blue+white flag *20",
+              "cyan dominant flag *15",
+              "warm flag *20",
+              "gray neutral *15",
+              "yellow boost",
+              "orange boost",
+              "blue body total",
+              "dark navy *10",
+              "dark navy2 *10"
+            ],
+            "reference_items": [],
+            "notes": "item_009=cyan seahorse, item_249=white+cyan, item_055=blue-gray, item_088=white+cyan, item_028=white+blue bat - all need BLUE group. item_123=gray, item_030=blue+red+yellow, item_245=red, item_012=black+red, item_177=orange, item_207=red+orange+white - all need non-blue groups."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 20,
+    "anchor_index": 204,
+    "anon_id": "item_002",
+    "name": "Amaura",
+    "target_label": "blue",
+    "target_cluster": 35,
+    "changes": {
+      "approach": "Three-group encoding: blue/water/cool vs fire/warm vs neutral. Gray items should cluster with warm/fire group based on hints. Remove gray neutral flag, add gray-to-warm push. item_123 is gray but in warm group.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.7515923566878981,
+        "new": 1.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.7515923566878981,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Three-group encoding: blue/water/cool (including white+blue/cyan combinations), fire/warm (red/orange/yellow dominant), neutral/other. White+blue/cyan = BLUE group. Pure red/orange = WARM. Gray/neutral = NEUTRAL. Key: items with significant red should not get blue flags even with cyan present.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue (aqua, teal, sky blue): 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray (very pale, nearly white): 0-4\n8. Gray/silver (medium gray): 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue+white cool total: blue*2 + cyan*2 + white (clamped 0-15)\n13. Warm total: red*2 + orange*2 + yellow (clamped 0-15)\n14. Cool minus warm: (blue*3 + cyan*2 + white) - (red*3 + orange*3 + yellow*2) + 10 (clamped 0-20)\n15. Blue flag: if (blue>=2 OR cyan>=3 OR (blue+cyan)>=3) AND red<=1 AND orange<=1 AND yellow<=1, output 20, else 0\n16. Blue+white flag: if (blue>=1 OR cyan>=2) AND white>=2 AND red<=1 AND orange<=1, output 20, else 0\n17. Cyan dominant flag: if cyan>=2 AND red<=1 AND orange<=1 AND yellow<=1, output 15, else 0\n18. Warm flag: if (red+orange)>=3 AND (blue+cyan)<=2, output 20, else 0\n19. Gray neutral: if gray>=3 AND blue<=1 AND red<=1 AND orange<=1, output 15, else 0\n20. Yellow boost: yellow * 3\n21. Orange boost: if NOT(white>=2 AND (blue+cyan)>=1), orange*3, else 0\n22. Blue body total: (blue + cyan) * 2\n23. Dark navy: if blue>=3 AND red<=1, output 10, else 0\n24. Dark navy2: if blue>=2 AND black>=2 AND orange<=0 AND red<=1, output 10, else 0",
+            "outputs": [
+              "blue 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white 0-4",
+              "gray 0-4",
+              "brown 0-4",
+              "purple/pink 0-4",
+              "black 0-4",
+              "blue+white cool total",
+              "warm total",
+              "cool minus warm (+10 offset)",
+              "blue flag *20",
+              "blue+white flag *20",
+              "cyan dominant flag *15",
+              "warm flag *20",
+              "gray neutral *15",
+              "yellow boost",
+              "orange boost",
+              "blue body total",
+              "dark navy *10",
+              "dark navy2 *10"
+            ],
+            "reference_items": [],
+            "notes": "Testing current method"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.7961783439490446,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Three-group encoding: blue/water/cool vs fire/warm vs neutral. Gray items should cluster with warm/fire group based on hints. Remove gray neutral flag, add gray-to-warm push. item_123 is gray but in warm group.",
+            "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue (aqua, teal, sky blue): 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray (very pale, nearly white): 0-4\n8. Gray/silver (medium gray): 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue+white cool total: blue*2 + cyan*2 + white (clamped 0-15)\n13. Warm total: red*2 + orange*2 + yellow (clamped 0-15)\n14. Cool minus warm: (blue*3 + cyan*2 + white) - (red*3 + orange*3 + yellow*2) + 10 (clamped 0-20)\n15. Blue flag: if (blue>=2 OR cyan>=3 OR (blue+cyan)>=3) AND red<=1 AND orange<=1 AND yellow<=1, output 20, else 0\n16. Blue+white flag: if (blue>=1 OR cyan>=2) AND white>=2 AND red<=1 AND orange<=1, output 20, else 0\n17. Cyan dominant flag: if cyan>=2 AND red<=1 AND orange<=1 AND yellow<=1, output 15, else 0\n18. Warm flag: if (red+orange)>=3 AND (blue+cyan)<=2, output 20, else 0\n19. Gray-warm push: if gray>=2 AND blue<=1 AND cyan<=1 AND red<=0 AND orange<=0, output 10, else 0\n20. Yellow boost: yellow * 3\n21. Orange boost: if NOT(white>=2 AND (blue+cyan)>=1), orange*3, else 0\n22. Blue body total: (blue + cyan) * 2\n23. Dark navy: if blue>=3 AND red<=1, output 10, else 0\n24. Dark navy2: if blue>=2 AND black>=2 AND orange<=0 AND red<=1, output 10, else 0",
+            "outputs": [
+              "blue 0-4",
+              "cyan 0-4",
+              "red 0-4",
+              "orange 0-4",
+              "yellow 0-4",
+              "green 0-4",
+              "white 0-4",
+              "gray 0-4",
+              "brown 0-4",
+              "purple/pink 0-4",
+              "black 0-4",
+              "blue+white cool total",
+              "warm total",
+              "cool minus warm (+10 offset)",
+              "blue flag *20",
+              "blue+white flag *20",
+              "cyan dominant flag *15",
+              "warm flag *20",
+              "gray-warm push *10",
+              "yellow boost",
+              "orange boost",
+              "blue body total",
+              "dark navy *10",
+              "dark navy2 *10"
+            ],
+            "reference_items": [],
+            "notes": "Changed gray neutral to gray-warm push to fix item_123 clustering with warm types"
+          }
+        }
+      ]
+    }
+  }
+]

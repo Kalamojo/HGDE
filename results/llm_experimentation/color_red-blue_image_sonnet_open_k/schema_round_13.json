@@ -1,0 +1,10 @@
+{
+  "approach": "Score each Pokemon as BLUE/WATER colored vs WARM/DARK/FIRE colored. Blue, light blue, aqua, teal, white/ice, cyan Pokemon are in the blue/water group. Red, orange, fire, dark black, dark navy warriors, warm brown, yellow-warm Pokemon are in the warm/dark group. The key is whether the Pokemon's PRIMARY color scheme is blue/aqua/light-cool vs warm/dark.",
+  "instructions": "Look at the Pokemon image. Score on two dimensions: (1) BLUE/WATER score (0-10): How much is the Pokemon predominantly BLUE, LIGHT BLUE, AQUA, TEAL, CYAN, or ICE-WHITE colored? Score 9-10 for Pokemon that are almost entirely blue/light-blue/aqua (like water starters, Vaporeon, Piplup, blue jellyfish, blue seals). Score 7-8 for mostly blue with minor other colors. Score 4-6 for mixed blue and other. Score 2-3 for small blue accents on otherwise non-blue body. Score 0-1 for Pokemon with no meaningful blue coloring - fire types, dark warriors, warm brown bugs, orange cats, dark black Pokemon. (2) WARM/DARK score (0-10): How much is the Pokemon predominantly WARM (orange, red, fire-orange, yellow-warm, brown) OR DARK (black body, dark charcoal body, dark navy warrior)? Score 9-10 for clearly fire-type orange/red OR clearly dark-black bodied Pokemon. Score 7-8 for mostly warm/dark. Score 4-6 for mixed. Score 2-3 for small warm accents. Score 0-1 for clearly blue/water/ice Pokemon.",
+  "outputs": [
+    "blue/water/ice color score (0-10)",
+    "warm/dark/fire color score (0-10)"
+  ],
+  "reference_items": [],
+  "notes": "The grouping appears to be blue/water/ice/light-cool colored Pokemon vs warm-colored + dark-colored Pokemon. Blue group: Piplup, Vaporeon, Froakie, Sobble, Lapras, seals, blue spiders, Manaphy, Wailord, Walrein. Warm/dark group: fire starters, dark warriors, Wormadam (orange bug), dark spider, dark fire cat, dark sombrero bug."
+}

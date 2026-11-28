@@ -1,0 +1,10 @@
+{
+  "approach": "Score each Pokemon as water/ice/blue type vs fire/warm/red type. Blue, light blue, aqua, teal, white/ice Pokemon are water/ice group. Red, orange, fire, yellow-fire Pokemon are fire group. Dark navy with cool accents (like Swellow) goes to water/cool group. The key is TYPE coloring not just darkness.",
+  "instructions": "Look at the item image. Score on two dimensions: (1) Water/Ice/Cool score 0-10: Does the Pokemon look like it could be a Water, Ice, or Electric type? Is the DOMINANT color blue, light blue, cyan, aqua, teal, white, light purple, or pale colors? Score 9-10 for clearly water/ice blue Pokemon (blue body dominates). Score 6-8 for mostly blue with some other colors, or blue-purple. Score 4-5 for mixed blue and warm. Score 0-3 for warm/fire/red/orange dominant. (2) Fire/Warm/Red score 0-10: Is the Pokemon dominated by FIRE, RED, ORANGE, YELLOW-WARM, or DARK-with-FIRE colors? Score 9-10 for clearly fire/red/orange Pokemon. Score 6-8 for mostly warm/red with some dark. Score 4-5 for mixed. Score 0-3 for cool/blue dominant. Note: Dark navy/charcoal Pokemon with COOL blue accents (like a dark swallow bird with pink-red tail) score 5-6 on water and 3-4 on fire. Pure black/dark with NO warm fire = score 4 on water, 3 on fire.",
+  "outputs": [
+    "water/ice/cool/blue score (0-10)",
+    "fire/warm/red/orange score (0-10)"
+  ],
+  "reference_items": [],
+  "notes": "The key grouping appears to be water/blue/cool type Pokemon vs fire/red/warm type Pokemon. item_111 is Swellow (dark navy bird with pink tail) - should go in water/cool group despite dark color."
+}
