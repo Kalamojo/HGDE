@@ -71,7 +71,7 @@ class NNAdapter(EmbeddingAdapter):
         return losses
     
     def predict(self, benchmark: Benchmark) -> NDArray[np.int_]:
-        original_embeddings = torch.from_numpy(benchmark.embeddings)
+        original_embeddings = torch.tensor(benchmark.embeddings)
         self.model.eval()
         new_embeddings = self.model(original_embeddings).detach().numpy()
         new_pred_labels = self.clusterer.run(new_embeddings)
