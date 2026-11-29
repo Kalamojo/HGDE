@@ -1,0 +1,26 @@
+{
+  "approach": "Encode Pokemon by whether they are primarily water/blue/ice types vs fire/warm types vs neutral/other. The key insight from hints is that gray/neutral Pokemon like item_123 cluster with FIRE types, not water types. So the main split is: (1) blue/water/cyan dominant = water group, (2) everything else including fire AND neutral/gray. Use strong blue signal to separate water group, and warm signal for fire subgroup.",
+  "instructions": "Look at the item image carefully. Score each color dimension:\n1. Blue dominance: how much blue (any shade)? (0=none, 1=slight, 2=moderate, 3=strong, 4=very strong)\n2. Cyan/light-blue dominance: how much cyan or light blue? (0-4)\n3. Red dominance: how much red/crimson? (0-4)\n4. Orange dominance: how much orange? (0-4)\n5. Yellow/gold: how much yellow or gold? (0-4)\n6. Green dominance: how much green? (0-4)\n7. White/light gray: how much white or light gray? (0-4)\n8. Gray/silver: how much medium gray or silver? (0-4)\n9. Brown: how much brown? (0-4)\n10. Purple/pink: how much purple or pink? (0-4)\n11. Black/dark: how much black or very dark? (0-4)\n12. Blue+cyan total (blue + cyan, max 8)\n13. Warm total (red*2 + orange*1.5 + yellow*0.5)\n14. Is the Pokemon primarily blue/cyan colored? (blue+cyan >= 4): 1=yes, 0=no. Score this as 10 if yes, 0 if no.\n15. Is the Pokemon primarily warm/fire colored? (red+orange >= 4): 1=yes, 0=no. Score as 8 if yes, 0 if no.\n16. Is Pokemon neutral/gray/rock? (gray >= 2 AND blue <= 1 AND red <= 1): 1=yes, 0=no. Score as 5 if yes, 0 if no.\n17. Cool-dominant score: blue*3 + cyan*2 (emphasize blue heavily)\n18. Non-blue score: (red + orange + gray + brown + green) - (blue + cyan). Clamped 0-10.",
+  "outputs": [
+    "blue dominance 0-4",
+    "cyan dominance 0-4",
+    "red dominance 0-4",
+    "orange dominance 0-4",
+    "yellow/gold 0-4",
+    "green dominance 0-4",
+    "white/light-gray 0-4",
+    "gray/silver 0-4",
+    "brown 0-4",
+    "purple/pink 0-4",
+    "black/dark 0-4",
+    "blue+cyan total",
+    "warm total",
+    "primarily blue flag *10",
+    "primarily warm flag *8",
+    "neutral/gray flag *5",
+    "cool-dominant score (blue*3 + cyan*2)",
+    "non-blue score clamped 0-10"
+  ],
+  "reference_items": [],
+  "notes": "item_123 is Omanyte - Rock/Water type but looks gray/green. It should cluster with fire types not water. The grouping might be 2 groups: blue-dominant vs everything else. Or 3 groups where neutral clusters with fire."
+}

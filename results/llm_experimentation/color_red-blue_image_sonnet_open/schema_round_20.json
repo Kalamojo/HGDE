@@ -1,0 +1,32 @@
+{
+  "approach": "Three-group encoding: blue/water/cool vs fire/warm vs neutral. Gray items should cluster with warm/fire group based on hints. Remove gray neutral flag, add gray-to-warm push. item_123 is gray but in warm group.",
+  "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue (aqua, teal, sky blue): 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray (very pale, nearly white): 0-4\n8. Gray/silver (medium gray): 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nThen compute:\n12. Blue+white cool total: blue*2 + cyan*2 + white (clamped 0-15)\n13. Warm total: red*2 + orange*2 + yellow (clamped 0-15)\n14. Cool minus warm: (blue*3 + cyan*2 + white) - (red*3 + orange*3 + yellow*2) + 10 (clamped 0-20)\n15. Blue flag: if (blue>=2 OR cyan>=3 OR (blue+cyan)>=3) AND red<=1 AND orange<=1 AND yellow<=1, output 20, else 0\n16. Blue+white flag: if (blue>=1 OR cyan>=2) AND white>=2 AND red<=1 AND orange<=1, output 20, else 0\n17. Cyan dominant flag: if cyan>=2 AND red<=1 AND orange<=1 AND yellow<=1, output 15, else 0\n18. Warm flag: if (red+orange)>=3 AND (blue+cyan)<=2, output 20, else 0\n19. Gray-warm push: if gray>=2 AND blue<=1 AND cyan<=1 AND red<=0 AND orange<=0, output 10, else 0\n20. Yellow boost: yellow * 3\n21. Orange boost: if NOT(white>=2 AND (blue+cyan)>=1), orange*3, else 0\n22. Blue body total: (blue + cyan) * 2\n23. Dark navy: if blue>=3 AND red<=1, output 10, else 0\n24. Dark navy2: if blue>=2 AND black>=2 AND orange<=0 AND red<=1, output 10, else 0",
+  "outputs": [
+    "blue 0-4",
+    "cyan 0-4",
+    "red 0-4",
+    "orange 0-4",
+    "yellow 0-4",
+    "green 0-4",
+    "white 0-4",
+    "gray 0-4",
+    "brown 0-4",
+    "purple/pink 0-4",
+    "black 0-4",
+    "blue+white cool total",
+    "warm total",
+    "cool minus warm (+10 offset)",
+    "blue flag *20",
+    "blue+white flag *20",
+    "cyan dominant flag *15",
+    "warm flag *20",
+    "gray-warm push *10",
+    "yellow boost",
+    "orange boost",
+    "blue body total",
+    "dark navy *10",
+    "dark navy2 *10"
+  ],
+  "reference_items": [],
+  "notes": "Changed gray neutral to gray-warm push to fix item_123 clustering with warm types"
+}

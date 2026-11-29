@@ -1,0 +1,10 @@
+{
+  "approach": "Score Pokemon on: 1) How dark/serious/complex they look - dark navy, black, gray bodies with complex shapes (high score = dark + complex/angular/intimidating), 2) How cute/round/pastel/colorful they are (high score = pink, light colors, round simple shapes). The key separator seems to be dark-serious vs bright-colorful.",
+  "instructions": "Look at the item image. Score on two dimensions: (1) Dark/serious score 0-10: Does the Pokemon have a predominantly DARK body (black, dark navy, dark gray, dark brown) OR a complex/angular/intimidating design? Score 8-10 for mostly dark-bodied Pokemon with complex/spiky shapes. Score 5-7 for medium-dark or partially dark. Score 0-4 for light-colored or cute/round Pokemon. (2) Bright/colorful/cute score 0-10: Is the Pokemon predominantly BRIGHT or PASTEL colored (pink, light blue, yellow, orange, red-with-blue)? Is it round/blob-shaped or cute-looking? Score 8-10 for clearly bright/pastel/cute round Pokemon. Score 5-7 for mixed. Score 0-4 for dark/complex/intimidating ones.",
+  "outputs": [
+    "dark/serious/complex score (0-10)",
+    "bright/colorful/cute/round score (0-10)"
+  ],
+  "reference_items": [],
+  "notes": "Testing dark-serious vs bright-cute as the main separator. item_066 group: dark bodies. item_201, item_030, item_076, item_172 group: bright/colorful/cute."
+}

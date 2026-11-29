@@ -1,0 +1,32 @@
+{
+  "approach": "Three-group encoding: blue/water dominant, fire/warm dominant, neutral/other. Pure blue flag requires very low red AND low warm colors. item_113 has blue=3 but red=2, so should NOT get pure blue flag - pushed toward mixed/warm. item_167 has blue=2, gray=2, white=2 - needs stronger blue signal.",
+  "instructions": "Look at the Pokemon's dominant BODY color. Score each color 0-4:\n1. Blue body (deep/navy/royal/dark blue): 0-4\n2. Cyan/light blue: 0-4\n3. Red: 0-4\n4. Orange: 0-4\n5. Yellow/gold: 0-4\n6. Green: 0-4\n7. White/light gray: 0-4\n8. Gray/silver: 0-4\n9. Brown/tan: 0-4\n10. Purple/pink: 0-4\n11. Black/dark: 0-4\n\nCompute:\n12. Blue dominance: blue*2 + cyan - red - orange - yellow*0.5 (clamped 0-10)\n13. Warm dominance: if white >= 3 AND white >= orange AND white >= red, output max(0, orange + red - 3), else orange*3 + red*2 + yellow*2 - blue*2 - cyan (clamped 0-10)\n14. Pure blue flag: if (blue>=3 OR (blue>=2 AND cyan>=2)) AND (orange+red<=1) AND (yellow<=1) AND (gray<=1) AND (red<=1), output 15, else 0\n15. Fire/warm flag: if (orange+red+yellow)>=4 AND blue<=1 AND NOT(white>=3 AND white>=orange), output 15, else 0\n16. Neutral flag: if blue<=1 AND cyan<=1 AND red<=1 AND orange<=1 AND yellow<=1, output 10, else 0\n17. Yellow boost: yellow * 4\n18. Orange boost: if white>=3 AND white>=orange, output 0, else orange * 4\n19. Blue body score: (blue + cyan) * 2\n20. Dark blue boost: if blue>=3 AND red<=1, output 10, else 0\n21. Dark navy flag: if (blue>=2 AND black>=2) AND (blue >= orange) AND (blue >= red), output 15, else 0\n22. Blue navy mixed: if blue>=2 AND (red>=2 OR yellow>=2) AND red<=2, output 5, else 0\n23. White dominant: if white>=3 AND white>=orange AND white>=red, output 10, else 0\n24. Blue whale boost: if blue>=2 AND gray>=2 AND orange<=0 AND red<=1, output 12, else 0",
+  "outputs": [
+    "blue body 0-4",
+    "cyan 0-4",
+    "red 0-4",
+    "orange 0-4",
+    "yellow 0-4",
+    "green 0-4",
+    "white/light gray 0-4",
+    "gray 0-4",
+    "brown/tan 0-4",
+    "purple/pink 0-4",
+    "black/dark 0-4",
+    "blue dominance",
+    "warm dominance (white penalized)",
+    "pure blue flag *15",
+    "fire/warm flag (white penalized)",
+    "neutral flag *10",
+    "yellow boost",
+    "orange boost (white penalized)",
+    "blue body score",
+    "dark blue boost",
+    "dark navy flag *15",
+    "blue navy mixed *5",
+    "white dominant *10",
+    "blue whale boost *12"
+  ],
+  "reference_items": [],
+  "notes": "Keeping original method at 92% this round. The drafts performed worse. Need to find better way to handle item_234 (Empoleon) in next round."
+}

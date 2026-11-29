@@ -1,0 +1,18 @@
+{
+  "approach": "Score items on two dimensions: 1) How dark/blue/cool/steel the Pokemon looks (high = dark navy, blue-black, steel, rock), 2) How warm/fire/pink/psychic it looks (high = orange, red, pink, yellow-warm). The pattern separates dark/cool types from fire/warm/pink types.",
+  "instructions": "Look at the item image. Score the following features:\n1. Dark/navy/black dominance in coloring (0-10, 10=very dark/black/navy)\n2. Blue/steel/metallic quality (0-10, 10=very blue-metallic/steel)\n3. Rock/mineral/hard body appearance (0-10, 10=very rocky/mineral)\n4. Fire/orange/flame presence (0-10, 10=very fiery/orange)\n5. Pink/red/warm coloring (0-10, 10=very pink/warm-red)\n6. Soft/cute/round body (0-10, 10=very soft/cute)\n7. Bird/flying appearance (0-10, 10=clearly a bird)\n8. Psychic/digital/artificial look (0-10, 10=very psychic/digital)\n9. Water-type aquatic feel (0-10, 10=clearly aquatic/water)\n10. Bug/insect appearance (0-10, 10=clearly a bug/insect)",
+  "outputs": [
+    "dark/navy/black dominance",
+    "blue/steel/metallic quality",
+    "rock/mineral/hard body",
+    "fire/orange/flame presence",
+    "pink/red/warm coloring",
+    "soft/cute/round body",
+    "bird/flying appearance",
+    "psychic/digital/artificial",
+    "water/aquatic feel",
+    "bug/insect appearance"
+  ],
+  "reference_items": [],
+  "notes": "Testing color-temperature based separation"
+}

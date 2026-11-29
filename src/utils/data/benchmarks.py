@@ -118,8 +118,13 @@ class Benchmark:
             if move in all_moves_dict:
                 continue;
             
-            positives = pred_clusters[to_cluster_label].difference(self.test_items)
-            negatives = pred_clusters[from_cluster_label].difference({item_1}, self.test_items)
+            # positives share item_1's true label (in the cluster it should join); negatives don't (in its
+            # current cluster, or anywhere if that cluster has none), so every triplet agrees with the labels
+            label = self.true_labels[item_1]
+            positives = {i for i in pred_clusters[to_cluster_label] if self.true_labels[i] == label} - self.test_items
+            negatives = {i for i in pred_clusters[from_cluster_label] if self.true_labels[i] != label} - self.test_items
+            if not negatives:
+                negatives = set(np.flatnonzero(self.true_labels != label).tolist()) - self.test_items
             all_moves_dict[move] = (item_1, positives, negatives)
 
         all_moves = [
