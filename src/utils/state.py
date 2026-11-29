@@ -120,15 +120,16 @@ class ClusterState:
         new_embeddings = self.adapter.predictions.embeddings
 
         # log results
-        metrics = self.log_results(new_pred_labels, losses, new_embeddings)
+        metrics = self.log_results(new_pred_labels, losses, new_embeddings, self.benchmark.embeddings)
 
         return metrics
 
-    def log_results(self, pred_labels: NDArray[np.int_], losses: Optional[list[float]], embeddings: Optional[NDArray[np.float64]]):
+    def log_results(self, pred_labels: NDArray[np.int_], losses: Optional[list[float]], embeddings: Optional[NDArray[np.float64]], init_embeddings: Optional[NDArray[np.float64]]):
         # please feel more than welcome to add to this
         row = {"round": len(self.history) + 1,
                **all_metrics(embeddings, pred_labels, self.benchmark.true_labels,
                              getattr(self.benchmark, "test_mask", None), self.auc_pairs),
+               "personalization": float(np.mean(np.linalg.norm(embeddings - init_embeddings, axis=1))),
                "loss": float(losses[-1]) if losses else float("nan")}
         self.history.append(row)
         if self.verbose:

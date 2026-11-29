@@ -166,7 +166,7 @@ if __name__ == "__main__":
     parser.add_argument("--lr", type=float, default=0.0001)
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--rounds", type=int, default=10)
-    parser.add_argument("--hidden_size", type=int, default=4096)
+    parser.add_argument("--hidden_size", type=int, default=2048)
     parser.add_argument("--dropout", type=float, default=0.1)
     parser.add_argument("--scaling_factor", type=float, default=0.1)
     parser.add_argument("--batch_size", type=int, default=16)
