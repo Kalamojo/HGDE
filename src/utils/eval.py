@@ -126,11 +126,13 @@ class ContrastiveEval(ClusterEval):
 class TripletEval(ClusterEval):
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
-        margin: float = 2.0, preservation_weight: float = 0.05
+        margin: float = 0.2, preservation_weight: float = 0.05, 
+        triplets_per_round: int = 16,
     ):
         super().__init__(batch_size, shuffle_data)
         self.triplet_loss_fn = nn.TripletMarginLoss(margin=margin, p=2)
         self.preservation_weight = preservation_weight
+        self.triplets_per_round = triplets_per_round
     
     def setup_data(self, benchmark: Benchmark):
         self.dataset: TripletDataset = TripletDataset(benchmark.embeddings)
@@ -140,7 +142,7 @@ class TripletEval(ClusterEval):
         if predictions.labels is None:
             raise ValueError("Prediction labels and embeddings must be initialized to call eval update")
         
-        sampled_moves = benchmark.sample_triplets(predictions.labels)
+        sampled_moves = benchmark.sample_triplets(predictions.labels, count=self.triplets_per_round)
         self.dataset.append_data(sampled_moves)
         
         if self.loader is None:
