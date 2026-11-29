@@ -61,7 +61,7 @@ def make_parts(args, k):
 def pokemon_color_benchmark(args, rounds, colors, vector):
     eval, adapter = make_parts(args, len(colors) if colors else None)
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,)
+    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,seed=args.seed)
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
     save_visualization_bundle(args, benchmark)
@@ -70,7 +70,7 @@ def pokemon_color_benchmark(args, rounds, colors, vector):
 def pokemon_benchmark(args, rounds, labels, vector):
     eval, adapter = make_parts(args, None)
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,)
+    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,seed=args.seed)
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
     save_visualization_bundle(args, benchmark)
@@ -79,7 +79,7 @@ def pokemon_benchmark(args, rounds, labels, vector):
 def celeba_benchmark(args, rounds, label):
     eval, adapter = make_parts(args, 2)
     db_path = repo_root / "data" / "celeba_db"
-    benchmark_data = benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,)
+    benchmark_data = benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,seed=args.seed)
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
     save_visualization_bundle(args, benchmark)
@@ -179,6 +179,7 @@ if __name__ == "__main__":
     parser.add_argument("--benchmark1_only", action='store_true', help="runs only benchmark1 (image vector, red and blue)")
     parser.add_argument("--clusterer", choices=['hdbscan', 'kmeans'], default=None, help="default: kmeans for benchmarks with a fixed number of classes (e.g. red/blue: k=2), else hdbscan")
     parser.add_argument("--k", type=int, default=None, help="override k for kmeans (default: the benchmark's number of classes)")
+    parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--verbose", action='store_true', help="prints epoch progress")
     args = parser.parse_args()
     main(args.rounds, args.save_file, args)
