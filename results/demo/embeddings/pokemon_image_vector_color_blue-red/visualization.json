@@ -1,0 +1,28 @@
+{
+  "format": "hgde-embedding-visualization-v1",
+  "dataset": "pokemon",
+  "embedding_column": "image_vector",
+  "label_column": "color",
+  "n_items": 261,
+  "embedding_dim": 1024,
+  "run_settings": {
+    "seed": 1,
+    "epochs": 10,
+    "rounds": 20,
+    "hidden_size": 128,
+    "lr": 0.003,
+    "scaling_factor": 0.05,
+    "batch_size": 32,
+    "preservation_weight": 0.5,
+    "margin": 0.2,
+    "triplets_per_round": 64,
+    "model": "triplet",
+    "eval": "triplet",
+    "clusterer": "kmeans"
+  },
+  "files": {
+    "baseline": "baseline_embeddings.npy",
+    "transformed": "transformed_embeddings.npy",
+    "assignments": "assignments.csv"
+  }
+}
