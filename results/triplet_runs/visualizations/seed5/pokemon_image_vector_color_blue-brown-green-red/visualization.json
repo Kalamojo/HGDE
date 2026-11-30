@@ -1,0 +1,36 @@
+{
+  "format": "hgde-embedding-visualization-v1",
+  "dataset": "pokemon",
+  "embedding_column": "image_vector",
+  "label_column": "color",
+  "n_items": 533,
+  "embedding_dim": 1024,
+  "run_settings": {
+    "model": "triplet",
+    "eval": "triplet",
+    "lr": 0.003,
+    "epochs": 10,
+    "hidden_size": 128,
+    "scaling_factor": 0.05,
+    "batch_size": 32,
+    "preservation_weight": 0.5,
+    "margin": 0.2,
+    "triplets_per_round": 64,
+    "seed": 5,
+    "rounds": 20,
+    "verbose": false,
+    "clusterer": null,
+    "k": null,
+    "dropout": 0.1,
+    "l1_reg": 0.0001,
+    "simple": false,
+    "benchmark1_only": false,
+    "save_file": "C:\\Users\\jaych\\Downloads\\HGDE\\results\\triplet_runs\\benchmark6\\jaynet_seed5.json",
+    "visualization_dir": "C:\\Users\\jaych\\Downloads\\HGDE\\results\\triplet_runs\\visualizations\\seed5"
+  },
+  "files": {
+    "baseline": "baseline_embeddings.npy",
+    "transformed": "transformed_embeddings.npy",
+    "assignments": "assignments.csv"
+  }
+}
