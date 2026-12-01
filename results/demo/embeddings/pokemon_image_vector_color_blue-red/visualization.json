@@ -18,7 +18,13 @@
     "triplets_per_round": 64,
     "model": "triplet",
     "eval": "triplet",
-    "clusterer": "kmeans"
+    "clusterer": "kmeans",
+    "benchmark_id": 1,
+    "categories": [
+      "red",
+      "blue"
+    ],
+    "k": 2
   },
   "files": {
     "baseline": "baseline_embeddings.npy",
