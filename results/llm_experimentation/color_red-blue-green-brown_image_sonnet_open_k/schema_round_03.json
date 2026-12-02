@@ -1,0 +1,24 @@
+{
+  "approach": "Classify Pokémon by whether they are based on real-world animals/creatures (Group A: mammals, fish, birds, insects, crustaceans, amphibians, reptiles) vs non-animal origins (Group B: minerals, plants, objects, mythological, ghosts, psychic phenomena). Item_000 is Surskit (insect=animal), but hints say it should be away from Water types like Magikarp, Kingler. Maybe the grouping is by color palette - blue/cool colored vs warm colored?",
+  "instructions": "Look at the Pokémon image. Determine its dominant color family: 1) Blue/purple/dark cool tones, 2) Red/orange/warm tones, 3) Green/yellow/natural tones, 4) Brown/gray/neutral tones, 5) White/light. Output scores for each color category based on the dominant color of the Pokémon body.",
+  "outputs": [
+    "1 if dominant color is blue, purple, or dark/cool tones; else 0",
+    "1 if dominant color is red, orange, pink, or warm tones; else 0",
+    "1 if dominant color is green or yellow; else 0",
+    "1 if dominant color is brown, gray, or beige; else 0",
+    "1 if dominant color is white or very light; else 0"
+  ],
+  "reference_items": [
+    "item_346",
+    "item_088",
+    "item_009",
+    "item_083",
+    "item_133",
+    "item_253",
+    "item_487",
+    "item_141",
+    "item_465",
+    "item_219"
+  ],
+  "notes": "Testing color-based grouping"
+}

@@ -1,4 +1,4 @@
-"""Strategy "schema": the LLM is a feature engineer; k-means does the clustering.
+"""Strategy "schema": the LLM is a feature engineer; the run's clusterer (HDBSCAN or k-means) does the clustering.
 
     round 0   the LLM sees 40 sample items and designs 15-30 features ("body is mostly blue, 0-1"),
               all at weight 1

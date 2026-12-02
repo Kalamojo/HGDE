@@ -1,0 +1,275 @@
+{
+  "features": [
+    {
+      "id": "dominant_red_orange",
+      "definition": "How dominant red/orange tones are in the overall color palette. 0 = no red/orange, 1 = almost entirely red/orange.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "dominant_blue",
+      "definition": "How dominant blue tones are in the overall color palette. 0 = no blue, 1 = almost entirely blue.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "dominant_green",
+      "definition": "How dominant green tones are in the overall color palette. 0 = no green, 1 = almost entirely green.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "dominant_brown_tan",
+      "definition": "How dominant brown/tan/earthy tones are. 0 = none, 1 = overwhelmingly brown/tan.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "is_quadruped",
+      "definition": "1 if the Pokémon primarily moves/stands on four legs, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "is_biped",
+      "definition": "1 if the Pokémon stands/moves on two legs in an upright posture, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "has_wings",
+      "definition": "1 if the Pokémon has visible wings or wing-like appendages, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "is_serpentine_or_limbless",
+      "definition": "1 if the Pokémon has a snake-like, worm-like, or largely limbless elongated body, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "plant_based",
+      "definition": "1 if the Pokémon has prominent plant features (leaves, flowers, vines, petals), 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "water_aquatic",
+      "definition": "1 if the Pokémon appears water/aquatic themed (fins, gills, fish-like, amphibious body), 0 otherwise.",
+      "kind": "binary",
+      "weight": 2.0
+    },
+    {
+      "id": "fire_theme",
+      "definition": "1 if the Pokémon has visible fire or strongly fire-themed appearance, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "mechanical_artificial",
+      "definition": "1 if the Pokémon looks mechanical, robotic, or made of artificial/inanimate materials, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "has_shell_or_armor",
+      "definition": "1 if the Pokémon has a prominent shell, hard armor plating, or carapace, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "furry_fluffy",
+      "definition": "How furry or fluffy the Pokémon appears. 0 = no fur/fluff, 1 = extremely furry/fluffy.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "humanoid_shape",
+      "definition": "How humanoid the body shape is (upright, two arms, two legs, recognizable torso). 0 = not humanoid at all, 1 = very humanoid.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "multiple_heads_or_bodies",
+      "definition": "1 if the Pokémon visibly has two or more heads or body segments that look like separate entities, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "size_impression",
+      "definition": "Overall impression of size/bulk relative to typical Pokémon. 0 = very small/tiny, 1 = very large/massive.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "fierce_aggressive",
+      "definition": "How fierce, aggressive, or intimidating the design appears. 0 = very cute/gentle, 1 = very fierce/scary.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "cute_round",
+      "definition": "How cute and round/blob-like the design is. 0 = not cute/round, 1 = very cute and round.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "insect_bug_theme",
+      "definition": "1 if the Pokémon has insect/bug features (antennae, exoskeleton, compound eyes, insect wings, mandibles), 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "dark_colors",
+      "definition": "How dark the overall color scheme is. 0 = very light/pastel, 1 = very dark/black.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "has_tail",
+      "definition": "1 if the Pokémon has a clearly visible tail, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "ghost_or_dark_theme",
+      "definition": "1 if the Pokémon appears ghost, shadow, or dark-type themed (misty, shadowy, sinister appearance), 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "rock_ground_theme",
+      "definition": "1 if the Pokémon incorporates rocks, ground, earth, or stone elements visibly, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "fighting_humanoid_martial",
+      "definition": "1 if the Pokémon looks like a fighter/martial artist with gloves, belts, or fighting stance, 0 otherwise.",
+      "kind": "binary",
+      "weight": 0.0
+    },
+    {
+      "id": "complexity",
+      "definition": "Visual complexity of the design. 0 = very simple/minimal details, 1 = very complex/many details.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "brown_gray_palette",
+      "definition": "How much the Pokémon's overall color palette is dominated by brown, gray, tan, or dark earthy tones (excluding blue, green, or bright colors). 0 = no brown/gray tones at all, 1 = almost entirely brown/gray/tan.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "blue_water_palette",
+      "definition": "How much the Pokémon's overall appearance is dominated by blue or blue-green tones, including water-themed blue coloring. 0 = no blue tones, 1 = almost entirely blue.",
+      "kind": "scale",
+      "weight": 3.0
+    },
+    {
+      "id": "muted_desaturated_palette",
+      "definition": "How muted, desaturated, or low-saturation the overall color palette is. 0 = very vivid/bright/saturated colors throughout, 1 = almost entirely muted, dull, pale, or desaturated tones (gray, dark, washed-out, or earthy).",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "dark_navy_or_charcoal",
+      "definition": "How much dark navy blue, charcoal, or very dark blue-gray tones dominate the Pokémon's appearance (as opposed to bright/vivid blue). 0 = no dark navy/charcoal tones, 1 = almost entirely dark navy or charcoal.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "warm_color_dominance",
+      "definition": "How much the overall color palette is dominated by warm tones: yellow, orange, red, cream, tan, gold, or warm brown. 0 = no warm tones at all (cold blues, greens, grays dominate), 1 = almost entirely warm-toned (yellow, orange, red, cream, tan dominate).",
+      "kind": "scale",
+      "weight": 2.0
+    },
+    {
+      "id": "cool_color_dominance",
+      "definition": "How much the overall color palette is dominated by cool tones: blue, teal, cyan, blue-green, purple, or cold gray. 0 = no cool tones at all, 1 = almost entirely cool-toned colors dominate.",
+      "kind": "scale",
+      "weight": 2.0
+    },
+    {
+      "id": "dark_pattern_contrast",
+      "definition": "How much the Pokémon's design features dark colors (black, very dark brown, dark gray, dark navy) as a significant portion of its palette, even if other colors are present. 0 = no dark colors at all, 1 = dark colors (black/very dark tones) make up a large portion of the design.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "vivid_saturated_single_hue",
+      "definition": "How much the Pokémon's palette is dominated by a single vivid, highly saturated hue (bright red, bright orange, bright yellow, bright green, bright blue) with minimal dark or gray tones mixing in. 0 = no single dominant vivid hue (mixed, dark, or muted), 1 = almost entirely one bright saturated color.",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "green_dominant_palette",
+      "definition": "How much the Pokémon's overall color palette is dominated by green tones (any shade: bright green, dark green, olive, yellow-green, teal-green). 0 = no green at all, 1 = almost entirely green.",
+      "kind": "scale",
+      "weight": 4.0
+    },
+    {
+      "id": "red_orange_dominant_palette",
+      "definition": "How much the Pokémon's overall color palette is dominated by red or orange tones (bright red, crimson, scarlet, orange, red-orange). 0 = no red/orange at all, 1 = almost entirely red or orange.",
+      "kind": "scale",
+      "weight": 3.0
+    },
+    {
+      "id": "pink_lavender_palette",
+      "definition": "How much the Pokémon's overall color palette is dominated by pink, light purple/lavender, or magenta tones. 0 = no pink/lavender at all, 1 = almost entirely pink or lavender colored.",
+      "kind": "scale",
+      "weight": 3.0
+    },
+    {
+      "id": "warm_brown_tan_dominant",
+      "definition": "How much the Pokémon's palette is dominated by warm brown, tan, golden-brown, or caramel tones (as opposed to cool gray or muted tones). 0 = no warm brown/tan, 1 = almost entirely warm brown/tan/caramel.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "gray_stone_palette",
+      "definition": "How much the Pokémon's overall color palette is dominated by gray, stone-gray, dark gray, or gray-brown tones (not warm brown/tan, not blue, not green — purely achromatic or near-achromatic gray). 0 = no gray tones, 1 = almost entirely gray/stone-colored.",
+      "kind": "scale",
+      "weight": 2.0
+    },
+    {
+      "id": "neutral_achromatic",
+      "definition": "How neutral or achromatic the Pokémon's palette is — dominated by gray, white, black, or near-neutral tones with little saturation of any hue. 0 = vivid or strongly hued colors, 1 = almost entirely neutral/achromatic (gray, white, black).",
+      "kind": "scale",
+      "weight": 0.0
+    },
+    {
+      "id": "yellow_gold_dominant",
+      "definition": "How much the Pokémon's overall color palette is dominated by yellow, golden-yellow, or bright gold tones. 0 = no yellow/gold at all, 1 = almost entirely yellow or golden colored.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "multicolor_warm_vivid",
+      "definition": "How much the Pokémon's design features multiple vivid warm colors together (combinations of red, orange, yellow, pink) in a bright, saturated way — not muted or earthy. 0 = no such combination, 1 = design is dominated by multiple vivid warm hues together.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "earthy_natural_palette",
+      "definition": "How much the Pokémon's overall appearance is dominated by natural earthy tones: gray, brown, tan, olive, dull green, or stone — without strong blue, vivid red/orange, or dark navy dominating. 0 = no earthy natural tones (vivid, blue, or dark colors dominate), 1 = almost entirely natural earthy (stone gray, brown, olive, dull green, tan).",
+      "kind": "scale",
+      "weight": 2.0
+    },
+    {
+      "id": "dark_body_dominant",
+      "definition": "How much the Pokémon's body is dominated by very dark colors: black, very dark charcoal, very dark navy, or very dark brown — where dark tones cover the majority of the body surface. 0 = no dark body dominance, 1 = body is almost entirely very dark/black.",
+      "kind": "scale",
+      "weight": 2.0
+    },
+    {
+      "id": "light_blue_aquatic",
+      "definition": "How much the Pokémon's overall appearance features light blue, sky blue, or pale aqua tones in a soft, non-dark way — typical of water-type starter Pokémon and aquatic creatures with bright blue coloring. 0 = no light blue tones, 1 = almost entirely light/bright blue.",
+      "kind": "scale",
+      "weight": 3.0
+    }
+  ],
+  "notes": "item_515 (green plant Pokémon) should group with dark/green/earthy items like item_353 (dark teal), item_382 (dark green serpent), item_206 (black/green pot), item_049 (black/green cat). Key: green_dominant_palette needs high weight to cluster greens together. The user seems to group by dominant color family: green/dark cluster, warm red/orange cluster, pink/lavender cluster, blue/water cluster. Need to boost green_dominant_palette significantly and ensure warm colors (red/orange/pink) are well-separated from green."
+}

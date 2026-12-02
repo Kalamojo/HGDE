@@ -1,0 +1,19 @@
+{
+  "approach": "Classify Pokémon by warm vs cool color palette. Group A (warm): primarily green, brown, red, orange, yellow, earthy tones. Group B (cool): primarily blue, purple, pink, cyan, teal, gray, white, black.",
+  "instructions": "Look at the Pokémon image. Score based on dominant color: If primarily GREEN (any shade) → output1=10, output2=0. If primarily BROWN or EARTHY TAN → output1=8, output2=2. If primarily RED or ORANGE → output1=6, output2=4. If primarily YELLOW → output1=5, output2=5. If primarily BLUE (any shade, light or dark) → output1=0, output2=10. If primarily PURPLE or PINK → output1=1, output2=9. If primarily GRAY, WHITE, or BLACK → output1=2, output2=8. If primarily TEAL (blue-green where blue dominates) → output1=1, output2=9.",
+  "outputs": [
+    "warm color score (green=10, brown=8, red/orange=6, yellow=5, gray/white=2, purple/pink=1, teal/blue=0)",
+    "cool color score (inverse of warm)"
+  ],
+  "reference_items": [
+    "item_080",
+    "item_358",
+    "item_175",
+    "item_005",
+    "item_300",
+    "item_017",
+    "item_412",
+    "item_379"
+  ],
+  "notes": "Testing warm vs cool color split. Green and brown in same group."
+}

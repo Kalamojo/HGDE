@@ -1,0 +1,10 @@
+{
+  "approach": "Score Pokémon by warm vs cool color palette. Warm = brown, tan, beige, red, orange, yellow, cream, pink (earthy tones). Cool = blue, teal, cyan, green, purple, gray, white, black. Use two scores: warmth score and coolness score.",
+  "instructions": "Look at the Pokémon image carefully. Compute two scores based on the dominant colors in the image. Score 1 (Warmth): +10 if the body is primarily brown or tan or beige; +8 if primarily orange or red-orange; +6 if primarily yellow or cream; +5 if primarily red (not orange-red but fire-red); +3 if has significant warm fur/feathers; +2 if earthy pink tones. Score 2 (Coolness): +10 if the body is primarily blue or teal or cyan; +8 if primarily green (not yellow-green); +7 if primarily purple or violet; +5 if primarily gray or silver; +4 if primarily black; +3 if primarily white; +2 if has icy/crystalline appearance.",
+  "outputs": [
+    "Warmth score: brown/tan/orange/red/yellow warmth",
+    "Coolness score: blue/green/purple/gray/black coolness"
+  ],
+  "reference_items": [],
+  "notes": "Trying warm vs cool color classification. item_370 is brown deer = warm. item_061 bear = warm. item_194 blue lizard = cool. item_311 blaziken = red-orange but fires = warm? But it should be far from item_370. Need to reconsider."
+}

@@ -1,20 +1,17 @@
 {
-  "approach": "These appear to be Pokemon. A common grouping criterion could be Pokemon type, evolutionary stage, generation, or body shape/color. Without hints, I'll try to capture dominant color and body shape features that might correspond to Pokemon types or evolutionary families. I'll encode dominant color (hue), secondary color, approximate body shape (aquatic/flying/humanoid/etc.), and size impression.",
-  "instructions": "Look at the item image carefully. Produce the following numeric values based on visual appearance:\n1. Dominant hue: 0=red/pink, 1=blue/cyan, 2=green, 3=yellow/orange, 4=brown/gray/black, 5=white/light, 6=purple/dark, 7=multicolor\n2. Secondary hue (same scale)\n3. Is the Pokemon aquatic/water-themed (fins, water body, seal/fish shape)? 1=yes, 0=no\n4. Is the Pokemon bird/flying-themed (wings, feathers, beak)? 1=yes, 0=no\n5. Is the Pokemon insect/bug-themed (mandibles, segmented, antennae)? 1=yes, 0=no\n6. Is the Pokemon humanoid (stands upright on two legs, human-like torso)? 1=yes, 0=no\n7. Is the Pokemon plant/flower-themed? 1=yes, 0=no\n8. Is the Pokemon small/cute (chibi-proportioned, round)? 1=yes, 0=no\n9. Is the Pokemon large/imposing (muscular, tall, dragon-like)? 1=yes, 0=no\n10. Does the Pokemon have a shell or rock element? 1=yes, 0=no\n11. Does the Pokemon have a tail that is prominent? 1=yes, 0=no\n12. Is the background color of the Pokemon mainly blue/cool? 1=yes, 0=no",
+  "approach": "Extract dominant color statistics from the Pokémon image to capture primary type (which correlates with color: blue/cyan for Water, red/orange for Fire/Bug, green for Grass, etc.). Measure average R, G, B values and their ratios across the image, focusing on the non-white background areas.",
+  "instructions": "For the given item image, compute the following: 1) Calculate the mean R, G, B pixel values across all pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220). 2) Normalize each channel by dividing by 255. 3) Compute R-G difference, R-B difference, G-B difference (each in range -1 to 1). 4) Compute the fraction of non-white pixels that are 'blue-dominant' (B > R and B > G), 'red-dominant' (R > G and R > B), 'green-dominant' (G > R and G > B). 5) Output the 9 values: mean_R, mean_G, mean_B (normalized), R-G, R-B, G-B differences, blue_fraction, red_fraction, green_fraction.",
   "outputs": [
-    "dominant hue (0=red/pink,1=blue/cyan,2=green,3=yellow/orange,4=brown/gray/black,5=white,6=purple,7=multi)",
-    "secondary hue (same scale)",
-    "aquatic/water-themed (1=yes,0=no)",
-    "bird/flying-themed (1=yes,0=no)",
-    "insect/bug-themed (1=yes,0=no)",
-    "humanoid upright (1=yes,0=no)",
-    "plant/flower-themed (1=yes,0=no)",
-    "small/cute/round (1=yes,0=no)",
-    "large/imposing/dragon (1=yes,0=no)",
-    "has shell or rock element (1=yes,0=no)",
-    "prominent tail (1=yes,0=no)",
-    "mainly blue/cool colored (1=yes,0=no)"
+    "mean R value of non-white pixels, normalized 0-1",
+    "mean G value of non-white pixels, normalized 0-1",
+    "mean B value of non-white pixels, normalized 0-1",
+    "R minus G difference of non-white pixels",
+    "R minus B difference of non-white pixels",
+    "G minus B difference of non-white pixels",
+    "fraction of non-white pixels where B is the dominant channel",
+    "fraction of non-white pixels where R is the dominant channel",
+    "fraction of non-white pixels where G is the dominant channel"
   ],
   "reference_items": [],
-  "notes": "First attempt with no hints. Using visual features that might correspond to Pokemon types (Water, Fire, Grass, Flying, Bug, Rock, etc.) or body plans. Will refine based on hints."
+  "notes": "First attempt using color-based features as a proxy for Pokémon type. Water=blue, Fire=red/orange, Grass=green, Ghost/Dark=dark purple, Normal=pink/beige. Will refine based on hints."
 }

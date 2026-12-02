@@ -73,29 +73,35 @@ GOAL = (
     "the hints never mention. How you do this is up to you."
 )
 
-MECHANICS = (
-    "How your representation is used:\n"
-    "- You write a METHOD that turns any single item into a list of numbers.\n"
-    "- An independent executor applies your method to every item, one item at a time. For each item it sees "
-    "only your method, that item, and the reference items you name (if any). It never sees the user's hints "
-    "or any other item.\n"
-    "- You decide what the numbers are, how many there are (1 to 32), and how the executor computes them. "
-    f"You may name up to {MAX_REFERENCE_ITEMS} reference items (by id); the executor is shown them with every item.\n"
-    "- Each item's list of numbers is then scaled to length 1, and k-means groups the items by Euclidean "
-    "distance. The number of groups is fixed and is not told to you.\n"
-    "- A hint \"A should be closer to B than to C\" counts as satisfied when, after the scaling, A's distance "
-    "to C is larger than its distance to B by at least 0.2.\n\n"
-    "Write a method as JSON:\n"
-    '{"approach": "<in plain words: what you are doing and why>", '
-    '"instructions": "<exactly what the executor should do for one item>", '
-    '"outputs": ["<what number 1 is>", "<what number 2 is>", ...], '
-    '"reference_items": ["item_xxx", ...], '
-    '"notes": "<anything you want to remember for later rounds>"}\n'
-)
+def mechanics(k: int | None) -> str:
+    """How the method's output is used. k = None: HDBSCAN (--clusters auto); otherwise k-means with k groups."""
+    if k is None:
+        clustering = ("HDBSCAN, a density-based algorithm, groups the items by Euclidean distance. It decides the "
+                      "number of groups itself, and items not in any dense group are left ungrouped.")
+    else:
+        clustering = "k-means groups the items by Euclidean distance. The number of groups is fixed and is not told to you."
+    return (
+        "How your representation is used:\n"
+        "- You write a METHOD that turns any single item into a list of numbers.\n"
+        "- An independent executor applies your method to every item, one item at a time. For each item it sees "
+        "only your method, that item, and the reference items you name (if any). It never sees the user's hints "
+        "or any other item.\n"
+        "- You decide what the numbers are, how many there are (1 to 32), and how the executor computes them. "
+        f"You may name up to {MAX_REFERENCE_ITEMS} reference items (by id); the executor is shown them with every item.\n"
+        f"- Each item's list of numbers is then scaled to length 1, and {clustering}\n"
+        "- A hint \"A should be closer to B than to C\" counts as satisfied when, after the scaling, A's distance "
+        "to C is larger than its distance to B by at least 0.2.\n\n"
+        "Write a method as JSON:\n"
+        '{"approach": "<in plain words: what you are doing and why>", '
+        '"instructions": "<exactly what the executor should do for one item>", '
+        '"outputs": ["<what number 1 is>", "<what number 2 is>", ...], '
+        '"reference_items": ["item_xxx", ...], '
+        '"notes": "<anything you want to remember for later rounds>"}\n'
+    )
 
 
 def design_prompt(s: OpenStrategy, sample: list[Item]) -> list:
-    parts = [Text(f"{GOAL}\n\n{MECHANICS}\nBelow are {len(sample)} items sampled from the collection of {s.n}. "
+    parts = [Text(f"{GOAL}\n\n{mechanics(s.k)}\nBelow are {len(sample)} items sampled from the collection of {s.n}. "
                   "There are no hints yet: they start after the first grouping. Write your first method; reply "
                   "with only the method JSON.\n\nThe items:")]
     for item in sample:
@@ -117,7 +123,7 @@ def revise_prompt(s: OpenStrategy, m: Method, inp: RoundInput, involved: list[in
                   "\"commit_draft\", \"draft\": <number>} to apply a draft you already tested. On the last step "
                   "your reply is applied.")
     parts = [Text(
-        f"{GOAL}\n\n{MECHANICS}\n"
+        f"{GOAL}\n\n{mechanics(s.k)}\n"
         f"Your current method (applied to every item):\n{m.model_dump_json(indent=1)}\n\n"
         "What you did in earlier rounds:\n" + ("\n".join(past) or "(this is the first round of hints)") + "\n\n"
         "Hints from earlier rounds:\n" + ("\n".join(render_triplets(inp.earlier_triplets, s.items)) or "(none)") + "\n\n"

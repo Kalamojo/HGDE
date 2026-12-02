@@ -1,0 +1,10 @@
+{
+  "approach": "Classify Pokémon into two groups: Group A = naturally colored animals and plants (orange, brown, earthy, warm green creatures that look like real animals or plants). Group B = humanoid, dark/black, ghost-type, cool-colored, heavily stylized, or non-natural creatures.",
+  "instructions": "Look at the Pokémon image. Assign scores based on visual appearance. Score for Group A (natural animal/plant): add points for: looks like a real mammal/animal with natural warm fur colors (orange, brown, tan) = +4; looks like a real plant or grass-type with green leaves and natural colors = +4; small cute animal = +2; warm earthy tones dominate = +2. Score for Group B (humanoid/dark/stylized): add points for: humanoid body shape (stands upright like a person) = +4; primarily black or very dark = +4; ghost/psychic appearance = +3; primarily gray or white non-animal = +2; primarily blue or cool-colored = +2; fish or water creature that is not a simple fish shape = +1. Output the Group A score and Group B score.",
+  "outputs": [
+    "Group A score: natural animal/plant (warm, earthy, real-animal-looking)",
+    "Group B score: humanoid/dark/ghost/stylized/cool-colored"
+  ],
+  "reference_items": [],
+  "notes": "Testing natural animal+plant vs humanoid/dark/ghost/stylized split"
+}
