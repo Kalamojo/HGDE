@@ -89,6 +89,9 @@ class Benchmark:
             metadata = [metadata[i] for i in idx]
 
         unique_labels = np.unique(labels)
+        # Normalize embeddings before clustering and training
+        embeddings = embeddings.astype(np.float32)
+        embeddings = embeddings / np.maximum(np.linalg.norm(embeddings, axis=1, keepdims=True), 1e-12)
         return embeddings, labels, ids, unique_labels, metadata
 
     def sample_pair(self, pred_labels: NDArray[np.int_]) -> tuple[int, int, bool] | None:
@@ -105,7 +108,7 @@ class Benchmark:
         pair = self.rng.choice(all_pairs)
         return pair
 
-    def sample_triplets(self, pred_labels: NDArray[np.int_], count: int = 32) -> list[tuple[int, int, int]]:
+    def sample_triplets(self, pred_labels: NDArray[np.int_], count: int = 16) -> list[tuple[int, int, int]]:
         """Up to `count` (anchor, positive, negative) triplets for one item to move; [] when nothing is left to fix."""
         must_links = self.fetch_must_links(pred_labels)
         pred_clusters = self.build_clusters(pred_labels)

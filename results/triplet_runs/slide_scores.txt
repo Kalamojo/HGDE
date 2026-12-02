@@ -1,0 +1,37 @@
+JayNet — slide scores
+5 runs; seeds: 1, 2, 3, 4, 5
+Peak = maximum of the metric over rounds, calculated independently for each metric.
+The mean peak averages those maxima across runs; final uses only the last round.
+
+Red–blue: image vectors
+Peak-based scores:
+Avg Test F1: 0.992
+Avg Test ARI: 0.985
+Max Test F1: 1.000 (x4)
+Max Test ARI: 1.000 (x4)
+Final-round averages:
+Avg Test F1: 0.977
+Avg Test ARI: 0.954
+Avg Test pairwise F1: 0.978
+
+Red–blue: text vectors
+Peak-based scores:
+Avg Test F1: 0.917
+Avg Test ARI: 0.835
+Max Test F1: 0.923 (x4)
+Max Test ARI: 0.849 (x4)
+Final-round averages:
+Avg Test F1: 0.897
+Avg Test ARI: 0.793
+Avg Test pairwise F1: 0.901
+
+Red–blue: mixed image/text vectors
+Peak-based scores:
+Avg Test F1: 0.955
+Avg Test ARI: 0.909
+Max Test F1: 1.000 (x1)
+Max Test ARI: 1.000 (x1)
+Final-round averages:
+Avg Test F1: 0.939
+Avg Test ARI: 0.879
+Avg Test pairwise F1: 0.941
