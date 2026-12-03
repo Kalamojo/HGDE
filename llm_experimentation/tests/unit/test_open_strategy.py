@@ -2,7 +2,7 @@
 
 import helpers
 from helpers import ScriptedClient
-from llm_cluster.open_strategy import Method, OpenStrategy
+from llm_cluster.open_strategy import Method, OpenStrategy, mechanics
 
 
 def method(refs=()):
@@ -25,3 +25,8 @@ def test_bad_rows_become_zeros_only_for_that_item(toy_sel, tmp_path):
     s = helpers.make_strategy(OpenStrategy, toy_sel, ScriptedClient(responder=reply), tmp_path)
     M = s.method_matrix(method())
     assert M[0].tolist() == [0.0, 0.0] and (M[1:] == 1.0).all() and s.filled == 2
+
+
+def test_prompt_names_the_runs_clusterer():
+    assert "HDBSCAN" in mechanics(None) and "k-means" not in mechanics(None)          # --clusters auto
+    assert "k-means" in mechanics(2) and "The number of groups is fixed and is not told to you." in mechanics(2)

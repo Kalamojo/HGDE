@@ -26,7 +26,6 @@ run_experiment.py        one run: flags -> strategy -> harness; writes run_confi
 summarize_methods.py     what an open / direct run decided, round by round
 compare_results.py       plots all runs on one item set against a run_benchmarks.py model (--reference)
 check_models.py          one tiny call per Bedrock model id
-run_all.ps1              every strategy x model x inputs cell
 llm_cluster/             read in this order:
   data.py                the items (a src/utils PokemonBenchmark, anonymous ids, redacted names) and its feedback
   harness.py             the loop every method runs in (Strategy interface, metrics, saving, resume); no LLM code
@@ -158,7 +157,7 @@ python llm_experimentation/check_models.py                # confirm the model id
 
 # a cheap smoke run (2 rounds), then full runs and the comparison plot against Jay's model
 python llm_experimentation/run_experiment.py --model sonnet --rounds 2 --strategy open
-.\llm_experimentation\run_all.ps1 -Models sonnet -Inputs image -MaxUsd 60
+python llm_experimentation/run_experiment.py --model sonnet --rounds 20 --strategy open --clusters k   # repeat per strategy, --clusters auto|k
 python experiments/run_benchmarks.py --model triplet --eval triplet --simple --rounds 20 --epochs 20 --save_file results/benchmark_results/jay_history.json
 python experiments/run_benchmarks.py --model contrastive --eval contrastive --simple --rounds 20 --epochs 20 --save_file results/benchmark_results/john_history.json
 python llm_experimentation/compare_results.py --reference results/benchmark_results/jay_history.json results/benchmark_results/john_history.json
@@ -185,9 +184,6 @@ One run swings a lot from round to round, so compare strategies over 2–3 `--se
 | `triplets.npy`, `feedback_state.json` | every feedback triplet; the feedback rng state (for `--resume`) |
 | `llm_calls.jsonl` | every prompt and reply (images shown as `[image ...]`) |
 | `scores.jsonl` / `vectors.jsonl` | schema's / open's cached per-item outputs |
-
-Runs from before the switch to the src/utils benchmark (Jay's old item selection: `color_3c_*` names)
-still plot under their old dataset names, but aren't comparable with new runs and can't be resumed.
 
 ## Known confounds
 
