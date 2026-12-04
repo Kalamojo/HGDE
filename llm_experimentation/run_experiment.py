@@ -7,7 +7,7 @@ Examples (from the repo root, PowerShell):
 
     # real runs (Bedrock API key in $env:AWS_BEARER_TOKEN_BEDROCK)
     python llm_experimentation/run_experiment.py --model sonnet --inputs image
-    python llm_experimentation/run_experiment.py --model terra --inputs image+text --strategy open
+    python llm_experimentation/run_experiment.py --model sonnet --inputs image+text --strategy open
     python llm_experimentation/run_experiment.py --model opus --inputs image --strategy direct
     python llm_experimentation/run_experiment.py --model sonnet --categories red blue green brown --clusters k
 

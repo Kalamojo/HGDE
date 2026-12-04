@@ -1,13 +1,12 @@
 """Plot LLM runs against a model run through experiments/run_benchmarks.py, and write a summary table.
 
     python llm_experimentation/compare_results.py                    # red + blue runs (color_red-blue)
-    python llm_experimentation/compare_results.py --reference results/benchmark_results/jay_history.json
-        results/benchmark_results/john_history.json                  # with Jay's and John's models
+    python llm_experimentation/compare_results.py --per-method --reference results/benchmark_results/jay_kmeans.json
+        results/benchmark_results/john_kmeans.json                   # with Jay's and John's models, + one chart per method
     python llm_experimentation/compare_results.py --list              # show every run found
 
-Runs are found by their run_config.json anywhere under results/llm_experimentation/ (except
-results/llm_experimentation/archive/). --config picks the dataset, named <column>_<categories joined by -|all>
-(runs from before the switch to src/utils keep their old names, e.g. color_3c_all). --reference takes one
+Runs are found by their run_config.json anywhere under results/llm_experimentation/. --config picks the
+dataset, named <column>_<categories joined by -|all>. --reference takes one
 or more run_benchmarks.py JSON files; the per-round "history" of each one's --benchmark entry is drawn.
 Colour = model, line style = input arm, marker = strategy; x = feedback round.
 """
@@ -23,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
 RESULTS = REPO_ROOT / "results" / "llm_experimentation"   # every LLM run folder lives here
 
-MODEL_COLORS = {"sonnet": "#2a78d6", "terra": "#eb6834", "opus": "#1baf7a", "fake": "#6250d6"}
+MODEL_COLORS = {"sonnet": "#2a78d6", "opus": "#1baf7a", "fake": "#6250d6"}
 ARM_STYLES = {"image": "-", "image+text": "--", "text": ":"}
 STRATEGY_MARKERS = {"schema": "o", "open": "P", "direct": "X"}     # anything else (old runs): square
 AUTO_COLOR, FIXED_K_COLOR = "#2a78d6", "#eb6834"    # per-method charts: HDBSCAN / LLM-chosen groups vs fixed k
@@ -42,10 +41,7 @@ def as_float(v):
 
 
 def dataset_name(cfg: dict) -> str:
-    """<column>_<categories joined by ->, or the old <column>_<N>c_<all|sample size> for runs from before."""
-    if "top_labels" in cfg:
-        top = f"{cfg['top_labels']}c" if cfg["top_labels"] else "allc"
-        return f"{cfg['column']}_{top}_{cfg.get('sample_size') or 'all'}"
+    """<column>_<categories joined by ->, e.g. color_red-blue."""
     cats = cfg.get("categories") or ["all"]
     return f"{cfg['column']}_{'-'.join(cats)}"
 
@@ -77,7 +73,7 @@ def find_runs() -> list[dict]:
     runs = []
     for cfg_path in sorted(RESULTS.rglob("run_config.json")):
         d = cfg_path.parent
-        if not (d / "history.csv").exists() or "archive" in d.parts:
+        if not (d / "history.csv").exists():
             continue
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
         strategy = cfg.get("strategy") or "schema"           # the earliest runs predate --strategy

@@ -34,7 +34,7 @@ llm_cluster/             read in this order:
   open_strategy.py
   direct_strategy.py
 tests/                   offline tests (see tests/README.md)
-(run output goes to the repo-level results/llm_experimentation/, one folder per run; its archive/ is ignored by compare_results.py)
+(run output goes to the repo-level results/llm_experimentation/, one folder per run)
 ```
 
 ## The harness (`llm_cluster/harness.py`)
@@ -158,9 +158,10 @@ python llm_experimentation/check_models.py                # confirm the model id
 # a cheap smoke run (2 rounds), then full runs and the comparison plot against Jay's model
 python llm_experimentation/run_experiment.py --model sonnet --rounds 2 --strategy open
 python llm_experimentation/run_experiment.py --model sonnet --rounds 20 --strategy open --clusters k   # repeat per strategy, --clusters auto|k
-python experiments/run_benchmarks.py --model triplet --eval triplet --simple --rounds 20 --epochs 20 --save_file results/benchmark_results/jay_history.json
-python experiments/run_benchmarks.py --model contrastive --eval contrastive --simple --rounds 20 --epochs 20 --save_file results/benchmark_results/john_history.json
-python llm_experimentation/compare_results.py --reference results/benchmark_results/jay_history.json results/benchmark_results/john_history.json
+# Jay's (triplet) and John's (contrastive) models with each clusterer; repeat with --clusterer hdbscan and *_hdbscan.json
+python experiments/run_benchmarks.py --model triplet --eval triplet --benchmark1_only --clusterer kmeans --rounds 20 --epochs 20 --save_file results/benchmark_results/jay_kmeans.json
+python experiments/run_benchmarks.py --model contrastive --eval contrastive --benchmark1_only --clusterer kmeans --rounds 20 --epochs 20 --save_file results/benchmark_results/john_kmeans.json
+python llm_experimentation/compare_results.py --per-method --reference results/benchmark_results/jay_hdbscan.json results/benchmark_results/jay_kmeans.json results/benchmark_results/john_hdbscan.json results/benchmark_results/john_kmeans.json
 ```
 
 Main flags: `--strategy`, `--model` (ids and prices are in `MODELS` in `llm.py`), `--inputs image |
