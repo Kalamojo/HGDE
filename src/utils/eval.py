@@ -35,11 +35,10 @@ class ClusterEval:
 class ContrastiveEval(ClusterEval):
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
-        margin: float = 2.0, mask_percent: float = 1.0, l1_reg: float = 0.0001
+        margin: float = 2.0, l1_reg: float = 0.0001
     ):
         super().__init__(batch_size, shuffle_data)
         self.margin = margin
-        self.mask_percent = mask_percent
         self.l1_reg = l1_reg
 
     def setup_data(self, benchmark: Benchmark):
@@ -51,7 +50,8 @@ class ContrastiveEval(ClusterEval):
             raise ValueError("Prediction labels and embeddings must be initialized to call eval update")
         
         sampled_move = benchmark.sample_pair(predictions.labels)
-        self.dataset.append_data(sampled_move)
+        if sampled_move is not None:            # None = nothing left to fix
+            self.dataset.append_data(sampled_move)
         self.dataset.update_stuff(predictions.embeddings, predictions.labels)
         
         if self.loader is None:
@@ -60,37 +60,21 @@ class ContrastiveEval(ClusterEval):
     def loss(
             self, batch: dict[str, torch.Tensor], model: nn.Module
     ) -> torch.Tensor:
-        # I want to add parameters
-        # mask percent - number of parameters we pull out, 1.0 = no mask
         goal_oriented = True
         item1, item2, label1, label2, closer, total_items, unconstrained, pred_labels = batch["item1"], batch["item2"], batch["label1"], batch["label2"], batch["closer"], batch["total_items"], batch["unconstrained"], batch["pred_labels"]
         item1_out, item2_out = model(item1), model(item2)
 
-        mask = [0]*item1.shape[-1]
-        for ind in range(item1.shape[0]):
-            per_element_distance = torch.abs(item1[ind] - item2[ind])
-            k = int(self.mask_percent * item1.shape[-1])
-            if k < 1:
-                k = 1
-            indices = sorted(range(len(per_element_distance)), key=lambda i: per_element_distance[i])
-            close_indices = indices[:k]
-            far_indices = indices[-k:]
-            for close in close_indices:
-                mask[close] = 1
-            for far in far_indices:
-                mask[far] = 1
-        mask = item1.new_tensor(mask)
-
-        m = item1.shape[0]
-        weight = 1
-        uncon_weight = 1
-        item1_out = F.normalize(item1_out * mask, p=2, dim=-1)
-        item2_out = F.normalize(item2_out * mask, p=2, dim=-1)
         if goal_oriented:
-            goal = [bool(l1 == l2) and bool(c) for l1, l2, c in zip(label1, label2, closer)]
+            goal = [bool(l1 == l2) == bool(c) for l1, l2, c in zip(label1, label2, closer)]
         else:
             goal = [False] * item1.shape[0]
         non_goal_indices = [i for i, is_goal in enumerate(goal) if not is_goal]
+
+        m = total_items[-1]
+        n = item1.shape[0]
+        weight = (m/n)+1
+        uncon_weight = (m+n)/(m+(m*n))
+        
         if non_goal_indices:
             indices = torch.tensor(non_goal_indices, device=item1_out.device)
             distance = torch.linalg.vector_norm(
@@ -103,9 +87,8 @@ class ContrastiveEval(ClusterEval):
                     continue
                 positive1 = (label1[con] == pred_labels[uncon][-1] and not closer[con]) or (closer[con] and label2[con] == pred_labels[uncon][-1])
                 positive2 = (label2[con] == pred_labels[uncon][-1] and not closer[con]) or (closer[con] and label1[con] == pred_labels[uncon][-1])
-                masked_uncon = F.normalize(unconstrained[uncon][-1] * mask, p=2, dim=-1)
-                distance1 = torch.linalg.vector_norm(item1_out[con] - masked_uncon, dim=0)
-                distance2 = torch.linalg.vector_norm(item2_out[con] - masked_uncon, dim=0)
+                distance1 = torch.linalg.vector_norm(item1_out[con] - unconstrained[uncon][-1], dim=0)
+                distance2 = torch.linalg.vector_norm(item2_out[con] - unconstrained[uncon][-1], dim=0)
                 if positive1:
                     unconstrained_loss.append(uncon_weight * distance1.square())
                 else:
@@ -131,6 +114,11 @@ class ContrastiveEval(ClusterEval):
 
         l1_norm = sum(p.abs().sum() for name, p in model.named_parameters() if 'bias' not in name)
         final_loss = loss.mean() + unconstrained_loss_mean + self.l1_reg * l1_norm
+        '''together = []
+        for i in range(len(item1)):
+            together.append((item1[i], item2[i], item1_out[i], item2_out[i]))
+        got_closer = [(torch.linalg.vector_norm(one_in - two_in, dim=0) > torch.linalg.vector_norm(one_out - two_out, dim=0)).item() for (one_in, two_in, one_out, two_out) in together]
+        print(f"\ngoal achieved: {goal}\ngot closer: {got_closer}\n")'''
         return final_loss
 
 # JayEval
@@ -138,11 +126,13 @@ class ContrastiveEval(ClusterEval):
 class TripletEval(ClusterEval):
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
-        margin: float = 2.0, preservation_weight: float = 0.05
+        margin: float = 0.2, preservation_weight: float = 0.05, 
+        triplets_per_round: int = 16,
     ):
         super().__init__(batch_size, shuffle_data)
         self.triplet_loss_fn = nn.TripletMarginLoss(margin=margin, p=2)
         self.preservation_weight = preservation_weight
+        self.triplets_per_round = triplets_per_round
     
     def setup_data(self, benchmark: Benchmark):
         self.dataset: TripletDataset = TripletDataset(benchmark.embeddings)
@@ -152,7 +142,7 @@ class TripletEval(ClusterEval):
         if predictions.labels is None:
             raise ValueError("Prediction labels and embeddings must be initialized to call eval update")
         
-        sampled_moves = benchmark.sample_triplets(predictions.labels)
+        sampled_moves = benchmark.sample_triplets(predictions.labels, count=self.triplets_per_round)
         self.dataset.append_data(sampled_moves)
         
         if self.loader is None:

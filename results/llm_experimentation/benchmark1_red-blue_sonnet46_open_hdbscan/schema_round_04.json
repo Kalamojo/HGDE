@@ -1,0 +1,19 @@
+{
+  "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pokémon from grey/white ones.",
+  "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue, range -1 to 1). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red, range -1 to 1). Output all 11 values.",
+  "outputs": [
+    "mean R value of non-white pixels, normalized 0-1",
+    "mean G value of non-white pixels, normalized 0-1",
+    "mean B value of non-white pixels, normalized 0-1",
+    "R minus G difference of non-white pixels",
+    "R minus B difference of non-white pixels",
+    "G minus B difference of non-white pixels",
+    "fraction of non-white pixels where B is the dominant channel",
+    "fraction of non-white pixels where R is the dominant channel",
+    "fraction of non-white pixels where G is the dominant channel",
+    "mean of (B - (R+G)/2) for non-white pixels",
+    "mean of (R - (G+B)/2) for non-white pixels"
+  ],
+  "reference_items": [],
+  "notes": "Method achieving 99% hint satisfaction rate. Keeping stable."
+}

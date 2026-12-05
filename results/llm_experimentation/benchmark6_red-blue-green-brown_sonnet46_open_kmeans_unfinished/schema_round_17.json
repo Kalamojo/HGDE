@@ -1,0 +1,10 @@
+{
+  "approach": "Binary classification based on dominant color: Blue/Cool (Group A) vs Non-Blue/Warm (Group B). The key insight is that the grouping is strictly by whether the Pokémon is primarily BLUE or TEAL colored vs any other color (green, brown, red, orange, yellow, purple, etc.).",
+  "instructions": "Look at the Pokémon image carefully. Assign BlueScore: Start at 0. +10 if primarily vivid/bright blue body color; +9 if primarily teal/cyan (blue-green leaning blue); +8 if primarily light blue or baby blue; +7 if primarily ice-blue or pale blue-white; +6 if primarily blue-gray or steel blue; +5 if primarily dark navy blue; +4 if approximately half blue with other colors; +2 if has blue but another color dominates. Assign NonBlueScore: Start at 0. +10 if primarily vivid green; +9 if primarily brown/tan/earthy; +8 if primarily orange or red; +7 if primarily yellow/gold; +6 if primarily purple/pink/lavender; +5 if primarily gray/black; +4 if primarily white without blue tint; +3 if primarily dark without blue; +2 if mix of warm colors. Note: teal that leans more green counts as NonBlue. Pure teal/cyan counts as Blue.",
+  "outputs": [
+    "BlueScore (blue/teal/ice/steel-blue dominance)",
+    "NonBlueScore (green/brown/orange/red/yellow/purple dominance)"
+  ],
+  "reference_items": [],
+  "notes": "Testing strict blue vs non-blue classification"
+}

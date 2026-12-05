@@ -2,17 +2,19 @@
 import sys
 from pathlib import Path
 
+import random
+import numpy as np
+import torch
 
 current_dir = Path(__file__).resolve().parent
-repo_root = current_dir.parent.parent
+repo_root = current_dir.parent
 sys.path.append(str(repo_root))
 
 import src.utils.data.benchmarks as benchmarks
 import src.utils.state as states
 import src.utils.clusterings as clusterings
 import src.utils.eval as evals
-import src.utils.models as models
-import torch
+import src.utils.adapters as adapters
 import json
 import argparse
 
@@ -25,75 +27,171 @@ import argparse
         other unrelated things.
     
     Example Usage:
-        python3 src/utils/run_benchmarks.py --model contrastive --eval contrastive --lr 0.0001 --save_file src/utils/contrastive_run.json --rounds 20
+        python3 experiments/run_benchmarks.py --model contrastive --eval contrastive --lr 0.0001 --save_file results/benchmark_results/contrastive_run.json --rounds 20
 '''
 
-def make_string(metrics, best_metrics, best_iteration, args):
-    the_string = '{"test": ' + json.dumps(vars(args)) + ',\n"final_metrics": ' + json.dumps(metrics) + ',\n"best_metrics": ' + json.dumps(best_metrics) + ',\n"best_iteration": ' + json.dumps(best_iteration) + '}\n'
+def make_string(metrics, best_metrics, best_iteration, history, args, description='"none"'):
+    the_string = '{"test": ' + json.dumps(vars(args), default=str) + ',\n"description": ' + description + ',\n"final_metrics": ' + json.dumps(metrics) + ',\n"best_metrics": ' + json.dumps(best_metrics) + ',\n"best_iteration": ' + json.dumps(best_iteration) + ',\n"history": ' + json.dumps(history) + '}\n'
     return the_string
-    
-# Benchmark 1 tests the given model and parameters on Red and Blue pokemon images and saves 20% for testing
-def benchmark1(eval, model, lr, rounds, colors, vector):
+
+def make_clusterer(args, k):
+    # k = this benchmark's number of classes (None = not fixed). default: k-means when k is known, else HDBSCAN
+    choice = args.clusterer or ('kmeans' if k else 'hdbscan')
+    if choice == 'hdbscan':
+        return clusterings.HDBSCANClusterer()
+    if not (args.k or k):
+        raise SystemExit('--clusterer kmeans needs --k for this benchmark')
+    return clusterings.KMeansClusterer(args.k or k, random_state=0)
+
+def make_parts(args, k):
+    # a new eval and adapter (fresh model, optimizer and data loader), so no benchmark trains on an earlier one's state
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    clusterer = make_clusterer(args, k)
+    if args.model == 'contrastive':
+        adapter = adapters.JohnAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, dimensions=1024, hidden_size=args.hidden_size, dropout=args.dropout, verbose=args.verbose)
+    elif args.model == 'triplet':
+        adapter = adapters.JayAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, dimensions=1024, hidden_size=args.hidden_size, scaling_factor=args.scaling_factor, verbose=args.verbose)
+    else:
+        print('unrecognized model choose between contrastive or triplet')
+
+    if args.eval == 'contrastive':
+        eval = evals.ContrastiveEval(batch_size=args.batch_size, l1_reg=args.l1_reg)
+    elif args.eval == 'triplet':
+        eval = evals.TripletEval(batch_size=args.batch_size, 
+                                 margin=args.margin,
+                                 preservation_weight=args.preservation_weight,
+                                 triplets_per_round=args.triplets_per_round)
+    else:
+        print('unrecognized eval choose between contrastive or triplet')
+    return eval, adapter
+
+def pokemon_color_benchmark(args, rounds, colors, vector):
+    eval, adapter = make_parts(args, len(colors) if colors else None)
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark = states.ClusterState(benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,),clusterings.HDBSCANClusterer(),eval,model,torch.optim.Adam(model.parameters(), lr=lr))
+    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,)
+    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
-    return metrics, best_metrics, best_iteration
+    save_visualization_bundle(args, benchmark)
+    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
 
-def benchmark2(eval, model, lr, rounds, label):
+def pokemon_benchmark(args, rounds, labels, vector):
+    db_path = repo_root / "data" / "pokemon_db"
+    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,)
+    eval, adapter = make_parts(args, len(benchmark_data.unique_labels))
+    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
+    metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
+    save_visualization_bundle(args, benchmark)
+    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
+
+def celeba_benchmark(args, rounds, label):
+    eval, adapter = make_parts(args, 2)
     db_path = repo_root / "data" / "celeba_db"
-    benchmark = states.ClusterState(benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,),clusterings.HDBSCANClusterer(),eval,model,torch.optim.Adam(model.parameters(), lr=lr))
+    benchmark_data = benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,)
+    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
-    return metrics, best_metrics, best_iteration
+    save_visualization_bundle(args, benchmark)
+    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
 
-def main(eval, model, lr, rounds, save_file, args):
+def save(save_file, the_string):
+    # writes every benchmark finished so far (trailing , replaced by }), so stopping mid-run keeps them
+    save_file.write_text(the_string[:-2] + '}', encoding='utf-8')
+
+def save_visualization_bundle(args, benchmark):
+    if args.visualization_dir is None:
+        return
+    output_dir = Path(args.visualization_dir)
+    if not output_dir.is_absolute():
+        output_dir = repo_root / output_dir
+    bundle = benchmark.save_visualization_data(output_dir, vars(args))
+    print(f"Saved visualization data to {bundle}")
+
+def main(rounds, save_file, args):
     save_file = Path(save_file)
     if not save_file.is_absolute():
         save_file = repo_root / save_file
+    save_file.parent.mkdir(parents=True, exist_ok=True)
 
     the_string = '{ '
     # to add a benchmark, copy the next two lines and replace benchmark1 with your benchmark
-    metrics, best_metrics, best_iteration = benchmark1(eval, model, lr, rounds, ['red','blue'], 'image_vector')
-    the_string += '"benchmark1": ' + make_string(metrics, best_metrics, best_iteration, args) + ',\n'
-    metrics, best_metrics, best_iteration = benchmark1(eval, model, lr, rounds, ['red','blue','green','brown'], 'image_vector')
-    the_string += '"benchmark2": ' + make_string(metrics, best_metrics, best_iteration, args) + ',\n'
-    metrics, best_metrics, best_iteration = benchmark1(eval, model, lr, rounds, None, 'image_vector')
-    the_string += '"benchmark3": ' + make_string(metrics, best_metrics, best_iteration, args) + ',\n'
-    metrics, best_metrics, best_iteration = benchmark1(eval, model, lr, rounds, ['red','blue'], 'text_vector')
-    the_string += '"benchmark4": ' + make_string(metrics, best_metrics, best_iteration, args) + ',\n'
-    metrics, best_metrics, best_iteration = benchmark1(eval, model, lr, rounds, ['red','blue','green','brown'], 'text_vector')
-    the_string += '"benchmark5": ' + make_string(metrics, best_metrics, best_iteration, args) + ',\n'
-    metrics, best_metrics, best_iteration = benchmark1(eval, model, lr, rounds, None, 'text_vector')
-    the_string += '"benchmark6": ' + make_string(metrics, best_metrics, best_iteration, args) + ',\n'
-    #metrics, best_metrics, best_iteration = benchmark2(eval, model, lr, rounds, 'Chubby')
-    #the_string += '"benchmark7": ' + make_string(metrics, best_metrics, best_iteration, args) + ',\n'
-    #metrics, best_metrics, best_iteration = benchmark2(eval, model, lr, rounds, 'Black_Hair')
-    #the_string += '"benchmark8": ' + make_string(metrics, best_metrics, best_iteration, args) + ',\n'
-    the_string = the_string[:-2] # removes trailing ,
-    the_string += '}'
-    save_file.parent.mkdir(parents=True, exist_ok=True)
-    save_file.write_text(the_string, encoding='utf-8')
+    metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, ['red','blue'], 'image_vector')
+    the_string += '"benchmark1": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image vector clustering by red and blue"') + ',\n'
+    save(save_file, the_string)
+    if args.benchmark1_only:
+        return
+    metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, ['red','blue'], 'text_vector')
+    the_string += '"benchmark2": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs text vector clustering by red and blue"') + ',\n'
+    save(save_file, the_string)
+    metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, ['red','blue'], ['image_vector','text_vector'])
+    the_string += '"benchmark3": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image and text vector clustering by red and blue"') + ',\n'
+    save(save_file, the_string)
+    metrics, best_metrics, best_iteration, history = pokemon_benchmark(args, rounds, 'primary_type', 'image_vector')
+    the_string += '"benchmark4": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image vector clustering by primary type"') + ',\n'
+    save(save_file, the_string)
+    metrics, best_metrics, best_iteration, history = pokemon_benchmark(args, rounds, 'is_baby', 'image_vector')
+    the_string += '"benchmark5": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image vector clustering by baby pokemon"') + ',\n'
+    save(save_file, the_string)
+    if not args.simple: # the following are not run when using the simple benchmarks for time
+        metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, ['red','blue','green','brown'], 'image_vector')
+        the_string += '"benchmark6": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image vector clustering by red, blue, green, and brown pokemon"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, None, 'image_vector')
+        the_string += '"benchmark7": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image vector clustering by all colors"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, ['red','blue','green','brown'], 'text_vector')
+        the_string += '"benchmark8": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs text vector clustering by red, blue, green, and brown pokemon"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, None, 'text_vector')
+        the_string += '"benchmark9": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs text vector and clusters by all colors"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, ['red','blue','green','brown'], ['image_vector','text_vector'])
+        the_string += '"benchmark10": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image and text vector clustering by red, blue, green, and brown pokemon"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, None, ['image_vector','text_vector'])
+        the_string += '"benchmark11": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image and text vector and clusters by all colors"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_benchmark(args, rounds, 'primary_type', 'text_vector')
+        the_string += '"benchmark12": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs text vector clustering by primary type"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_benchmark(args, rounds, 'primary_type', ['image_vector','text_vector'])
+        the_string += '"benchmark13": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image and text vector clustering by primary type"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_benchmark(args, rounds, 'is_baby', 'text_vector')
+        the_string += '"benchmark14": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs text vector clustering by baby pokemon"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = pokemon_benchmark(args, rounds, 'is_baby', ['image_vector','text_vector'])
+        the_string += '"benchmark15": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image and text vector clustering by baby pokemon"') + ',\n'
+        save(save_file, the_string)
+        #metrics, best_metrics, best_iteration, history = celeba_benchmark(args, rounds, 'Chubby')
+        #the_string += '"benchmark16": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs celeba dataset and clusters by chubby"') + ',\n'
+        #metrics, best_metrics, best_iteration, history = celeba_benchmark(args, rounds, 'Black_Hair')
+        #the_string += '"benchmark17": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs celeba dataset and clusters by black hair"') + ',\n'
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True, help="contrastive = JohnNet, triplet = JayNet")
     parser.add_argument("--eval", required=True, help="contrastive = contrastive loss, triplet = triplet loss")
-    parser.add_argument("--lr", type=float, default=0.0001)
+    parser.add_argument("--lr", type=float, default=0.003)
+    parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--rounds", type=int, default=10)
+    parser.add_argument("--hidden_size", type=int, default=128)
+    parser.add_argument("--dropout", type=float, default=0.1)
+    parser.add_argument("--scaling_factor", type=float, default=0.05)
+    parser.add_argument("--batch_size", type=int, default=32)
+    parser.add_argument("--l1_reg", type=float, default=0.0001)
+    parser.add_argument("--preservation_weight", type=float, default=0.5)
     parser.add_argument("--save_file", required=True, help="The output file to save")
+    parser.add_argument("--visualization_dir", type=Path, default=None,
+                        help="Optional directory for aligned baseline/final embeddings and assignments, one bundle per benchmark")
+    parser.add_argument("--simple", action='store_true', help="runs only some benchmarks to save time")
+    parser.add_argument("--benchmark1_only", action='store_true', help="runs only benchmark1 (image vector, red and blue)")
+    parser.add_argument("--clusterer", choices=['hdbscan', 'kmeans'], default=None, help="default: kmeans for benchmarks with a fixed number of classes (e.g. red/blue: k=2), else hdbscan")
+    parser.add_argument("--k", type=int, default=None, help="override k for kmeans (default: the benchmark's number of classes)")
+    parser.add_argument("--verbose", action='store_true', help="prints epoch progress")
+    # Added
+    parser.add_argument("--margin", type=float, default=0.2)
+    parser.add_argument("--triplets_per_round", type=int, default=64)
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-
-    if args.model == 'contrastive':
-        model = models.JohnNet(1024)
-    elif args.model == 'triplet':
-        model = models.JayNet(1024)
-    else:
-        print('unrecognized model choose between contrastive or triplet')
-
-    if args.eval == 'contrastive':
-        eval = evals.ContrastiveEval()
-    elif args.eval == 'triplet':
-        eval = evals.TripletEval()
-    else:
-        print('unrecognized eval choose between contrastive or triplet')
-    
-    main(eval, model, args.lr, args.rounds, args.save_file, args)
+    main(args.rounds, args.save_file, args)

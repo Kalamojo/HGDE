@@ -1,0 +1,19 @@
+{
+  "approach": "Binary classification: GREEN Pokémon vs NON-GREEN Pokémon. All shades of green (lime, dark green, teal-green, olive) = Group A. Everything else (blue, red, black, brown, purple, pink, white, orange, yellow, gray, teal-without-green) = Group B.",
+  "instructions": "Look at the Pokémon image. Determine if the PRIMARY/DOMINANT body color is GREEN (any shade: lime green, dark green, olive, yellow-green, teal-green where green dominates). Output 1: 10 if primarily GREEN, 0 otherwise. Output 2: 0 if primarily GREEN, 10 otherwise.",
+  "outputs": [
+    "10 if primarily GREEN, 0 otherwise",
+    "0 if primarily GREEN, 10 otherwise"
+  ],
+  "reference_items": [
+    "item_379",
+    "item_017",
+    "item_300",
+    "item_353",
+    "item_457",
+    "item_082",
+    "item_018",
+    "item_412"
+  ],
+  "notes": "Testing pure green vs non-green binary split"
+}

@@ -1,0 +1,1353 @@
+[
+  {
+    "round": 1,
+    "anchor_index": 106,
+    "anon_id": "item_159",
+    "name": "Metagross",
+    "target_label": "blue",
+    "target_cluster": 43,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.96875,
+        "new": 0.96875
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.90625,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Extract dominant color statistics focusing on blue vs red dominance, with additional features to distinguish pure blue Pok\u00e9mon (Water/Steel-blue) from mixed or red-dominant ones. Using non-white pixel color analysis.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - R) for all non-white pixels, normalized to [-1,1]. 7) Compute fraction of pixels where B > 150/255 AND R < 180/255 (strongly blue pixels). Output all 10 values.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean (B - R) for non-white pixels normalized to [-1,1]",
+              "fraction of pixels where B > 0.59 AND R < 0.71 (strongly blue)"
+            ],
+            "reference_items": [],
+            "notes": "Testing with extra blue-emphasis features to better cluster blue Steel/Water types together."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.96875,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue, range -1 to 1). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red, range -1 to 1). Output all 11 values.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Adding chromatic blue/red features to better distinguish blue-tinted from grey Pok\u00e9mon."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "anchor_index": 37,
+    "anon_id": "item_197",
+    "name": "Omastar",
+    "target_label": "blue",
+    "target_cluster": 13,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones.",
+      "committed": "draft 1",
+      "method_changed": false,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.984375,
+        "new": 1.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.984375,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue, range -1 to 1). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red, range -1 to 1). Output all 11 values.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Testing current method to see hint satisfaction rate before making changes."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 3,
+    "anchor_index": 85,
+    "anon_id": "item_121",
+    "name": "Sharpedo",
+    "target_label": "blue",
+    "target_cluster": 4,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 0,
+      "satisfied_before": {
+        "all": 0.9895833333333334,
+        "new": 1.0
+      },
+      "drafts": []
+    }
+  },
+  {
+    "round": 4,
+    "anchor_index": 61,
+    "anon_id": "item_015",
+    "name": "Delibird",
+    "target_label": "red",
+    "target_cluster": 36,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 0,
+      "satisfied_before": {
+        "all": 0.9921875,
+        "new": 1.0
+      },
+      "drafts": []
+    }
+  },
+  {
+    "round": 5,
+    "anchor_index": 24,
+    "anon_id": "item_039",
+    "name": "Tangela",
+    "target_label": "blue",
+    "target_cluster": 2,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones. Also add a darkness feature to help separate dark blue-grey Pok\u00e9mon from lighter ones.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.975,
+        "new": 0.90625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.925,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones. Also add a darkness feature to help separate dark blue-grey Pok\u00e9mon from lighter ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue, range -1 to 1). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red, range -1 to 1). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white (darkness/coverage measure). Output all 13 values.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white"
+            ],
+            "reference_items": [],
+            "notes": "Testing with added brightness and coverage features to better separate dark blue-grey from other groups."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.89375,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Color statistics with added saturation and dark-blue-grey discrimination features. Saturation helps separate muted/dark colors from bright ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) For each non-white pixel compute saturation as (max(R,G,B)-min(R,G,B))/max(max(R,G,B),1); compute mean saturation. 9) Compute fraction of non-white pixels that are 'dark' (mean of R,G,B < 0.4 when normalized by 255). 10) Compute mean of (B - R) for non-white pixels (blue vs red). 11) Compute mean brightness (R+G+B)/(3*255) for non-white pixels. Output all 13 values.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is dominant",
+              "fraction of non-white pixels where R is dominant",
+              "fraction of non-white pixels where G is dominant",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean saturation of non-white pixels (0-1)",
+              "fraction of non-white pixels that are dark (brightness < 0.4)",
+              "mean of (B-R)/255 for non-white pixels",
+              "mean brightness (R+G+B)/(3*255) for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Adding saturation and darkness fraction to better distinguish dark blue-grey from pink-blue and other colors."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 6,
+    "anchor_index": 48,
+    "anon_id": "item_216",
+    "name": "Lanturn",
+    "target_label": "blue",
+    "target_cluster": 41,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones. Also add a darkness feature to help separate dark blue-grey Pok\u00e9mon from lighter ones.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 0,
+      "satisfied_before": {
+        "all": 0.9375,
+        "new": 1.0
+      },
+      "drafts": []
+    }
+  },
+  {
+    "round": 7,
+    "anchor_index": 90,
+    "anon_id": "item_088",
+    "name": "Altaria",
+    "target_label": "blue",
+    "target_cluster": 48,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones. Also add a darkness feature to help separate dark blue-grey Pok\u00e9mon from lighter ones.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 0,
+      "satisfied_before": {
+        "all": 0.9464285714285714,
+        "new": 1.0
+      },
+      "drafts": []
+    }
+  },
+  {
+    "round": 8,
+    "anchor_index": 14,
+    "anon_id": "item_066",
+    "name": "Golduck",
+    "target_label": "blue",
+    "target_cluster": 53,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones. Also add a darkness feature to help separate dark blue-grey Pok\u00e9mon from lighter ones.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 0,
+      "satisfied_before": {
+        "all": 0.94921875,
+        "new": 0.96875
+      },
+      "drafts": []
+    }
+  },
+  {
+    "round": 9,
+    "anchor_index": 47,
+    "anon_id": "item_131",
+    "name": "Chinchou",
+    "target_label": "blue",
+    "target_cluster": 43,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced blue-vs-grey discrimination. Add a feature for 'chromatic blue' (B significantly above average of R and G) to distinguish blue-tinted Pok\u00e9mon from grey/white ones. Also add a darkness feature to help separate dark blue-grey Pok\u00e9mon from lighter ones.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 0,
+      "satisfied_before": {
+        "all": 0.9548611111111112,
+        "new": 1.0
+      },
+      "drafts": []
+    }
+  },
+  {
+    "round": 10,
+    "anchor_index": 210,
+    "anon_id": "item_024",
+    "name": "Litten",
+    "target_label": "red",
+    "target_cluster": 19,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced red-vs-blue-grey discrimination. Use weighted features emphasizing chromatic red and blue separately, with the R-B difference being particularly important.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9417808219178082,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9143835616438356,
+          "sat_new": 0.75,
+          "method": {
+            "approach": "Extract dominant color statistics with enhanced red-vs-blue-grey discrimination. Use weighted features emphasizing chromatic red and blue separately, with the R-B difference being particularly important.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute weighted chromatic red: mean of max(0, (R - (G+B)/2)) for non-white pixels.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Trying to separate dark-red Pok\u00e9mon from dark-blue Pok\u00e9mon by emphasizing R-B difference and warm red signal."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.9075342465753424,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Extract dominant color statistics. Use amplified chromatic red/blue signals by squaring them to emphasize even small color biases. Also add variance of R-B to capture mixed color content.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute fraction of non-white pixels where R > 0.5 (normalized) AND R-B > 0.1 AND R-G > -0.1 (warm/red-tinted pixels). 12) Compute fraction of non-white pixels where B > 0.3 AND B-R > -0.05 (blue-tinted pixels).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "fraction of non-white pixels where R>0.5 AND R-B>0.1 AND R-G>-0.1",
+              "fraction of non-white pixels where B>0.3 AND B-R>-0.05"
+            ],
+            "reference_items": [],
+            "notes": "Trying to separate dark-red Pok\u00e9mon from dark-blue-grey by using explicit warm/red pixel fraction and blue pixel fraction."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 11,
+    "anchor_index": 41,
+    "anon_id": "item_020",
+    "name": "Totodile",
+    "target_label": "blue",
+    "target_cluster": 26,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced red-vs-blue-grey discrimination. Use weighted features emphasizing chromatic red and blue separately, with the R-B difference being particularly important. Add extra weight to blue fraction and chromatic blue signal.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.9228395061728395,
+        "new": 1.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9814814814814815,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Extract dominant color statistics with enhanced red-vs-blue-grey discrimination. Use weighted features emphasizing chromatic red and blue separately, with the R-B difference being particularly important. Add extra weight to blue fraction and chromatic blue signal.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute weighted chromatic red: mean of max(0, (R - (G+B)/2)) for non-white pixels. 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Adding blue vs red dominance features to better separate blue water types from red fire types."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 12,
+    "anchor_index": 122,
+    "anon_id": "item_091",
+    "name": "Rampardos",
+    "target_label": "blue",
+    "target_cluster": 35,
+    "changes": {
+      "approach": "Extract dominant color statistics with enhanced red-vs-blue-grey discrimination. Use weighted features emphasizing chromatic red and blue separately, with the R-B difference being particularly important. Add extra weight to blue fraction and chromatic blue signal.",
+      "committed": "draft 1",
+      "method_changed": false,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9803370786516854,
+        "new": 0.96875
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9803370786516854,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Extract dominant color statistics with enhanced red-vs-blue-grey discrimination. Use weighted features emphasizing chromatic red and blue separately, with the R-B difference being particularly important. Add extra weight to blue fraction and chromatic blue signal.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute weighted chromatic red: mean of max(0, (R - (G+B)/2)) for non-white pixels. 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Testing current method to see which hints fail."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.9691011235955056,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Extract dominant color statistics with enhanced red-vs-blue-grey discrimination. Add HSV-like saturation and hue angle features to better separate blue-grey from pink-red items.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute weighted chromatic red: mean of max(0, (R - (G+B)/2)) for non-white pixels. 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute mean B/(R+G+B+0.001) for non-white pixels (blue ratio). 16) Compute mean R/(R+G+B+0.001) for non-white pixels (red ratio). 17) Compute mean G/(R+G+B+0.001) for non-white pixels (green ratio). 18) Compute mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B)+0.001) for non-white pixels (saturation).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "mean B/(R+G+B+0.001) for non-white pixels",
+              "mean R/(R+G+B+0.001) for non-white pixels",
+              "mean G/(R+G+B+0.001) for non-white pixels",
+              "mean saturation (max-min)/max for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Adding color ratio features to better separate blue-grey from pink-red. Blue ratio should help item_091 be closer to item_162."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 13,
+    "anchor_index": 33,
+    "anon_id": "item_215",
+    "name": "Lapras",
+    "target_label": "blue",
+    "target_cluster": 20,
+    "changes": {
+      "approach": "Extract dominant color statistics with heavily weighted blue vs red discrimination. The key insight is that blue Pok\u00e9mon should cluster together regardless of brightness, while red/orange Pok\u00e9mon form another cluster. Use strong blue-channel features and strong red-channel features with high weights.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9742268041237113,
+        "new": 0.90625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9536082474226805,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Extract dominant color statistics with heavily weighted blue vs red discrimination. The key insight is that blue Pok\u00e9mon should cluster together regardless of brightness, while red/orange Pok\u00e9mon form another cluster. Use strong blue-channel features and strong red-channel features with high weights.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute weighted chromatic red: mean of max(0, (R - (G+B)/2)) for non-white pixels. 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) normalized: (B-R)/(B+R+0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Adding features 15-18 to better separate blue from red Pok\u00e9mon."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.979381443298969,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Extract dominant color statistics with heavily weighted blue vs red discrimination. Adding stronger warmth penalty and blue boost to better separate mixed-color Pok\u00e9mon.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute weighted chromatic red: mean of max(0, (R - (G+B)/2)) for non-white pixels. 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2. 17) Compute mean of max(0, B-R) for non-white pixels. 18) Compute mean of max(0, R-B) for non-white pixels. 19) Compute mean of max(0, B-G) for non-white pixels (blue over green). 20) Compute fraction of non-white pixels where B > 0.4 AND B > R*1.1 (strongly blue pixels). 21) Compute fraction of non-white pixels where R > 0.5 AND R > B*1.2 (strongly red/orange pixels). 22) Compute mean of max(0, (R+G)/2 - B) for non-white pixels (warmth signal).",
+            "outputs": [
+              "mean R",
+              "mean G",
+              "mean B",
+              "R-G",
+              "R-B",
+              "G-B",
+              "blue fraction",
+              "red fraction",
+              "green fraction",
+              "chromatic blue",
+              "chromatic red",
+              "mean brightness",
+              "non-white fraction",
+              "mean R-B",
+              "warm red signal",
+              "weighted chromatic red",
+              "2*blue-red",
+              "amplified chromatic blue",
+              "B-R normalized",
+              "blue-red fraction * 2",
+              "mean max(0,B-R)",
+              "mean max(0,R-B)",
+              "mean max(0,B-G)",
+              "fraction strongly blue",
+              "fraction strongly red/orange",
+              "mean warmth signal"
+            ],
+            "reference_items": [],
+            "notes": "Adding more blue/red separation features."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 14,
+    "anchor_index": 54,
+    "anon_id": "item_214",
+    "name": "Quagsire",
+    "target_label": "blue",
+    "target_cluster": 25,
+    "changes": {
+      "approach": "Extract dominant color statistics with heavily weighted blue vs red discrimination. Blue Pok\u00e9mon cluster together while red/orange form another cluster. Added stronger blue purity features to prevent mixed-color items from clustering with blue ones.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9547619047619048,
+        "new": 0.96875
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9547619047619048,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Extract dominant color statistics with heavily weighted blue vs red discrimination. The key insight is that blue Pok\u00e9mon should cluster together regardless of brightness, while red/orange Pok\u00e9mon form another cluster. Use strong blue-channel features and strong red-channel features with high weights.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute weighted chromatic red: mean of max(0, (R - (G+B)/2)) for non-white pixels. 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) normalized: (B-R)/(B+R+0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Testing current method to see what's failing in round 14."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.9738095238095238,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Extract dominant color statistics with heavily weighted blue vs red discrimination. Blue Pok\u00e9mon cluster together while red/orange form another cluster. Added stronger blue purity features to prevent mixed-color items from clustering with blue ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute weighted chromatic red: mean of max(0, (R - (G+B)/2)) for non-white pixels. 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B > R+0.1 AND B > G+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Added blue purity and ratio features to better separate mixed-color items from pure blue ones."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 15,
+    "anchor_index": 50,
+    "anon_id": "item_045",
+    "name": "Azumarill",
+    "target_label": "blue",
+    "target_cluster": 5,
+    "changes": {
+      "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. The key is separating dark cool-toned Pokemon from light pink/warm ones. Added stronger darkness feature and reduced brightness features to make dark items cluster with blue ones.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9646017699115044,
+        "new": 0.84375
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9048672566371682,
+          "sat_new": 0.625,
+          "method": {
+            "approach": "Extract dominant color statistics with heavily weighted blue vs red discrimination, plus darkness and purple features. Blue/cool Pok\u00e9mon cluster together while red/orange form another cluster. Added darkness feature and purple/dark signal to help group dark Pok\u00e9mon with blue ones away from warm ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B > R+0.1 AND B > G+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute mean darkness: 1 - mean brightness of non-white pixels (inverted brightness). 24) Compute mean of max(0, (R+B)/2 - G) * 2 for non-white pixels (purple/magenta signal: high R and B relative to G). 25) Compute fraction of non-white pixels where R > 0.5 AND B > 0.3 AND G < 0.4 (pinkish/purplish pixels). 26) Compute mean G / (mean R + mean B + 0.001): green relative to warm/cool channels (low for both orange and blue).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "mean of max(0, (R+B)/2 - G) * 2 for non-white pixels (purple/magenta signal)",
+              "fraction of non-white pixels where R > 0.5 AND B > 0.3 AND G < 0.4 (pinkish/purplish)",
+              "mean G / (mean R + mean B + 0.001)"
+            ],
+            "reference_items": [],
+            "notes": "Added darkness and purple/pink features to help group dark mixed-color Pok\u00e9mon with blue ones and away from warm orange/red ones."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.9535398230088495,
+          "sat_new": 0.78125,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. The key is separating dark cool-toned Pokemon from light pink/warm ones. Added stronger darkness feature and reduced brightness features to make dark items cluster with blue ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B > R+0.1 AND B > G+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute 1 - mean brightness of non-white pixels (darkness feature, amplified). 24) Compute (1 - mean brightness)^2 of non-white pixels (squared darkness for stronger separation). 25) Compute mean brightness * (1 - blue_fraction - red_fraction) (pinkish/grey lightness signal: bright but not strongly colored). 26) Compute mean of max(0, 0.5 - (R+G+B)/3) for non-white pixels (dark pixel signal: fraction below mid-brightness). 27) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark pixels fraction). 28) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "(1 - mean brightness)^2 of non-white pixels (squared darkness)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark fraction)",
+              "mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels (saturation)"
+            ],
+            "reference_items": [],
+            "notes": "Added stronger darkness features to help group dark items (163, 218) with blue items and away from light pink items."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 16,
+    "anchor_index": 24,
+    "anon_id": "item_039",
+    "name": "Tangela",
+    "target_label": "blue",
+    "target_cluster": 11,
+    "changes": {
+      "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. The key is separating dark cool-toned Pokemon from light pink/warm ones. Added stronger darkness feature and reduced brightness features to make dark items cluster with blue ones.",
+      "committed": "new",
+      "method_changed": false,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9504132231404959,
+        "new": 0.90625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8161157024793388,
+          "sat_new": 0.78125,
+          "method": {
+            "approach": "Extract color statistics with heavy emphasis on darkness. Dark Pokemon (item_039, item_163, item_080, item_211) should cluster together. Use darkness as primary feature with high weight, then color channel info. The key distinction is: dark items cluster together, light pink/warm items cluster separately, blue items cluster separately.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels. 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels. 13) Compute 2 * (blue fraction) - (red fraction). 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels. 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2. 17) Compute mean of max(0, B-R) for non-white pixels. 18) Compute mean of max(0, R-B) for non-white pixels. 19) Compute mean B / (mean R + 0.001). 20) Compute fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05. 21) Compute mean of max(0, B - max(R,G)) for non-white pixels. 22) Compute mean of max(0, R - max(G,B)) for non-white pixels. 23) Compute D = 1 - mean brightness of non-white pixels. Output D * 3 (darkness, tripled weight). 24) Compute (1 - mean brightness)^2 of non-white pixels * 3 (squared darkness tripled). 25) Compute mean brightness * (1 - blue_fraction - red_fraction). 26) Compute mean of max(0, 0.5 - (R+G+B)/3) for non-white pixels * 2. 27) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 * 2 (very dark pixels fraction doubled). 28) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels. 29) Compute fraction of non-white pixels where (R+G+B)/3 < 0.3 (extremely dark pixels). 30) Compute (1 - mean brightness)^3 * 3 for non-white pixels (cubed darkness).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels, tripled (darkness x3)",
+              "(1 - mean brightness)^2 of non-white pixels tripled (squared darkness x3)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4, doubled (very dark fraction x2)",
+              "mean chromatic saturation for non-white pixels"
+            ],
+            "reference_items": [],
+            "notes": "Tripled darkness features to make dark Pokemon cluster together regardless of color hue."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8202479338842975,
+          "sat_new": 0.78125,
+          "method": {
+            "approach": "Use reference items to anchor clusters. The key groups seem to be: dark Pokemon (163, 211, 080, 039), blue Pokemon (045, 047, 025, 064, 246), red/fire Pokemon (070, 128, 187, 199, etc.), pink/light Pokemon (114, 076, 099, etc.). Use similarity to reference items as features, measuring color distance to each reference.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): Let meanR, meanG, meanB = mean R, G, B of non-white pixels normalized 0-1. Let brightness = (meanR+meanG+meanB)/3. Let darkness = 1 - brightness. Compute blue_frac = fraction where B>R and B>G. Compute red_frac = fraction where R>G and R>B. Compute chrom_blue = mean of (B-(R+G)/2) for non-white pixels. Compute chrom_red = mean of (R-(G+B)/2) for non-white pixels. Compute BR_ratio = (meanB - meanR)/(meanB + meanR + 0.001). Then output: 1) meanR. 2) meanG. 3) meanB. 4) meanR - meanG. 5) meanR - meanB. 6) meanG - meanB. 7) blue_frac * 3. 8) red_frac * 3. 9) chrom_blue * 3. 10) chrom_red * 3. 11) brightness. 12) darkness * 4. 13) darkness^2 * 4. 14) fraction of non-white pixels where (R+G+B)/3 < 0.35 (very dark) * 4. 15) BR_ratio * 2. 16) (blue_frac - red_frac) * 3. 17) mean of max(0, B-R) for non-white pixels * 2. 18) mean of max(0, R-B) for non-white pixels * 2. 19) mean of max(0, B-max(R,G)) for non-white pixels * 3. 20) mean of max(0, R-max(G,B)) for non-white pixels * 3. 21) fraction where B/255 > R/255+0.1 AND B/255 > G/255+0.05, times 3. 22) mean saturation = mean of (max(R,G,B)-min(R,G,B))/(max(R,G,B)+0.001) for non-white pixels. 23) fraction non-white pixels overall. 24) darkness * blue_frac * 5 (dark-blue signal). 25) darkness * red_frac * 5 (dark-red signal). 26) darkness * (1 - blue_frac - red_frac) * 5 (dark-neutral signal). 27) brightness * blue_frac * 3 (bright-blue signal). 28) brightness * red_frac * 3 (bright-red signal). 29) mean of max(0, 0.5 - (R+G+B)/3) for non-white pixels * 3. 30) fraction of non-white pixels where (R+G+B)/3 < 0.25 * 5 (extremely dark).",
+            "outputs": [
+              "meanR",
+              "meanG",
+              "meanB",
+              "meanR-meanG",
+              "meanR-meanB",
+              "meanG-meanB",
+              "blue_frac*3",
+              "red_frac*3",
+              "chrom_blue*3",
+              "chrom_red*3",
+              "brightness",
+              "darkness*4",
+              "darkness^2*4",
+              "very_dark_frac*4 (brightness<0.35)",
+              "BR_ratio*2",
+              "(blue_frac-red_frac)*3",
+              "mean max(0,B-R)*2",
+              "mean max(0,R-B)*2",
+              "mean max(0,B-max(R,G))*3",
+              "mean max(0,R-max(G,B))*3",
+              "strict_blue_frac*3",
+              "mean_saturation",
+              "non_white_frac",
+              "darkness*blue_frac*5",
+              "darkness*red_frac*5",
+              "darkness*(1-blue-red)*5",
+              "brightness*blue_frac*3",
+              "brightness*red_frac*3",
+              "mean max(0,0.5-brightness)*3",
+              "extremely_dark_frac*5 (brightness<0.25)"
+            ],
+            "reference_items": [],
+            "notes": "Added interaction terms for dark+blue and dark+red to help cluster dark pokemon separately from warm/bright ones."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 17,
+    "anchor_index": 25,
+    "anon_id": "item_162",
+    "name": "Horsea",
+    "target_label": "blue",
+    "target_cluster": 17,
+    "changes": {
+      "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. The key is separating dark cool-toned Pokemon from light pink/warm ones. Added stronger darkness feature and reduced brightness features to make dark items cluster with blue ones.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9496124031007752,
+        "new": 0.9375
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9205426356589147,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. The key is separating dark cool-toned Pokemon from light pink/warm ones. Added stronger darkness feature and reduced brightness features to make dark items cluster with blue ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute 1 - mean brightness of non-white pixels (darkness feature, amplified). 24) Compute (1 - mean brightness)^2 of non-white pixels (squared darkness for stronger separation). 25) Compute mean brightness * (1 - blue_fraction - red_fraction) (pinkish/grey lightness signal: bright but not strongly colored). 26) Compute mean of max(0, 0.5 - (R+G+B)/3) for non-white pixels (dark pixel signal: fraction below mid-brightness). 27) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark pixels fraction). 28) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "(1 - mean brightness)^2 of non-white pixels (squared darkness)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark fraction)",
+              "mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels (saturation)"
+            ],
+            "reference_items": [],
+            "notes": "Testing current method to see which hints fail"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8507751937984496,
+          "sat_new": 0.78125,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination. Key improvement: add hue-based features to separate pure blue from cyan/teal (which have high G too), and to distinguish dark blue-dominant from light blue. Also add feature for blue saturation vs washed-out blue.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Mean R, G, B normalized 0-1. 2) R-G, R-B, G-B differences. 3) Fraction where B dominant (B>R and B>G). 4) Fraction where R dominant. 5) Fraction where G dominant. 6) Mean (B-(R+G)/2) chromatic blue. 7) Mean (R-(G+B)/2) chromatic red. 8) Mean brightness (R+G+B)/3. 9) Fraction all pixels that are non-white. 10) Mean (R-B). 11) Mean max(0, R-G-B*0.5). 12) Mean max(0, R-(G+B)/2). 13) 2*blue_frac - red_frac. 14) Mean max(0, B-(R+G)/2)*2. 15) (meanB-meanR)/(meanB+meanR+0.001). 16) (blue_frac-red_frac)*2. 17) Mean max(0,B-R). 18) Mean max(0,R-B). 19) meanB/(meanR+0.001). 20) Fraction where B>R+0.1 AND B>G+0.05. 21) Mean max(0,B-max(R,G)). 22) Mean max(0,R-max(G,B)). 23) 1-mean_brightness (darkness). 24) (1-mean_brightness)^2. 25) Mean max(0,0.5-(R+G+B)/3). 26) Fraction where (R+G+B)/3<0.4. 27) Mean saturation (max-min)/(max+0.001). 28) Mean max(0, B-G-R*0.1) pure blue over green signal. 29) Mean max(0, G-B) green over blue. 30) Fraction where B>R+0.15 AND B>G+0.15 (very pure blue dominance). 31) Mean max(0, B-R-G*0.3) blue dominant over red with green penalty. 32) Mean max(0, (B-G)/(B+G+0.001)) blue vs green ratio for blue pixels.",
+            "outputs": [
+              "mean R",
+              "mean G",
+              "mean B",
+              "R-G",
+              "R-B",
+              "G-B",
+              "blue_frac",
+              "red_frac",
+              "green_frac",
+              "chromatic_blue",
+              "chromatic_red",
+              "brightness",
+              "nonwhite_frac",
+              "mean R-B",
+              "warm_red",
+              "chrom_red2",
+              "2blue-red",
+              "ampl_chrom_blue",
+              "B-R ratio",
+              "blue-red frac*2",
+              "mean max(0,B-R)",
+              "mean max(0,R-B)",
+              "B/R ratio",
+              "strict_blue_frac",
+              "blue_over_both",
+              "red_over_both",
+              "darkness",
+              "darkness_sq",
+              "very_dark_frac",
+              "saturation",
+              "pure_blue_over_green",
+              "very_pure_blue_frac"
+            ],
+            "reference_items": [],
+            "notes": "Testing with pure blue features to separate blue seahorse from cyan rotom"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 18,
+    "anchor_index": 34,
+    "anon_id": "item_124",
+    "name": "Vaporeon",
+    "target_label": "blue",
+    "target_cluster": 6,
+    "changes": {
+      "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. Added feature combining darkness and blue to separate dark-blue from light-blue items. Also added green channel signal to help distinguish green-tinted items.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9197080291970803,
+        "new": 0.90625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9197080291970803,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. The key is separating dark cool-toned Pokemon from light pink/warm ones. Added stronger darkness feature and reduced brightness features to make dark items cluster with blue ones.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute 1 - mean brightness of non-white pixels (darkness feature, amplified). 24) Compute (1 - mean brightness)^2 of non-white pixels (squared darkness for stronger separation). 25) Compute mean brightness * (1 - blue_fraction - red_fraction) (pinkish/grey lightness signal: bright but not strongly colored). 26) Compute mean of max(0, 0.5 - (R+G+B)/3) for non-white pixels (dark pixel signal: fraction below mid-brightness). 27) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark pixels fraction). 28) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "(1 - mean brightness)^2 of non-white pixels (squared darkness)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark fraction)",
+              "mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels (saturation)"
+            ],
+            "reference_items": [],
+            "notes": "Testing current method to see which hints fail"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.9343065693430657,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. Added feature combining darkness and blue to separate dark-blue from light-blue items. Also added green channel signal to help distinguish green-tinted items.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute 1 - mean brightness of non-white pixels (darkness feature). 24) Compute (1 - mean brightness)^2 of non-white pixels (squared darkness). 25) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark pixels fraction). 26) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels. 27) Compute (1 - mean_brightness) * blue_fraction: dark-blue combined signal. 28) Compute (1 - mean_brightness) * red_fraction: dark-red combined signal. 29) Compute mean of max(0, G - max(R,B)) for non-white pixels (green over both channels). 30) Compute fraction of non-white pixels where G is dominant AND G/255 > 0.4 (significant green fraction). 31) Compute mean_brightness * (1 - saturation): grey/white signal. 32) Compute mean of max(0, (B - (R+G)/2)) * (1 - mean_brightness) * 4 for non-white pixels (dark chromatic blue amplified).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "(1 - mean brightness)^2 of non-white pixels (squared darkness)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark fraction)",
+              "mean chromatic saturation",
+              "(1 - mean_brightness) * blue_fraction: dark-blue signal",
+              "(1 - mean_brightness) * red_fraction: dark-red signal"
+            ],
+            "reference_items": [],
+            "notes": "Added dark-blue and dark-red combined signals to better separate dark blue birds from light blue items like Rotom"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 19,
+    "anchor_index": 160,
+    "anon_id": "item_031",
+    "name": "Sawk",
+    "target_label": "blue",
+    "target_cluster": 37,
+    "changes": {
+      "approach": "Extract dominant color statistics with blue vs red discrimination. Key insight: separate items by their chromatic hue rather than absolute brightness. Blue items (even light blue) should cluster together by having B>R, while red/orange items have R>B. Boost blue-relative-to-neutral features and red-relative-to-neutral features.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9258620689655173,
+        "new": 0.78125
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9258620689655173,
+          "sat_new": 0.78125,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination, plus stronger darkness weighting. Added feature combining darkness and blue to separate dark-blue from light-blue items. Also added green channel signal to help distinguish green-tinted items.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute 1 - mean brightness of non-white pixels (darkness feature). 24) Compute (1 - mean brightness)^2 of non-white pixels (squared darkness). 25) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark pixels fraction). 26) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels. 27) Compute (1 - mean_brightness) * blue_fraction: dark-blue combined signal. 28) Compute (1 - mean_brightness) * red_fraction: dark-red combined signal. 29) Compute mean of max(0, G - max(R,B)) for non-white pixels (green over both channels). 30) Compute fraction of non-white pixels where G is dominant AND G/255 > 0.4 (significant green fraction). 31) Compute mean_brightness * (1 - saturation): grey/white signal. 32) Compute mean of max(0, (B - (R+G)/2)) * (1 - mean_brightness) * 4 for non-white pixels (dark chromatic blue amplified).",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "(1 - mean brightness)^2 of non-white pixels (squared darkness)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark fraction)",
+              "mean chromatic saturation",
+              "(1 - mean_brightness) * blue_fraction: dark-blue signal",
+              "(1 - mean_brightness) * red_fraction: dark-red signal"
+            ],
+            "reference_items": [],
+            "notes": "Testing current method to identify failing hints"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.9431034482758621,
+          "sat_new": 0.8125,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination. Key insight: separate items by their chromatic hue rather than absolute brightness. Blue items (even light blue) should cluster together by having B>R, while red/orange items have R>B. Boost blue-relative-to-neutral features and red-relative-to-neutral features.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute 1 - mean brightness of non-white pixels (darkness feature). 24) Compute (1 - mean brightness)^2 of non-white pixels (squared darkness). 25) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark pixels fraction). 26) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels. 27) Compute (1 - mean_brightness) * blue_fraction: dark-blue combined signal. 28) Compute (1 - mean_brightness) * red_fraction: dark-red combined signal. 29) Compute mean of max(0, G - max(R,B)) for non-white pixels (green over both channels). 30) Compute fraction of non-white pixels where G is dominant AND G/255 > 0.4 (significant green fraction). 31) Compute mean_brightness * (1 - saturation): grey/white signal. 32) Compute (mean B - mean G) / (mean B + mean G + 0.001): blue vs green ratio.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "(1 - mean brightness)^2 of non-white pixels (squared darkness)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark fraction)",
+              "mean chromatic saturation",
+              "(1 - mean_brightness) * blue_fraction: dark-blue signal",
+              "(mean B - mean G) / (mean B + mean G + 0.001): blue vs green ratio"
+            ],
+            "reference_items": [],
+            "notes": "Changed feature 32 from dark chromatic blue amplified to blue vs green ratio, to help distinguish blue from teal/green-blue items"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 20,
+    "anchor_index": 168,
+    "anon_id": "item_188",
+    "name": "Scrafty",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Extract dominant color statistics with blue vs red discrimination. Key insight: separate items by their chromatic hue rather than absolute brightness. Blue items (even light blue) should cluster together by having B>R, while red/orange items have R>B. Boost blue-relative-to-neutral features and red-relative-to-neutral features.",
+      "committed": "draft 1",
+      "method_changed": false,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.9428104575163399,
+        "new": 0.9375
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9428104575163399,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination. Key insight: separate items by their chromatic hue rather than absolute brightness. Blue items (even light blue) should cluster together by having B>R, while red/orange items have R>B. Boost blue-relative-to-neutral features and red-relative-to-neutral features.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute 1 - mean brightness of non-white pixels (darkness feature). 24) Compute (1 - mean brightness)^2 of non-white pixels (squared darkness). 25) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark pixels fraction). 26) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels. 27) Compute (1 - mean_brightness) * blue_fraction: dark-blue combined signal. 28) Compute (1 - mean_brightness) * red_fraction: dark-red combined signal. 29) Compute mean of max(0, G - max(R,B)) for non-white pixels (green over both channels). 30) Compute fraction of non-white pixels where G is dominant AND G/255 > 0.4 (significant green fraction). 31) Compute mean_brightness * (1 - saturation): grey/white signal. 32) Compute (mean B - mean G) / (mean B + mean G + 0.001): blue vs green ratio.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "(1 - mean brightness)^2 of non-white pixels (squared darkness)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark fraction)",
+              "mean chromatic saturation",
+              "(1 - mean_brightness) * blue_fraction: dark-blue signal",
+              "(mean B - mean G) / (mean B + mean G + 0.001): blue vs green ratio"
+            ],
+            "reference_items": [],
+            "notes": "Testing current method to see which hints fail"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.923202614379085,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Extract dominant color statistics with blue vs red discrimination. Key insight: separate items by their chromatic hue. Blue items cluster together, red/orange items cluster together. The primary discriminating features are relative channel strengths. Amplify the warm (R>B) vs cool (B>R) distinction with extra weight on R-B ratio features.",
+            "instructions": "For the given item image, compute the following on pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220): 1) Calculate mean R, G, B normalized by 255. 2) Compute R-G, R-B, G-B differences. 3) Compute fraction of non-white pixels where B is dominant (B > R and B > G). 4) Compute fraction where R is dominant (R > G and R > B). 5) Compute fraction where G is dominant (G > R and G > B). 6) Compute mean of (B - (R+G)/2) for all non-white pixels (chromatic blue). 7) Compute mean of (R - (G+B)/2) for all non-white pixels (chromatic red). 8) Compute mean brightness as (R+G+B)/3 for non-white pixels, normalized 0-1. 9) Compute fraction of all pixels (including near-white) that are non-white. 10) Compute mean of (R-B) for non-white pixels. 11) Compute mean of max(0, R-G-B*0.5) for non-white pixels (warm red signal). 12) Compute mean of max(0, (R - (G+B)/2)) for non-white pixels (weighted chromatic red). 13) Compute 2 * (blue fraction) - (red fraction): blue vs red dominance. 14) Compute mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels (amplified chromatic blue). 15) Compute (mean B - mean R) / (mean B + mean R + 0.001). 16) Compute (blue_fraction - red_fraction) * 2: strong blue-red separation. 17) Compute mean of max(0, B-R) for non-white pixels (direct blue over red). 18) Compute mean of max(0, R-B) for non-white pixels (direct red over blue). 19) Compute mean B / (mean R + 0.001): blue to red ratio. 20) Compute fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05 (strict blue dominance). 21) Compute mean of max(0, B - max(R,G)) for non-white pixels (blue over both other channels). 22) Compute mean of max(0, R - max(G,B)) for non-white pixels (red over both other channels). 23) Compute 1 - mean brightness of non-white pixels (darkness feature). 24) Compute (1 - mean brightness)^2 of non-white pixels (squared darkness). 25) Compute fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark pixels fraction). 26) Compute mean chromatic saturation: mean of (max(R,G,B) - min(R,G,B)) / (max(R,G,B) + 0.001) for non-white pixels. 27) Compute (1 - mean_brightness) * blue_fraction: dark-blue combined signal. 28) Compute (1 - mean_brightness) * red_fraction: dark-red combined signal. 29) Compute mean of max(0, G - max(R,B)) for non-white pixels (green over both channels). 30) Compute fraction of non-white pixels where G is dominant AND G/255 > 0.4 (significant green fraction). 31) Compute (mean R - mean B) * 3: tripled warm-cool axis. 32) Compute (red_fraction - blue_fraction) * 3: tripled red-blue fraction difference.",
+            "outputs": [
+              "mean R value of non-white pixels, normalized 0-1",
+              "mean G value of non-white pixels, normalized 0-1",
+              "mean B value of non-white pixels, normalized 0-1",
+              "R minus G difference of non-white pixels",
+              "R minus B difference of non-white pixels",
+              "G minus B difference of non-white pixels",
+              "fraction of non-white pixels where B is the dominant channel",
+              "fraction of non-white pixels where R is the dominant channel",
+              "fraction of non-white pixels where G is the dominant channel",
+              "mean of (B - (R+G)/2) for non-white pixels",
+              "mean of (R - (G+B)/2) for non-white pixels",
+              "mean brightness (R+G+B)/3 of non-white pixels normalized 0-1",
+              "fraction of all pixels that are non-white",
+              "mean of (R-B) for non-white pixels",
+              "mean of max(0, R-G-B*0.5) for non-white pixels",
+              "mean of max(0, (R - (G+B)/2)) for non-white pixels",
+              "2 * blue_fraction - red_fraction",
+              "mean of max(0, (B - (R+G)/2)) * 2 for non-white pixels",
+              "(mean B - mean R) / (mean B + mean R + 0.001)",
+              "(blue_fraction - red_fraction) * 2",
+              "mean of max(0, B-R) for non-white pixels",
+              "mean of max(0, R-B) for non-white pixels",
+              "mean B / (mean R + 0.001)",
+              "fraction of non-white pixels where B/255 > R/255+0.1 AND B/255 > G/255+0.05",
+              "mean of max(0, B - max(R,G)) for non-white pixels",
+              "mean of max(0, R - max(G,B)) for non-white pixels",
+              "1 - mean brightness of non-white pixels (darkness)",
+              "(1 - mean brightness)^2 of non-white pixels (squared darkness)",
+              "fraction of non-white pixels where (R+G+B)/3 < 0.4 (very dark fraction)",
+              "mean chromatic saturation",
+              "(mean R - mean B) * 3: tripled warm-cool axis",
+              "(red_fraction - blue_fraction) * 3: tripled red-blue fraction difference"
+            ],
+            "reference_items": [],
+            "notes": "Replaced grey/white signal and blue-vs-green ratio with stronger warm-cool separators: tripled (R-B) and tripled (red_fraction - blue_fraction)"
+          }
+        }
+      ]
+    }
+  }
+]

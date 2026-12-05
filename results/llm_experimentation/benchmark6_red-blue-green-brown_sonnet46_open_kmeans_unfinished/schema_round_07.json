@@ -1,0 +1,27 @@
+{
+  "approach": "Score Pokémon primarily on whether they are Water-type (aquatic animals, frogs, fish, turtles, otters, etc.) vs non-Water types (Grass, Fire, Flying, Dragon, Psychic, etc.)",
+  "instructions": "Look at the Pokémon carefully. Score on these dimensions: (1) Is this a Water-type Pokémon? Score 10 if clearly Water-type (fish, frog, turtle, otter, penguin, crocodile, water creature), 5 if partially water or unclear, 0 if not water type. (2) Is this a Grass-type or plant-based Pokémon? Score 10 if clearly plant/grass, 0 if not. (3) Is this a Flying-type or primarily bird/aerial Pokémon? Score 10 if bird or flying, 0 if not. (4) Is this a Fire-type Pokémon? Score 10 if fire, 0 if not. (5) Is this a Dragon-type or dragon-like Pokémon? Score 10 if dragon, 0 if not. (6) Is it terrestrial/humanoid (Fighting, Normal, Ground, Rock, Steel, Ghost, Dark, Psychic, Electric, Bug, Poison)? Score 10 if yes, 0 if no.",
+  "outputs": [
+    "10 if Water-type, 5 if dual with water, 0 if not water",
+    "10 if Grass-type or plant, 0 if not",
+    "10 if Flying-type or bird, 0 if not",
+    "10 if Fire-type, 0 if not",
+    "10 if Dragon-type, 0 if not",
+    "10 if terrestrial humanoid type (Fighting/Normal/Ground/Rock/Steel/Ghost/Dark/Psychic/Electric/Bug/Poison), 0 if not"
+  ],
+  "reference_items": [
+    "item_346",
+    "item_344",
+    "item_209",
+    "item_477",
+    "item_384",
+    "item_253",
+    "item_308",
+    "item_311",
+    "item_167",
+    "item_196",
+    "item_350",
+    "item_084"
+  ],
+  "notes": "Testing Water vs non-Water grouping"
+}

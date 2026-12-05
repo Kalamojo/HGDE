@@ -1,0 +1,10 @@
+{
+  "approach": "Score Pokémon by whether they are terrestrial animal/fighter types (mammals, reptiles, rock/ground, fighting birds of prey) vs aquatic/plant/bug/flying types. The key insight is that fish like Feebas group with mammals and fighters, not with other fish/plants.",
+  "instructions": "Look at the Pokémon image. Score Feature 1 (terrestrial/fighter): +5 if mammal (bear, rabbit, monkey, horse, kangaroo, dog, cat, rodent, etc.); +5 if reptile/dinosaur without grass features; +4 if rock or stone creature; +4 if fighting-type appearance (muscular, humanoid fighter); +3 if bird of prey (hawk, eagle, owl); +3 if fish or eel that looks tough/scary; +2 if gray/brown/tan coloring dominates; +2 if bipedal animal stance. Score Feature 2 (plant/bug/aquatic/flying): +5 if plant-based body (leaves, flowers, vines as main body); +5 if insect or caterpillar; +4 if clearly water/aquatic and cute (simple fish, frog, turtle with green); +4 if grass-type appearance (green, leafy); +3 if flying/bird that is colorful and not predatory; +3 if small blob or seed creature; +2 if primarily green coloring.",
+  "outputs": [
+    "Feature 1 score: terrestrial mammal/fighter/rock/reptile",
+    "Feature 2 score: plant/bug/aquatic/flying/grass"
+  ],
+  "reference_items": [],
+  "notes": "Testing terrestrial-fighters vs plant-bug-aquatic split"
+}
