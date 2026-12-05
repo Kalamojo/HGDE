@@ -23,6 +23,12 @@ clusterer and metrics are the same src/utils objects; only the learning step dif
     ClusterEval.update + adapter.learn         Strategy.update(state, RoundInput)
     adapter.predict / model(embeddings)        Strategy.embed(state)
     ClusterState.log_results / all_metrics     Harness.metrics / all_metrics (the same function)
+<<<<<<< HEAD
+=======
+
+Usage (a new method only has to subclass Strategy; see "Plugging in another method" in the README):
+    Harness(sel, strategy, HarnessConfig(rounds=20), out_dir, KMeansClusterer(2)).run()
+>>>>>>> main
 """
 
 from __future__ import annotations
@@ -140,6 +146,10 @@ class Strategy:
 
 
 class Harness:
+<<<<<<< HEAD
+=======
+    """Runs one method for up to cfg.rounds rounds of feedback, scoring and saving every round."""
+>>>>>>> main
     def __init__(self, sel: Selection, strategy: Strategy, cfg: HarnessConfig, out_dir: Path, clusterer: Clusterer):
         self.sel, self.strategy, self.cfg, self.out, self.clusterer = sel, strategy, cfg, out_dir, clusterer
         self.items = sel.items
@@ -148,6 +158,10 @@ class Harness:
         self.all_triplets: list = []        # -> triplets.npy
 
     def metrics(self, E, pred) -> dict:
+<<<<<<< HEAD
+=======
+        """All src/utils metrics for vectors E and clusters pred (test ARI and AUC on the held-out items)."""
+>>>>>>> main
         s = self.sel
         return all_metrics(E, pred, s.y, s.test_mask if s.test_mask.any() else None, s.auc_pairs)
 
@@ -157,6 +171,10 @@ class Harness:
         return V, normalize(V), self.strategy.cluster(V, self.clusterer)
 
     def run(self):
+<<<<<<< HEAD
+=======
+        """Round 0, then one round per batch of feedback until the rounds, the goal ARI or the feedback run out."""
+>>>>>>> main
         cfg, sel, strat = self.cfg, self.sel, self.strategy
         print(f"Items={len(self.items)}, classes={sel.n_classes}, test items={int(sel.test_mask.sum())}, strategy={strat.name}")
         stop_reason = "completed all rounds"
@@ -207,6 +225,10 @@ class Harness:
         (self.out / "stop_reason.txt").write_text(stop_reason, encoding="utf-8")
 
     def report(self, row: dict, extra: str = ""):
+<<<<<<< HEAD
+=======
+        """Print one round's headline metrics."""
+>>>>>>> main
         print(f"Round {row['round']}: ARI={row['ari']:.4f}, test ARI={row['test_ari']:.4f}, "
               f"test pair AUC={row['test_pair_auc']:.3f}" + (f" | {extra}" if extra else ""))
 

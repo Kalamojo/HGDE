@@ -1,4 +1,13 @@
+<<<<<<< HEAD
 """src/utils/metrics.py. The answer key in every test is a hand-made `true` label array."""
+=======
+"""Unit tests for src/utils/metrics.py. The answer key in every test is a hand-made `true` label array:
+contingency table, pairwise precision/recall (= listing every pair), sample_pairs, pair AUC (= comparing
+every pair), compute_metrics, and test ARI in all_metrics.
+
+Run:  python -m pytest llm_experimentation/tests/unit/test_metrics.py
+"""
+>>>>>>> main
 
 import itertools
 

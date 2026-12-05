@@ -1,4 +1,12 @@
+<<<<<<< HEAD
 """llm_cluster/llm.py: parsing replies, the cache, the hint check, ask, the draft loop, the budget stop."""
+=======
+"""Unit tests for llm_cluster/llm.py: parsing JSON replies, the JsonlCache, the hint margin, ask()'s single
+retry with the error, the draft loop's actions, and the --max-usd budget stop. LLM replies are scripted.
+
+Run:  python -m pytest llm_experimentation/tests/unit/test_llm.py
+"""
+>>>>>>> main
 
 import numpy as np
 import pytest

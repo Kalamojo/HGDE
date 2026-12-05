@@ -1,4 +1,12 @@
+<<<<<<< HEAD
 """llm_cluster/harness.py, tested with a tiny non-LLM strategy."""
+=======
+"""Unit tests for llm_cluster/harness.py, with a tiny non-LLM strategy: every round is saved and the run
+stops at the goal ARI, a StopRun keeps the finished rounds, and --resume matches an uninterrupted run.
+
+Run:  python -m pytest llm_experimentation/tests/unit/test_harness.py
+"""
+>>>>>>> main
 
 import csv
 

@@ -1,6 +1,7 @@
 """Plot LLM runs against a model run through experiments/run_benchmarks.py, and write a summary table.
 
     python llm_experimentation/compare_results.py                    # red + blue runs (color_red-blue)
+<<<<<<< HEAD
     python llm_experimentation/compare_results.py --reference results/benchmark_results/jay_history.json
         results/benchmark_results/john_history.json                  # with Jay's and John's models
     python llm_experimentation/compare_results.py --list              # show every run found
@@ -10,6 +11,17 @@ results/llm_experimentation/archive/). --config picks the dataset, named <column
 (runs from before the switch to src/utils keep their old names, e.g. color_3c_all). --reference takes one
 or more run_benchmarks.py JSON files; the per-round "history" of each one's --benchmark entry is drawn.
 Colour = model, line style = input arm, marker = strategy; x = feedback round.
+=======
+    python llm_experimentation/compare_results.py --per-method --reference results/benchmark_results/jay_kmeans.json
+        results/benchmark_results/john_kmeans.json                   # with the triplet learning and contrastive loss models, + one chart per method
+    python llm_experimentation/compare_results.py --list              # show every run found
+
+Runs are found by their run_config.json anywhere under results/llm_experimentation/. --config picks the
+dataset, named <column>_<categories joined by -|all>. --reference takes one
+or more run_benchmarks.py JSON files; the per-round "history" of each one's --benchmark entry is drawn.
+Colour = method (triplet learning, contrastive loss, each LLM strategy), line style = clustering (solid: fixed k; dotted: HDBSCAN or
+the LLM picks the number of groups), marker = LLM strategy; x = feedback round.
+>>>>>>> main
 """
 
 from __future__ import annotations
@@ -23,18 +35,25 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
 RESULTS = REPO_ROOT / "results" / "llm_experimentation"   # every LLM run folder lives here
 
+<<<<<<< HEAD
 MODEL_COLORS = {"sonnet": "#2a78d6", "terra": "#eb6834", "opus": "#1baf7a", "fake": "#6250d6"}
 ARM_STYLES = {"image": "-", "image+text": "--", "text": ":"}
+=======
+METHOD_COLORS = {"Triplet learning model": "#2a78d6", "Contrastive loss model": "#eb6834",    # combined chart
+                 "schema": "#1baf7a", "open": "#eda100", "direct": "#e87ba4"}
+>>>>>>> main
 STRATEGY_MARKERS = {"schema": "o", "open": "P", "direct": "X"}     # anything else (old runs): square
 AUTO_COLOR, FIXED_K_COLOR = "#2a78d6", "#eb6834"    # per-method charts: HDBSCAN / LLM-chosen groups vs fixed k
 
 
 def read_history(path: Path) -> list[dict]:
+    """The rows of a run's history.csv, as dicts of strings."""
     with path.open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def as_float(v):
+    """v as a float, or NaN when it is blank or not a number."""
     try:
         return float(v)
     except (TypeError, ValueError):
@@ -42,10 +61,14 @@ def as_float(v):
 
 
 def dataset_name(cfg: dict) -> str:
+<<<<<<< HEAD
     """<column>_<categories joined by ->, or the old <column>_<N>c_<all|sample size> for runs from before."""
     if "top_labels" in cfg:
         top = f"{cfg['top_labels']}c" if cfg["top_labels"] else "allc"
         return f"{cfg['column']}_{top}_{cfg.get('sample_size') or 'all'}"
+=======
+    """<column>_<categories joined by ->, e.g. color_red-blue."""
+>>>>>>> main
     cats = cfg.get("categories") or ["all"]
     return f"{cfg['column']}_{'-'.join(cats)}"
 
@@ -55,13 +78,21 @@ def read_reference(path: Path, benchmark: str) -> dict:
     entry = json.loads(path.read_text(encoding="utf-8"))[benchmark]
     if "history" not in entry:
         raise SystemExit(f"{path} has no per-round history; rerun experiments/run_benchmarks.py to get one")
+<<<<<<< HEAD
     model = {"triplet": "Jay's triplet model", "contrastive": "John's contrastive model"}.get(
+=======
+    model = {"triplet": "Triplet learning model", "contrastive": "Contrastive loss model"}.get(
+>>>>>>> main
         entry["test"]["model"], f"{entry['test']['model']} model")
     clusterer = entry["test"].get("clusterer", "hdbscan")         # files from before --clusterer used HDBSCAN
     if clusterer is None:                                         # run_benchmarks.py's default on benchmark1: k-means
         clusterer = "kmeans"
     setting = "HDBSCAN" if clusterer == "hdbscan" else f"k-means, k={entry['test'].get('k') or 'number of classes'}"
+<<<<<<< HEAD
     return {"label": f"{model}, {setting} ({benchmark}: {entry['description']})", "rows": entry["history"],
+=======
+    return {"label": f"{model}, {setting}", "rows": entry["history"],
+>>>>>>> main
             "method": model, "setting": setting, "fixed_k": clusterer != "hdbscan"}
 
 
@@ -81,16 +112,29 @@ def find_runs() -> list[dict]:
             continue
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
         strategy = cfg.get("strategy") or "schema"           # the earliest runs predate --strategy
+<<<<<<< HEAD
         model_id = (cfg.get("model_id") or cfg["model"]).split(".")[-1]
         runs.append({"dir": d.name, "dataset": dataset_name(cfg), "model": cfg["model"], "arm": cfg["inputs"],
                      "strategy": strategy, "dry_run": cfg.get("dry_run", False), "rows": read_history(d / "history.csv"),
                      "clusters": cfg.get("clusters", "auto"), "k": len(cfg.get("categories") or []) or "k",
                      "label": f"{model_id} / {cfg['inputs']} / {strategy} ({d.name})"})
+=======
+        r = {"dir": d.name, "dataset": dataset_name(cfg), "model": cfg["model"], "arm": cfg["inputs"],
+             "strategy": strategy, "dry_run": cfg.get("dry_run", False), "rows": read_history(d / "history.csv"),
+             "clusters": cfg.get("clusters", "auto"), "k": len(cfg.get("categories") or []) or "k"}
+        r["label"] = f"{strategy} strategy, {llm_setting(r)} ({d.name})"
+        runs.append(r)
+>>>>>>> main
     return runs
 
 
 def plot_per_method(refs: list[dict], runs: list[dict], config: str, plt):
+<<<<<<< HEAD
     """One chart per method (Jay, John, each LLM strategy): ARI and test ARI, auto clustering vs a fixed k."""
+=======
+    """One chart per method (triplet learning, contrastive loss, each LLM strategy): ARI and test ARI, auto
+    clustering vs a fixed k."""
+>>>>>>> main
     groups: dict[str, list] = {}
     for ref in refs:
         groups.setdefault(ref["method"], []).append((ref["setting"], ref["fixed_k"], ref["rows"]))
@@ -101,7 +145,11 @@ def plot_per_method(refs: list[dict], runs: list[dict], config: str, plt):
     for method, lines in groups.items():
         fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
         for ax, metric, title in zip(axes, ("ari", "test_ari"), ("ARI (all items)", "Test ARI (held-out 20%)")):
+<<<<<<< HEAD
             for setting, fixed_k, rows in sorted(lines, key=lambda line: line[1]):    # auto first, then fixed k
+=======
+            for setting, fixed_k, rows in sorted(lines, key=lambda line: not line[1]):    # fixed k first, then auto
+>>>>>>> main
                 ax.plot([as_float(r["round"]) for r in rows], [as_float(r[metric]) for r in rows], label=setting,
                         color=FIXED_K_COLOR if fixed_k else AUTO_COLOR, lw=2, marker="o", ms=4)
             ax.set(title=title, xlabel="Feedback round", ylim=(-0.1, 1.05))
@@ -120,6 +168,10 @@ def plot_per_method(refs: list[dict], runs: list[dict], config: str, plt):
 
 
 def main(argv=None):
+<<<<<<< HEAD
+=======
+    """Find the runs for --config, draw the comparison chart (+ per-method charts) and write the summary csv."""
+>>>>>>> main
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="color_red-blue", help="dataset to plot, e.g. color_red-blue (see --list)")
     p.add_argument("--reference", type=Path, nargs="+", default=[], help="run_benchmarks.py JSON files to draw as references")
@@ -142,11 +194,24 @@ def main(argv=None):
 
     runs = [r for r in all_runs if r["dataset"] == args.config and (args.include_dry_runs or not r["dry_run"])]
     refs = [read_reference(path, args.benchmark) for path in args.reference]
+<<<<<<< HEAD
     series = []
     for ref, ls in zip(refs, ["-", "--", ":", "-."]):                   # references: thick dark lines
         series.append((ref["label"], ref["rows"], {"color": "#3d3d3a", "lw": 2.5, "ls": ls}))
     series += [(f"LLM {r['label']}", r["rows"], {"color": MODEL_COLORS.get(r["model"], "#e87ba4"), "lw": 2,
                                                   "ls": ARM_STYLES.get(r["arm"], "-"),
+=======
+    # each method's pair in a row: fixed k first (solid line), then HDBSCAN / LLM-chosen groups (dotted)
+    method_order = {m: i for i, m in enumerate(dict.fromkeys(ref["method"] for ref in refs))}
+    refs = sorted(refs, key=lambda ref: (method_order[ref["method"]], not ref["fixed_k"]))
+    runs = sorted(runs, key=lambda r: (r["strategy"], r["clusters"] != "k"))
+    series = []
+    for ref in refs:                                                    # references: thicker, no markers
+        series.append((ref["label"], ref["rows"], {"color": METHOD_COLORS.get(ref["method"], "#6250d6"), "lw": 2.5,
+                                                   "ls": "-" if ref["fixed_k"] else ":"}))
+    series += [(f"LLM {r['label']}", r["rows"], {"color": METHOD_COLORS.get(r["strategy"], "#6250d6"), "lw": 2,
+                                                  "ls": "-" if r["clusters"] == "k" else ":",
+>>>>>>> main
                                                   "marker": STRATEGY_MARKERS.get(r["strategy"], "s"), "ms": 5})
                for r in runs]
     if not series:
@@ -160,7 +225,11 @@ def main(argv=None):
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("Adjusted Rand Index")
     handles, labels = axes[0].get_legend_handles_labels()
+<<<<<<< HEAD
     fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8)
+=======
+    fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8, handlelength=5)   # long enough to show the dashes
+>>>>>>> main
     fig.suptitle(f"LLM baselines vs. reference model: {args.config}")
     fig.tight_layout(rect=(0, 0.05 + 0.03 * (len(labels) // 2), 1, 0.95))
     out_png = RESULTS / f"comparison_{args.config}.png"
