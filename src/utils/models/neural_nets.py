@@ -1,3 +1,4 @@
+import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -13,7 +14,7 @@ class JohnNet(nn.Module):
         self.dropout = nn.Dropout(p=dropout)
         self.layer2 = nn.Linear(hidden_size, dimensions)
 
-    def forward(self, x):
+    def forward(self, x) -> torch.Tensor:
         x = self.layer1(x)
         x = nn.functional.gelu(x)
         x = self.dropout(x)
@@ -33,10 +34,67 @@ class JayNet(nn.Module):
         nn.init.zeros_(self.layer1.bias)
         nn.init.zeros_(self.layer2.bias)
 
-    def forward(self, x):
+    def forward(self, x) -> torch.Tensor:
         x_adj = self.layer1(x)
         x_adj = F.relu(x_adj)
         x_adj = self.layer2(x_adj)
         # Added a residual connection with a scaling factor (we can experiment with different scaling factors to see what works best) so that original input gets preserved
         out = x + self.scaling_factor * F.sigmoid(x_adj)
         return F.normalize(out, p=2, dim=1)
+
+class SparseAutoencoder(nn.Module):
+    def __init__(self, dimensions: int, hidden_size: int = 5488, key_features_size: int = 16, xavier_norm_init=True):
+        super().__init__()
+        self.dimensions = dimensions
+        self.hidden_size = hidden_size
+        self.key_features_size = key_features_size
+        self.xavier_norm_init = xavier_norm_init
+
+        """
+        Map the original dimensions to a higher dimensional layer of features.
+        Apply relu non-linearity to the linear transformation.
+        """
+        self.encoder = nn.Sequential(
+            nn.Linear(self.dimensions, self.hidden_size),
+            nn.Sigmoid()
+        )
+
+        if self.xavier_norm_init:
+            nn.init.xavier_uniform_(self.encoder[0].weight)
+            nn.init.constant_(self.encoder[0].bias, 0)
+
+        """
+        Map back the features to the original input dimensions.
+        Apply relu non-linearity to the linear transformation.
+        """
+        self.decoder = nn.Sequential(
+            nn.Linear(self.hidden_size, self.dimensions),
+            nn.Tanh()
+        )
+
+        if self.xavier_norm_init:
+            nn.init.xavier_uniform_(self.decoder[0].weight)
+            nn.init.constant_(self.decoder[0].bias, 0)
+        
+        # """
+        # Purely for mapping the small key features back into the input dimensions
+        # """
+        # self.key_adapter = nn.Sequential(
+        #     nn.Linear(self.key_features_size, self.dimensions),
+        #     nn.Tanh()
+        # )
+
+        # if self.xavier_norm_init:
+        #     nn.init.xavier_uniform_(self.key_adapter[0].weight)
+        #     nn.init.constant_(self.key_adapter[0].bias, 0)
+
+    """
+    We pass the original signal through the encoder. Then we pass
+    that transformation to the decoder and return both results.
+    """
+    def forward(self, x) -> tuple[torch.Tensor, torch.Tensor]:
+        encoded = self.encoder(x)
+        decoded = self.decoder(encoded)
+        # key_features = encoded[:, :self.key_features_size]
+        # adaptation = self.key_adapter(key_features)
+        return encoded, decoded
