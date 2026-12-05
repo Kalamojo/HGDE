@@ -4,18 +4,24 @@ from torch import optim
 from torch.optim import Optimizer
 import numpy as np
 from numpy.typing import NDArray
+from pathlib import Path
+from PIL import Image as PILImage
+import io
 from tqdm import tqdm
+from pydantic import BaseModel
 from typing import Optional
-from src.utils.models import JohnNet, JayNet
+from src.utils.models.neural_nets import JohnNet, JayNet
+from src.utils.models.llm import ModelSpec, BedrockClient, Image, Text, Item, Grouping
+from src.utils.modality import Modality
 from src.utils.clusterings import Clusterer
-from src.utils.data.benchmarks import Benchmark
+from src.utils.data.benchmarks import Benchmark, EmbeddingBenchmark, ModalityBenchmark
 from src.utils.eval import ClusterEval
 from src.utils.predictions import Predictions
 
 
 class EmbeddingAdapter:
-    def __init__(self, clusterer: Clusterer):
-        self.clusterer = clusterer
+    def __init__(self, verbose: bool):
+        self.verbose = verbose
         self.predictions = Predictions()
     
     def setup_predictions(self, benchmark: Benchmark):
@@ -29,15 +35,18 @@ class EmbeddingAdapter:
 
 class NNAdapter(EmbeddingAdapter):
     def __init__(
-        self, clusterer: Clusterer, epochs: int, model: nn.Module, optimizer: Optimizer, verbose: bool
+        self, clusterer: Clusterer, epochs: int, model: nn.Module, optimizer: Optimizer, verbose: bool = True
     ):
-        super().__init__(clusterer)
+        super().__init__(verbose)
+        self.clusterer = clusterer
         self.epochs = epochs
         self.model = model
         self.optimizer = optimizer
-        self.verbose = verbose
     
-    def setup_predictions(self, benchmark: Benchmark):
+    def setup_predictions(self, benchmark: EmbeddingBenchmark):
+        if benchmark.embeddings is None:
+            raise ValueError("Benchmark embeddings must be initialized to setup Adapter predictions")
+
         initial_embeddings = benchmark.embeddings
         pred_labels = self.clusterer.run(initial_embeddings)
         self.predictions.update_labels(pred_labels)
@@ -59,7 +68,10 @@ class NNAdapter(EmbeddingAdapter):
             )
             for _, batch in tqdm_loader:
                 self.optimizer.zero_grad()
-                loss = eval.loss(batch, self.model)
+                loss = eval.loss(batch, self.embed_call)
+                penalty = self.penalty()
+                if penalty is not None:
+                    loss += penalty
                 loss.backward()
                 self.optimizer.step()
                 loss_val = loss.item()
@@ -69,9 +81,15 @@ class NNAdapter(EmbeddingAdapter):
             losses.append(batch_loss / batch_count)
 
         return losses
+
+    def embed_call(self, embeddings: torch.Tensor) -> torch.Tensor:
+        return self.model(embeddings)
+
+    def penalty(self) -> Optional[torch.Tensor]:
+        return None
     
-    def predict(self, benchmark: Benchmark) -> NDArray[np.int_]:
-        original_embeddings = torch.tensor(benchmark.embeddings)
+    def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
+        original_embeddings = torch.from_numpy(benchmark.embeddings)
         self.model.eval()
         new_embeddings = self.model(original_embeddings).detach().numpy()
         new_pred_labels = self.clusterer.run(new_embeddings)
@@ -81,13 +99,263 @@ class NNAdapter(EmbeddingAdapter):
         return new_pred_labels
 
 class JohnAdapter(NNAdapter):
-    def __init__(self, clusterer: Clusterer, epochs: int, learning_rate: float, dimensions: int, hidden_size: int = 1024, dropout: float = 0.1, verbose: bool = True):
-        model = JohnNet(dimensions, hidden_size, dropout)
+    def __init__(
+            self, clusterer: Clusterer, epochs: int, learning_rate: float,
+            embeddings: NDArray[np.float64], hidden_size: int = 1024, dropout: float = 0.1,
+            l1_reg: float = 0.0001, verbose: bool = True
+    ):
+        if embeddings is None:
+            raise ValueError("Embedding dimensions must be known to create Adapter")
+        
+        model = JohnNet(embeddings.shape[1], hidden_size, dropout)
+        optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+        self.l1_reg = l1_reg
+        super().__init__(clusterer, epochs, model, optimizer, verbose)
+
+    def penalty(self) -> torch.Tensor:
+        l1_norm = sum(p.abs().sum() for name, p in self.model.named_parameters() if 'bias' not in name)
+        return self.l1_reg * l1_norm
+
+class JayAdapter(NNAdapter):
+    def __init__(
+            self, clusterer: Clusterer, epochs: int, learning_rate: float,
+            embeddings: NDArray[np.float64], hidden_size: int = 256,
+            scaling_factor: float = 0.1, verbose: bool = True
+    ):
+        if embeddings is None:
+            raise ValueError("Embedding dimensions must be known to create Adapter")
+        
+        model = JayNet(embeddings.shape[1], hidden_size, scaling_factor)
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
         super().__init__(clusterer, epochs, model, optimizer, verbose)
 
-class JayAdapter(NNAdapter):
-    def __init__(self, clusterer: Clusterer, epochs: int, learning_rate: float, dimensions: int, hidden_size: int = 256, scaling_factor: float = 0.1, verbose: bool = True):
-        model = JayNet(dimensions, hidden_size, scaling_factor)
-        optimizer = optim.Adam(model.parameters(), lr=learning_rate)
-        super().__init__(clusterer, epochs, model, optimizer, verbose)
+class LLMAdapter(EmbeddingAdapter):
+    def __init__(
+        self, spec: ModelSpec, response_model: type[BaseModel], task: str, n_clusters: Optional[int] = None,
+            log_path: Optional[Path] = None, max_usd: Optional[float] = None,
+            verbose: bool = True
+    ):
+        super().__init__(verbose)
+        self.spec = spec
+        self.response_model = response_model
+        self.task = task
+        self.client = BedrockClient(self.spec, log_path, max_usd)
+        self.n_clusters = n_clusters
+        self.IMAGE_PX = 256
+        self.HERE = Path(__file__).resolve().parent
+        self.cache_dir = self.HERE / "cache"
+        self.type_descriptions = {Modality.IMAGE: "an image", Modality.TEXT: "a written description"}
+        self.history: list[dict] = []
+        self.round_counter = 0
+
+    def setup_predictions(self, benchmark: ModalityBenchmark):
+        if benchmark.items is None:
+            raise ValueError("Benchmark items must be initialized to setup Adapter predictions")
+
+        reply, record = self.client.ask(
+            self.goal_prompt(benchmark.items, benchmark.modality),
+            self.system_prompt(benchmark.modality),
+            self.response_model,
+            self.task,
+            lambda r: self.check_reply(r, benchmark.items)
+        )
+        if reply is None:
+            raise RuntimeError("direct clustering failed twice; see llm_calls.jsonl")
+
+        pred_labels = self.extract_labels(reply, benchmark.items)
+
+        print("Start predictions:", pred_labels)
+        self.predictions.update_labels(pred_labels)
+        self.history.append({"round": self.round_counter, **record})
+        self.round_counter += 1
+
+    def learn(self, eval: ClusterEval):
+        if eval.loader is None:
+            raise ValueError("Data loader has not yet been initialized. Perform eval update first")
+
+        hints_list = []
+        for _, batch in enumerate(eval.loader):
+            batch_text = eval.render_batch(batch)
+            hints_list += batch_text
+
+        self.predictions.update_hints(hints_list)
+
+    def predict(self, benchmark: ModalityBenchmark) -> NDArray[np.int_]:
+        reply, record = self.client.ask(
+            self.predict_prompt(benchmark.items, benchmark.modality),
+            self.system_prompt(benchmark.modality),
+            self.response_model,
+            self.task,
+            lambda r: self.check_reply(r, benchmark.items)
+        )
+        if reply is None:
+            raise RuntimeError("direct clustering failed twice; see llm_calls.jsonl")
+
+        new_pred_labels = self.extract_labels(reply, benchmark.items)
+
+        self.predictions.update_labels(new_pred_labels)
+        self.history.append({"round": self.round_counter, **record})
+        return new_pred_labels
+
+    def system_prompt(self, modality: Modality) -> str:
+        return (
+            "You are helping organize a collection of items into groups. Each item is identified only by an "
+            f"anonymous id (like item_042) and is shown to you as {self.type_descriptions[modality]}. Use only what is shown. "
+            "Always answer with exactly one JSON object and nothing else."
+        )
+
+    def goal_prompt(self, items: list[Item], modality: Modality) -> list[Text | Image]:
+        pass;
+
+    def predict_prompt(
+            self, items: list[Item], modality: Modality
+    ) -> list[Text | Image]:
+        pass;
+
+    def rules_prompt(self) -> str:
+        pass;
+
+    def check_reply(self, reply: BaseModel, items: list[Item]) -> str | None:
+        """What is wrong with a clustering (None = valid): exactly k non-empty groups (k = None: at least 2),
+        every id exactly once."""
+        pass;
+
+    def extract_labels(self, reply: BaseModel, items: list[Item]) -> NDArray[np.int_]:
+        pass;
+
+    def item_parts(self, item: Item, modality: Modality, extra: str = "") -> list[Text | Image]:
+        """One item as prompt parts: its anonymous id, then its image and/or description, then `extra`."""
+        parts: list[Text | Image] = [Text(f"\n--- {item.anon_id} ---\n")]
+        if modality == Modality.IMAGE:
+            parts.append(Image(self.load_png(item.image_path), label=item.anon_id))
+        elif modality == Modality.TEXT:
+            parts.append(Text(f"Description: {item.text}"))
+        else:
+            raise TypeError("Modality should be IMAGE or TEXT")
+
+        parts.append(Text(f"\n{extra}\n"))
+
+        return parts
+
+    def load_png(self, path: Path) -> bytes:
+        """The image at `path` shrunk so its longest side is `px` pixels, as PNG bytes. Cached on disk
+        under cache_dir/img_<px>/, so each size is only computed once."""
+        cached = self.cache_dir / f"img_{self.IMAGE_PX}" / (path.stem + ".png")
+        if cached.exists():
+            return cached.read_bytes()
+
+        with PILImage.open(path) as im:
+            im = im.convert("RGB")
+            im.thumbnail((self.IMAGE_PX, self.IMAGE_PX), PILImage.LANCZOS)
+            buf = io.BytesIO()
+            im.save(buf, format="PNG", optimize=True)
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(buf.getvalue())
+        return buf.getvalue()
+
+class DirectLLMAdapter(LLMAdapter):
+    def __init__(
+        self, spec: ModelSpec, n_clusters: Optional[int] = None,
+            log_path: Optional[Path] = None, max_usd: Optional[float] = None,
+            verbose: bool = True
+    ):
+        response_model = Grouping
+        task = "direct_design"
+        super().__init__(spec, response_model, task, n_clusters, log_path, max_usd, verbose)
+
+    def goal_prompt(self, items: list[Item], modality: Modality) -> list[Text | Image]:
+        parts = [Text(
+            "A user has an ideal way of clustering this collection in mind, which they have not told you. Your job is to "
+            "cluster the items so that your clustering matches the one the user wants. After each clustering, the user "
+            "gives hints about which items should be closer together and which should be further apart. Generalize "
+            "these hints to identify the hidden pattern the user is clustering by, and zero in on it: the clustering has "
+            "to be right for every item in the collection, including the many items the hints never mention. How you do "
+            "this is up to you.\n\n"
+            f"{self.rules_prompt()}\nBelow are all {len(items)} items. "
+            "There are no hints yet: they start after your first clustering. "
+            "Reply with only the clustering JSON.\n\n"
+            "The items:"
+        )]
+
+        for item in items:
+            parts += self.item_parts(item, modality)
+
+        return parts
+
+    def predict_prompt(
+            self, items: list[Item], modality: Modality
+    ) -> list[Text | Image]:
+        if self.predictions.hints is None:
+            raise ValueError("Prediction hints must be initialized to call adapter predict_prompt")
+
+        history_text = "\n".join([str(past) for past in self.history])
+        hints_text = "\n".join(self.predictions.hints)
+        parts = [Text(
+            "A user has an ideal way of clustering this collection in mind, which they have not told you. Your job is to "
+            "cluster the items so that your clustering matches the one the user wants. After each clustering, the user "
+            "gives hints about which items should be closer together and which should be further apart. Generalize "
+            "these hints to identify the hidden pattern the user is clustering by, and zero in on it: the clustering has "
+            "to be right for every item in the collection, including the many items the hints never mention. How you do "
+            "this is up to you.\n\n"
+            f"{self.rules_prompt()}\nBelow are all {len(items)} items. "
+            f"What you did in earlier rounds:\n{history_text}\n\n"
+            f"Hints from earlier rounds:\n{hints_text}\n\n"
+            "Reply with only the clustering JSON.\n\n"
+            "The items:"
+        )]
+
+        for item in items:
+            parts += self.item_parts(item, modality)
+
+        return parts
+
+    def rules_prompt(self) -> str:
+        if self.n_clusters is None:
+            how_many, count = "exactly one group; use as many groups as you judge best (at least 2)", "at least 2 groups"
+        else:
+            how_many, count = f"exactly one of exactly {self.n_clusters} groups", f"exactly {self.n_clusters} groups"
+        return (
+            f"Rules: put every item into {how_many}. A hint \"A should be closer to B than "
+            "to C\" is satisfied when A and B are in the same group and C is in a different group. "
+             "Similarly, a hint \"D should be closer to E\" is satisfied when D and E are in the same group, and "
+             "\"F should be further away from G\" is satisfied when F and G are in different groups.\n\n"
+            "A clustering is written as JSON:\n"
+            '{"approach": "<in plain words: how you are clustering and why>", '
+            '"groups": {"<group name>": ["item_xxx", ...], ...}, '
+            '"notes": "<anything you want to remember for later rounds>"}\n'
+            f"with {count} and every item id exactly once.\n"
+            f"You should only be producing a single json response. However, if you do re-do your clustering, "
+            f"then always produce these characters right before the json: \"|||||\n\". If you don't follow"
+            f"this response structure, your response will not be accepted."
+        )
+
+    def extract_labels(self, reply: Grouping, items: list[Item]) -> NDArray[np.int_]:
+        pred_labels = np.full(len(items), -1, dtype=np.int32)
+        anon_id_map = {item.anon_id: ind for ind, item in enumerate(items)}
+        for gind, group in enumerate(reply.groups.values()):
+            id_list = [anon_id_map[aid] for aid in group]
+            pred_labels[id_list] = gind
+
+        if np.any(pred_labels == -1):
+            raise RuntimeError("Some items have not been labeled yet")
+
+        return pred_labels
+
+    def check_reply(self, reply: Grouping, items: list[Item]) -> str | None:
+        """What is wrong with a clustering (None = valid): exactly k non-empty groups (k = None: at least 2),
+        every id exactly once."""
+        all_ids = [it.anon_id for it in items]
+        listed = [a for ids in reply.groups.values() for a in ids]
+        problems = []
+        n_groups = sum(1 for ids in reply.groups.values() if ids)
+        if self.n_clusters is None and n_groups < 2:
+            problems.append("there must be at least 2 non-empty groups")
+        elif self.n_clusters is not None and n_groups != self.n_clusters:
+            problems.append(f"there must be exactly {self.n_clusters} non-empty groups")
+        if sorted(listed) != sorted(all_ids):
+            dup = sorted({a for a in listed if listed.count(a) > 1})
+            unknown = sorted(set(listed) - set(all_ids))
+            missing = sorted(set(all_ids) - set(listed))
+            problems.append(f"every item exactly once: duplicated {dup[:20]}, unknown {unknown[:20]}, "
+                            f"missing {missing[:20]}")
+        return "; ".join(problems) or None
