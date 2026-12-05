@@ -60,9 +60,11 @@ def make_parts(args, k):
         eval = evals.ContrastiveEval(batch_size=args.batch_size, l1_reg=args.l1_reg)
     elif args.eval == 'triplet':
         eval = evals.TripletEval(batch_size=args.batch_size, 
-                                 margin=args.margin,
-                                 preservation_weight=args.preservation_weight,
-                                 triplets_per_round=args.triplets_per_round)
+                                         margin=args.margin,
+                                         preservation_weight=args.preservation_weight,
+                                         triplets_per_round=args.triplets_per_round)
+    elif args.eval == 'projection':
+        eval = evals.ContrastiveProjectionEval(batch_size=args.batch_size, l1_reg=args.l1_reg)
     else:
         print('unrecognized eval choose between contrastive or triplet')
     return eval, adapter
