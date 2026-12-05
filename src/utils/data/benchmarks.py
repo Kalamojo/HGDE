@@ -2,8 +2,6 @@ import numpy as np
 from numpy.typing import NDArray
 import lancedb
 import polars as pl
-import random
-import itertools
 from pathlib import Path
 import re
 from collections import defaultdict
@@ -16,14 +14,12 @@ from src.utils.models.llm import Item
 class Benchmark:
     def __init__(
         self, db_path: Path, table_name: str, label_col: str,
-        categories: Optional[list[str]] = None, seed: int = 0
+        categories: Optional[list[str]] = None
     ):
         self.db_path = db_path
         self.table_name = table_name
         self.label_col = label_col
         self.id_col = "index"
-        self.seed = seed
-        self.rng = random.Random(self.seed)      # all feedback sampling draws from this, so runs are reproducible
         self.categories = categories
         self.test_mask: Optional[NDArray[np.bool]] = None
         self.test_items: Optional[set[int]] = None
@@ -63,94 +59,14 @@ class Benchmark:
     def load_data(self):
         pass;
 
-    def sample_pair(self, pred_labels: NDArray[np.int_]) -> tuple[int, int, bool] | None:
-        """One (i, j, must_link) correction, or None when the clustering has nothing left to fix."""
-        must_links = self.fetch_must_links(pred_labels)
-        must_not_links = self.fetch_must_not_links(pred_labels)
-
-        all_links = must_links + must_not_links
-        all_direction_flags = [(True,)] * len(must_links) + [(False,)] * len(must_not_links)
-        all_pairs = [link + flag for link, flag in zip(all_links, all_direction_flags)]
-        if not all_pairs:
-            return None
-
-        pair = self.rng.choice(all_pairs)
-        return pair
-
-    def sample_triplets(self, pred_labels: NDArray[np.int_], count: int = 32) -> list[tuple[int, int, int]]:
-        """Up to `count` (anchor, positive, negative) triplets for one item to move; [] when nothing is left to fix."""
-        must_links = self.fetch_must_links(pred_labels)
-        pred_clusters = self.build_clusters(pred_labels)
-
-        all_moves_dict: dict[tuple[int, np.int_], tuple[int, set[int], set[int]]] = {}
-        for item_1, item_2 in must_links:
-            from_cluster_label = pred_labels[item_1]
-            to_cluster_label = pred_labels[item_2]
-            move = (item_1, to_cluster_label)
-            if move in all_moves_dict:
-                continue;
-            
-            positives = pred_clusters[to_cluster_label]
-            negatives = pred_clusters[from_cluster_label].difference({item_1})
-            all_moves_dict[move] = (item_1, positives, negatives)
-
-        all_moves = [
-            (item, positives, negatives)
-            for item, positives, negatives in all_moves_dict.values()
-            if len(negatives) > 0
-        ]
-        if not all_moves:
-            return []
-        chosen_item, positives, negatives = self.rng.choice(all_moves)
-
-        triplet_options = list(itertools.product([chosen_item], positives, negatives))
-        to_choose = min(len(triplet_options), count)
-        triplets = self.rng.sample(triplet_options, to_choose)
-        return triplets
-
-    def fetch_must_links(self, pred_labels: NDArray[np.int_]) -> list[tuple[int, int]]:
-        true_clusters = self.build_clusters(self.true_labels)
-        must_link = []
-
-        for cluster in true_clusters.values():
-            seen = set()
-            for ind1 in cluster:
-                seen.add(ind1)
-                for ind2 in cluster.difference(seen):
-                    if pred_labels[ind1] != pred_labels[ind2]:
-                        must_link.append((ind1, ind2))
-
-        return must_link
-
-    def fetch_must_not_links(self, pred_labels: NDArray[np.int_]) -> list[tuple[int, int]]:
-        pred_clusters = self.build_clusters(pred_labels)
-        must_not_link = []
-
-        for cluster in pred_clusters.values():
-            seen = set()
-            for ind1 in cluster:
-                seen.add(ind1)
-                for ind2 in cluster.difference(seen):
-                    if self.true_labels[ind1] != self.true_labels[ind2]:
-                        must_not_link.append((ind1, ind2))
-
-        return must_not_link
-
-    def build_clusters(
-        self, labels: NDArray[np.object_ | np.int_]
-    ) -> dict[np.object_ | np.int_, set[int]]:
-        clusters = defaultdict(set)
-
-        for i in range(len(labels)):
-            clusters[labels[i]].add(i)
-
-        return clusters
-
 class TestBenchmark(Benchmark):
     def __init__(self, db_path: Path, table_name: str, label_col: str,
-                 test_fraction: float = 0.0, categories: Optional[list[str]] = None, seed: int = 0):
+                 test_fraction: float = 0.0, categories: Optional[list[str]] = None,
+                 seed: Optional[int] = None):
         self.test_fraction = test_fraction
-        super().__init__(db_path, table_name, label_col, categories, seed)
+        self.seed = seed
+        self.rng = np.random.default_rng(self.seed)
+        super().__init__(db_path, table_name, label_col, categories)
 
     def set_test_items(self):
         """Hold out a fixed random fraction of items: they never appear in any sampled pair or
@@ -159,7 +75,7 @@ class TestBenchmark(Benchmark):
         self.test_mask = np.zeros(n, dtype=bool)
         n_test = int(round(self.test_fraction * n))
         if n_test:
-            self.test_mask[np.random.default_rng(self.seed).choice(n, n_test, replace=False)] = True
+            self.test_mask[self.rng.choice(n, n_test, replace=False)] = True
         self.test_items = set(np.flatnonzero(self.test_mask).tolist())
 
     def load_members(self, labels: NDArray[np.object_], ids: NDArray[np.uint32], unique_labels: NDArray[np.object_]):
@@ -206,8 +122,11 @@ class EmbeddingBenchmark(TestBenchmark):
         self.load_members(labels, ids, unique_labels)
 
 class MixedEmbeddingBenchmark(TestBenchmark):
-    def __init__(self, db_path: Path, table_name: str, vector_columns: list[str], label_col: str,
-                 test_fraction: float = 0.0, categories: Optional[list[str]] = None, seed: int = 0):
+    def __init__(
+        self, db_path: Path, table_name: str, vector_columns: list[str],
+        label_col: str, test_fraction: float = 0.0,
+        categories: Optional[list[str]] = None, seed: Optional[int] = None
+    ):
         self.vector_columns = vector_columns
         super().__init__(db_path, table_name, label_col, test_fraction, categories,  seed)
 
@@ -222,8 +141,7 @@ class MixedEmbeddingBenchmark(TestBenchmark):
                 values = values.reshape(-1, 1)
             column_embeddings.append(values)
 
-        rng = np.random.default_rng(self.seed)
-        selected_columns = rng.integers(0, len(column_embeddings), size=len(df))
+        selected_columns = self.rng.integers(0, len(column_embeddings), size=len(df))
         embeddings = np.asarray([
             column_embeddings[column_index][row_index]
             for row_index, column_index in enumerate(selected_columns)
@@ -246,11 +164,14 @@ class MixedEmbeddingBenchmark(TestBenchmark):
         self.load_members(labels, ids, unique_labels)
 
 class ModalityBenchmark(TestBenchmark):
-    def __init__(self, db_path: Path, table_name: str, data_col: str, modality: Modality, label_col: str,
-                 test_fraction: float = 0.0, categories: Optional[list[str]] = None, seed: int = 0):
+    def __init__(
+        self, db_path: Path, table_name: str, data_col: str, modality: Modality, 
+        label_col: str, test_fraction: float = 0.0, 
+        categories: Optional[list[str]] = None, seed: Optional[int] = None
+    ):
         self.data_col = data_col
         self.modality = modality
-        super().__init__(db_path, table_name, label_col, test_fraction, categories,  seed)
+        super().__init__(db_path, table_name, label_col, test_fraction, categories, seed)
 
     def load_items(self, df: pl.DataFrame, idx: list[int]):
         pass;
@@ -277,18 +198,29 @@ class ModalityBenchmark(TestBenchmark):
         self.load_members(labels, ids, unique_labels)
 
 class PokemonBenchmark(EmbeddingBenchmark):
-    def __init__(self, db_path: Path, vector_col: str, label_col: str, test_fraction: float = 0.0, categories: list[str] = None, seed: int = 0):
+    def __init__(
+        self, db_path: Path, vector_col: str, label_col: str, 
+        test_fraction: float = 0.0, categories: list[str] = None, 
+        seed: Optional[int] = None
+    ):
         table_name = "pokemon"
         super().__init__(db_path, table_name, vector_col, label_col, test_fraction, categories,  seed)
 
 class CelebaBenchmark(EmbeddingBenchmark):
-    def __init__(self, db_path: Path, vector_col: str, label_col: str, test_fraction: float = 0.0, categories: list[str] = None, seed: int = 0):
+    def __init__(
+        self, db_path: Path, vector_col: str, label_col: str, 
+        test_fraction: float = 0.0, categories: list[str] = None, 
+        seed: Optional[int] = None
+    ):
         table_name = "celeba"
         super().__init__(db_path, table_name, vector_col, label_col, test_fraction, categories,  seed)
 
 class PokemonModalityBenchmark(ModalityBenchmark):
-    def __init__(self, db_path: Path, data_col: str, modality: Modality, label_col: str,
-                 test_fraction: float = 0.0, categories: Optional[list[str]] = None, seed: int = 0):
+    def __init__(
+        self, db_path: Path, data_col: str, modality: Modality, label_col: str,
+        test_fraction: float = 0.0, categories: Optional[list[str]] = None,
+        seed: Optional[int] = None
+    ):
         table_name = "pokemon"
         self.name_col = "name"
         self.REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -319,7 +251,7 @@ class PokemonModalityBenchmark(ModalityBenchmark):
         names = df[self.name_col].to_numpy()
 
         redactor = self.make_redactor(names)
-        perm = np.random.default_rng([self.seed, 3]).permutation(len(idx))
+        perm = self.rng.permutation(len(idx))
         items = []
         ind = 0
         for i in idx:

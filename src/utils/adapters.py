@@ -101,10 +101,13 @@ class NNAdapter(EmbeddingAdapter):
 class JohnAdapter(NNAdapter):
     def __init__(
             self, clusterer: Clusterer, epochs: int, learning_rate: float,
-            dimensions: int, hidden_size: int = 1024, dropout: float = 0.1,
+            benchmark: Benchmark, hidden_size: int = 1024, dropout: float = 0.1,
             l1_reg: float = 0.0001, verbose: bool = True
     ):
-        model = JohnNet(dimensions, hidden_size, dropout)
+        if benchmark.embeddings is None:
+            raise ValueError("Benchmark embeddings must be initialized to create Adapter")
+        
+        model = JohnNet(benchmark.embeddings.shape[1], hidden_size, dropout)
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
         self.l1_reg = l1_reg
         super().__init__(clusterer, epochs, model, optimizer, verbose)
@@ -116,10 +119,13 @@ class JohnAdapter(NNAdapter):
 class JayAdapter(NNAdapter):
     def __init__(
             self, clusterer: Clusterer, epochs: int, learning_rate: float,
-            dimensions: int, hidden_size: int = 256, scaling_factor: float = 0.1,
-            verbose: bool = True
+            benchmark: Benchmark, hidden_size: int = 256,
+            scaling_factor: float = 0.1, verbose: bool = True
     ):
-        model = JayNet(dimensions, hidden_size, scaling_factor)
+        if benchmark.embeddings is None:
+            raise ValueError("Benchmark embeddings must be initialized to create Adapter")
+        
+        model = JayNet(benchmark.embeddings.shape[1], hidden_size, scaling_factor)
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
         super().__init__(clusterer, epochs, model, optimizer, verbose)
 
@@ -351,5 +357,5 @@ class DirectLLMAdapter(LLMAdapter):
             unknown = sorted(set(listed) - set(all_ids))
             missing = sorted(set(all_ids) - set(listed))
             problems.append(f"every item exactly once: duplicated {dup[:20]}, unknown {unknown[:20]}, "
-                            f"missing {len(missing)} (e.g. {missing[:20]})")
+                            f"missing {missing[:20]}")
         return "; ".join(problems) or None

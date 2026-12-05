@@ -2,22 +2,28 @@ import torch
 from torch.nn import TripletMarginLoss
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
+import numpy as np
+from numpy.typing import NDArray
+import itertools
+from collections import defaultdict
+import random
 from typing import Optional
 from collections.abc import Callable
 from src.utils.data.datasets import ContrastiveDataset, TripletDataset
 from src.utils.data.benchmarks import Benchmark
 from src.utils.predictions import Predictions
-from src.utils.models.llm import Item
 
 
 class ClusterEval:
     def __init__(
-        self, batch_size: int = 16, shuffle_data: bool = True
+        self, batch_size, shuffle_data, seed: Optional[int]
     ):
         self.dataset: Optional[Dataset] = None
         self.loader: Optional[DataLoader] = None
         self.batch_size = batch_size
         self.shuffle_data = shuffle_data
+        self.seed = seed
+        self.rng = random.Random(self.seed)      # all feedback sampling draws from this, so runs are reproducible
 
     def setup_data(self, benchmark: Benchmark):
         pass;
@@ -38,13 +44,55 @@ class ClusterEval:
     def render_batch(self, batch: dict[str, torch.Tensor]) -> list[str]:
         pass;
 
+    def fetch_must_links(
+        self, pred_labels: NDArray[np.int_], true_labels: NDArray[np.int_]
+    ) -> list[tuple[int, int]]:
+        true_clusters = self.build_clusters(true_labels)
+        must_link = []
+
+        for cluster in true_clusters.values():
+            seen = set()
+            for ind1 in cluster:
+                seen.add(ind1)
+                for ind2 in cluster.difference(seen):
+                    if pred_labels[ind1] != pred_labels[ind2]:
+                        must_link.append((ind1, ind2))
+
+        return must_link
+
+    def fetch_must_not_links(
+        self, pred_labels: NDArray[np.int_], true_labels: NDArray[np.int_]
+    ) -> list[tuple[int, int]]:
+        pred_clusters = self.build_clusters(pred_labels)
+        must_not_link = []
+
+        for cluster in pred_clusters.values():
+            seen = set()
+            for ind1 in cluster:
+                seen.add(ind1)
+                for ind2 in cluster.difference(seen):
+                    if true_labels[ind1] != true_labels[ind2]:
+                        must_not_link.append((ind1, ind2))
+
+        return must_not_link
+
+    @staticmethod
+    def build_clusters(labels: NDArray[np.object_ | np.int_]) -> dict[np.object_ | np.int_, set[int]]:
+        clusters = defaultdict(set)
+
+        for i in range(len(labels)):
+            clusters[labels[i]].add(i)
+
+        return clusters
+
 # JohnEval
 
 class ContrastiveEval(ClusterEval):
     def __init__(
-        self, batch_size: int = 16, shuffle_data: bool = True, margin: float = 2.0
+        self, batch_size: int = 16, shuffle_data: bool = True,
+        margin: float = 2.0, seed: Optional[int] = None
     ):
-        super().__init__(batch_size, shuffle_data)
+        super().__init__(batch_size, shuffle_data, seed)
         self.margin = margin
 
     def setup_data(self, benchmark: Benchmark):
@@ -55,13 +103,29 @@ class ContrastiveEval(ClusterEval):
         if predictions.labels is None:
             raise ValueError("Prediction labels must be initialized to call eval update")
         
-        sampled_move = benchmark.sample_pair(predictions.labels)
+        sampled_move = self.sample_pair(predictions.labels, benchmark.true_labels)
         if sampled_move is not None:            # None = nothing left to fix
             self.dataset.append_data(sampled_move)
         self.dataset.update_stuff(predictions.embeddings, predictions.labels)
         
         if self.loader is None:
             self.setup_loader()
+    
+    def sample_pair(
+        self, pred_labels: NDArray[np.int_], true_labels: NDArray[np.int_]
+    ) -> tuple[int, int, bool] | None:
+        """One (i, j, must_link) correction, or None when the clustering has nothing left to fix."""
+        must_links = self.fetch_must_links(pred_labels, true_labels)
+        must_not_links = self.fetch_must_not_links(pred_labels, true_labels)
+
+        all_links = must_links + must_not_links
+        all_direction_flags = [(True,)] * len(must_links) + [(False,)] * len(must_not_links)
+        all_pairs = [link + flag for link, flag in zip(all_links, all_direction_flags)]
+        if not all_pairs:
+            return None
+
+        pair = self.rng.choice(all_pairs)
+        return pair
 
     def loss(
             self, batch: dict[str, torch.Tensor],
@@ -162,11 +226,13 @@ class ContrastiveEval(ClusterEval):
 class TripletEval(ClusterEval):
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
-        margin: float = 2.0, preservation_weight: float = 0.05
+        margin: float = 2.0, preservation_weight: float = 0.05,
+        sample_count: int = 32, seed: Optional[int] = None
     ):
-        super().__init__(batch_size, shuffle_data)
+        super().__init__(batch_size, shuffle_data, seed)
         self.triplet_loss_fn = TripletMarginLoss(margin=margin, p=2)
         self.preservation_weight = preservation_weight
+        self.sample_count = sample_count
     
     def setup_data(self, benchmark: Benchmark):
         self.dataset: TripletDataset = TripletDataset(benchmark)
@@ -176,11 +242,44 @@ class TripletEval(ClusterEval):
         if predictions.labels is None:
             raise ValueError("Prediction labels must be initialized to call eval update")
         
-        sampled_moves = benchmark.sample_triplets(predictions.labels)
+        sampled_moves = self.sample_triplets(predictions.labels, benchmark.true_labels)
         self.dataset.append_data(sampled_moves)
         
         if self.loader is None:
             self.setup_loader()
+
+    def sample_triplets(
+        self, pred_labels: NDArray[np.int_], true_labels: NDArray[np.int_]
+    ) -> list[tuple[int, int, int]]:
+        """Up to `count` (anchor, positive, negative) triplets for one item to move; [] when nothing is left to fix."""
+        must_links = self.fetch_must_links(pred_labels, true_labels)
+        pred_clusters = self.build_clusters(pred_labels)
+
+        all_moves_dict: dict[tuple[int, np.int_], tuple[int, set[int], set[int]]] = {}
+        for item_1, item_2 in must_links:
+            from_cluster_label = pred_labels[item_1]
+            to_cluster_label = pred_labels[item_2]
+            move = (item_1, to_cluster_label)
+            if move in all_moves_dict:
+                continue;
+            
+            positives = pred_clusters[to_cluster_label]
+            negatives = pred_clusters[from_cluster_label].difference({item_1})
+            all_moves_dict[move] = (item_1, positives, negatives)
+
+        all_moves = [
+            (item, positives, negatives)
+            for item, positives, negatives in all_moves_dict.values()
+            if len(negatives) > 0
+        ]
+        if not all_moves:
+            return []
+        chosen_item, positives, negatives = self.rng.choice(all_moves)
+
+        triplet_options = list(itertools.product([chosen_item], positives, negatives))
+        to_choose = min(len(triplet_options), self.sample_count)
+        triplets = self.rng.sample(triplet_options, to_choose)
+        return triplets
 
     def loss(
             self, batch: dict[str, torch.Tensor],
