@@ -1,0 +1,27 @@
+{
+  "approach": "Encode each Pokémon by its primary habitat/body-shape group. The key insight from hints is that item_346 (Mankey, Fighting) clusters with Water-type Pokémon like Staryu, Feebas, Clobbopus, Buizel, Crabrawler, Bruxish, Barraskewda - these are all roughly humanoid/upright or aquatic. The far items are Fire, Bug, Rock, Ice, Dragon etc. Perhaps the grouping is by the Pokémon's body shape (humanoid vs quadruped vs fish vs bug etc). Encode using body shape as one-hot: 1=humanoid/bipedal, 2=fish/aquatic-swimmer, 3=quadruped, 4=insectoid/bug, 5=serpentine/dragon, 6=round/blob, 7=avian, 8=mineral/rock",
+  "instructions": "Identify the Pokémon shown. Determine its body shape category: 1=humanoid or bipedal upright, 2=fish or aquatic swimmer (streamlined), 3=quadruped/four-legged land animal, 4=insectoid or bug-like, 5=serpentine or dragon-like, 6=round/blob/jellyfish, 7=avian/bird-like, 8=mineral/rock/crystal. Output an 8-dimensional one-hot vector.",
+  "outputs": [
+    "1 if humanoid/bipedal else 0",
+    "1 if fish/aquatic-swimmer else 0",
+    "1 if quadruped/four-legged else 0",
+    "1 if insectoid/bug-like else 0",
+    "1 if serpentine/dragon-like else 0",
+    "1 if round/blob/jellyfish else 0",
+    "1 if avian/bird-like else 0",
+    "1 if mineral/rock/crystal else 0"
+  ],
+  "reference_items": [
+    "item_346",
+    "item_210",
+    "item_080",
+    "item_307",
+    "item_384",
+    "item_167",
+    "item_475",
+    "item_009",
+    "item_043",
+    "item_025"
+  ],
+  "notes": "Trying body shape grouping. item_346 Mankey should cluster with Water types suggesting shape not type matters."
+}

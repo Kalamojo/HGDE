@@ -1,0 +1,10 @@
+{
+  "approach": "Score the dominant color temperature of the Pokemon. Warm Pokemon (red, orange, fire, brown, dark-with-warm) get high scores on dimension 1. Cool Pokemon (blue, light blue, white, teal) get high scores on dimension 2. This separates warm-colored from cool-colored Pokemon.",
+  "instructions": "Look at the item image. Score on two dimensions: (1) How much warm color dominates (red, orange, fire, brown, dark brown, dark red) - 0 to 10. (2) How much cool color dominates (blue, light blue, teal, white, sky blue, purple-blue) - 0 to 10. These should roughly sum to 10.",
+  "outputs": [
+    "warm color score (0-10, 10=fully red/orange/fire/brown)",
+    "cool color score (0-10, 10=fully blue/light blue/teal/white)"
+  ],
+  "reference_items": [],
+  "notes": "Testing simple warm vs cool color temperature split. item_232 (Seaking) is orange/red = warm. Blue Pokemon like item_085, item_088, item_122 are cool."
+}

@@ -1,0 +1,1080 @@
+[
+  {
+    "round": 1,
+    "anchor_index": 95,
+    "anon_id": "item_196",
+    "name": "Chimecho",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Use reference items as anchors for direct similarity scoring. The hints suggest item_196 clusters with item_008, item_218, item_111, item_191, item_222, item_068, item_052, item_163, item_248, item_168 and away from item_076, item_201, item_030, item_123. I'll score similarity to each reference item directly, letting the executor judge visual similarity to each anchor Pokemon.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.125,
+        "new": 0.125
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.125,
+          "sat_new": 0.125,
+          "method": {
+            "approach": "Encode Pokemon by their likely primary type as a one-hot or weighted vector. Based on visual appearance, assign scores for major type categories: Rock/Ground, Bug/Dark, Flying/Normal-bird, Water/aquatic, Grass/Poison-plant, Normal/pink-artificial, Fire, Psychic/Ghost. The goal is to separate these type clusters.",
+            "instructions": "Look at the Pokemon image and assign scores 0-10 for each of these type/category groups based on the Pokemon's appearance, colors, and body shape: 1) Rock/Ground/Steel type appearance (rocky texture, mineral-like, gray/brown stone-like body) 2) Bug/Dark type appearance (insect body, spider, dark coloring with spiky/sharp features) 3) Flying/Normal bird-like appearance (bird body, wings, feathers) 4) Water/aquatic fish appearance (fish body, fins, aquatic creature, blue/pink fish shape) 5) Grass/Poison plant appearance (flower, plant, mushroom, leafy features) 6) Normal/artificial/digital appearance (smooth rounded pink or digital-looking body) 7) Ghost/Psychic appearance (ethereal, misty, ghostly, floating amorphous body) 8) Fire/Dragon appearance (fierce, spiky, flame-like features, large powerful)",
+            "outputs": [
+              "Rock/Ground/Steel type score 0-10",
+              "Bug/Dark type score 0-10",
+              "Flying/Normal bird type score 0-10",
+              "Water/aquatic fish type score 0-10",
+              "Grass/Poison plant type score 0-10",
+              "Normal/artificial type score 0-10",
+              "Ghost/Psychic ethereal type score 0-10",
+              "Fire/Dragon fierce type score 0-10"
+            ],
+            "reference_items": [],
+            "notes": "Trying type-based encoding. item_196 is Drifblim/ghost-like, should cluster with rock/bug/bird/dark types and away from fish/grass/normal types."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.0,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Encode Pokemon primarily by their overall darkness/brightness level and color saturation. The hints suggest item_196 should cluster with darker-colored Pokemon (birds, rocks, bugs, legendary) and away from brighter/more colorful ones (fish, flower, digital). Use brightness, darkness, and specific color features.",
+            "instructions": "Look at the Pokemon image. Score the following features: 1) How dark/shadowy is the overall body (not background)? Score 0-10 where 10 = very dark navy/black body. 2) How bright/vivid/colorful is the Pokemon overall? Score 0-10 where 10 = very bright saturated colors. 3) Does it have a predominantly blue-dark or navy-dark body? Score 0-10. 4) Is the body mostly pink/red/coral/bright colors? Score 0-10. 5) Is the body rocky, stony, or mineral-like? Score 0-10. 6) Is it bird-shaped with wings/feathers? Score 0-10. 7) Is it insect/spider-like? Score 0-10. 8) Is it fish/aquatic/shellfish-shaped? Score 0-10. 9) Is it ghostly/ethereal/balloon-like/amorphous? Score 0-10. 10) Is it a flower/plant/mushroom? Score 0-10.",
+            "outputs": [
+              "dark body score 0-10",
+              "bright vivid colorful score 0-10",
+              "blue-dark/navy body score 0-10",
+              "pink/red/bright body score 0-10",
+              "rocky/mineral body score 0-10",
+              "bird/winged score 0-10",
+              "insect/spider score 0-10",
+              "fish/aquatic/shellfish score 0-10",
+              "ghostly/ethereal/balloon score 0-10",
+              "flower/plant/mushroom score 0-10"
+            ],
+            "reference_items": [],
+            "notes": "Testing if darkness + shape features separate the clusters better"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "anchor_index": 47,
+    "anon_id": "item_131",
+    "name": "Chinchou",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score items on two dimensions: 1) How dark/blue/cool/steel the Pokemon looks (high = dark navy, blue-black, steel, rock), 2) How warm/fire/pink/psychic it looks (high = orange, red, pink, yellow-warm). The pattern separates dark/cool types from fire/warm/pink types.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.171875,
+        "new": 0.28125
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.25,
+          "sat_new": 0.5,
+          "method": {
+            "approach": "Score items on two dimensions: 1) How dark/blue/cool/steel the Pokemon looks (high = dark navy, blue-black, steel, rock), 2) How warm/fire/pink/psychic it looks (high = orange, red, pink, yellow-warm). The pattern separates dark/cool types from fire/warm/pink types.",
+            "instructions": "Look at the item image. Score the following features:\n1. Dark/navy/black dominance in coloring (0-10, 10=very dark/black/navy)\n2. Blue/steel/metallic quality (0-10, 10=very blue-metallic/steel)\n3. Rock/mineral/hard body appearance (0-10, 10=very rocky/mineral)\n4. Fire/orange/flame presence (0-10, 10=very fiery/orange)\n5. Pink/red/warm coloring (0-10, 10=very pink/warm-red)\n6. Soft/cute/round body (0-10, 10=very soft/cute)\n7. Bird/flying appearance (0-10, 10=clearly a bird)\n8. Psychic/digital/artificial look (0-10, 10=very psychic/digital)\n9. Water-type aquatic feel (0-10, 10=clearly aquatic/water)\n10. Bug/insect appearance (0-10, 10=clearly a bug/insect)",
+            "outputs": [
+              "dark/navy/black dominance",
+              "blue/steel/metallic quality",
+              "rock/mineral/hard body",
+              "fire/orange/flame presence",
+              "pink/red/warm coloring",
+              "soft/cute/round body",
+              "bird/flying appearance",
+              "psychic/digital/artificial",
+              "water/aquatic feel",
+              "bug/insect appearance"
+            ],
+            "reference_items": [],
+            "notes": "Testing color-temperature based separation"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.140625,
+          "sat_new": 0.28125,
+          "method": {
+            "approach": "Score Pokemon on type affinity. The pattern separates 'tough/cool' types (water, dark, steel, rock, dragon, bug, ground, ghost, electric-dark) from 'warm/cute/fire' types (fire, normal, psychic, fairy, flying birds). Score each type dimension.",
+            "instructions": "Look at the item image. Score these type affinities (0-10 each):\n1. Water/aquatic type affinity (blue, fins, aquatic)\n2. Dark/evil type affinity (dark colors, menacing, shadowy)\n3. Steel/metal type affinity (metallic, armored, shiny metal)\n4. Rock/ground type affinity (rocky, earthy, mineral)\n5. Dragon type affinity (dragon-like, reptilian fierce)\n6. Bug type affinity (insect, bug-like)\n7. Ghost type affinity (ghostly, ethereal, shadow)\n8. Fire type affinity (flames, fire, burning)\n9. Normal/Flying bird affinity (bird shape, fluffy, normal looking)\n10. Psychic/Fairy affinity (pink, cute, magical, digital)\n11. Electric type affinity (lightning, electric, yellow-electric)\n12. Ice type affinity (ice, frozen, crystal)",
+            "outputs": [
+              "water affinity",
+              "dark affinity",
+              "steel/metal affinity",
+              "rock/ground affinity",
+              "dragon affinity",
+              "bug affinity",
+              "ghost affinity",
+              "fire affinity",
+              "normal/flying bird affinity",
+              "psychic/fairy affinity",
+              "electric affinity",
+              "ice affinity"
+            ],
+            "reference_items": [],
+            "notes": "Testing type-based separation"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 3,
+    "anchor_index": 62,
+    "anon_id": "item_038",
+    "name": "Kingdra",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score items on whether they are primarily DARK NAVY/BLUE colored Pokemon vs those with significant red/pink/orange/bright colors. The close group (item_038, item_112, item_073, item_168, item_111, item_163, item_191, item_080, item_259, item_021, item_218, item_068) all share being dark-primary or dark-blue dominant. The far group (item_030, item_260, item_201, item_172, item_062, item_113) have bright warm colors.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.1875,
+        "new": 0.0625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.40625,
+          "sat_new": 0.375,
+          "method": {
+            "approach": "Score items on whether they are primarily DARK NAVY/BLUE colored Pokemon vs those with significant red/pink/orange/bright colors. The close group (item_038, item_112, item_073, item_168, item_111, item_163, item_191, item_080, item_259, item_021, item_218, item_068) all share being dark-primary or dark-blue dominant. The far group (item_030, item_260, item_201, item_172, item_062, item_113) have bright warm colors.",
+            "instructions": "Look at the item image. Score the following:\n1. Overall darkness of primary body color (0-10, 10=very dark/black body)\n2. Blue/navy/indigo as dominant color (0-10, 10=clearly navy/dark blue dominant)\n3. Red/orange/pink as dominant color (0-10, 10=very red/orange/pink dominant) - this is NEGATIVE signal\n4. Bright/vivid warm coloring overall (0-10, 10=very bright warm)\n5. Looks like a dragon/reptile type (0-10)\n6. Looks like a bird (0-10)\n7. Looks like a bug/insect (0-10)\n8. Looks like a rock/mineral (0-10)\n9. Looks like a water/aquatic creature (0-10)\n10. Has significant dark navy coloring covering most of body (0-10, 10=mostly dark navy)\n11. Is primarily pink/red/round/cute (0-10, 10=very pink-red-cute) - NEGATIVE\n12. Has electric/digital/artificial appearance (0-10) - NEGATIVE",
+            "outputs": [
+              "overall darkness",
+              "blue/navy dominant",
+              "red/orange/pink dominant (neg)",
+              "bright warm coloring (neg)",
+              "dragon/reptile",
+              "bird appearance",
+              "bug/insect",
+              "rock/mineral",
+              "water/aquatic",
+              "dark navy coverage",
+              "pink/red/cute (neg)",
+              "electric/digital (neg)"
+            ],
+            "reference_items": [],
+            "notes": "Testing dark-navy vs warm-bright separation"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.1875,
+          "sat_new": 0.03125,
+          "method": {
+            "approach": "Binary-style scoring: Is this Pokemon primarily dark/navy/black/blue-dark colored (high score) vs primarily red/pink/orange/bright colored (low score). The key insight is the dark-cool vs warm-bright split. Items like Kingdra (blue), Swellow (dark navy), Garchomp (dark navy), Gigalith (dark rock), Ariados (black spider) are all dark-cool. Items like Crawdaunt (red), Porygon (pink), Rotom (orange), Delibird (red) are warm-bright.",
+            "instructions": "Look at the item image. For each feature, score 0-10:\n1. Dark/black/charcoal presence as PRIMARY body color (10=mostly dark/black)\n2. Navy/dark-blue as dominant color (10=clearly navy/dark blue)\n3. Red/orange as dominant body color (0=no red/orange, 10=mostly red/orange) - inverted signal\n4. Pink/magenta as dominant color (0=no pink, 10=mostly pink) - inverted signal\n5. Bright vivid warm tones dominate overall (0=cool/dark, 10=bright warm) - inverted signal\n6. Cool blue-grey-indigo tones present strongly (10=strongly cool-toned)\n7. The Pokemon looks like it belongs to Dark/Dragon/Rock/Steel/Ghost type visually (10=strongly yes)\n8. The Pokemon looks like it belongs to Normal/Psychic/Electric/Ice/Fairy type visually (10=strongly yes) - inverted\n9. Overall darkness score: how dark is the overall color palette (10=very dark)\n10. White/light grey as major color (10=mostly white/light)",
+            "outputs": [
+              "dark/black primary",
+              "navy/dark-blue dominant",
+              "red/orange dominant (inverted)",
+              "pink/magenta dominant (inverted)",
+              "bright warm overall (inverted)",
+              "cool blue-grey tones",
+              "dark/dragon/rock type look",
+              "normal/psychic/electric type look (inverted)",
+              "overall darkness",
+              "white/light as major color (inverted)"
+            ],
+            "reference_items": [],
+            "notes": "Testing dark/cool vs warm/bright with explicit inversions noted"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 4,
+    "anchor_index": 30,
+    "anon_id": "item_224",
+    "name": "Magmar",
+    "target_label": "red",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score based on Pokemon body shape/silhouette type: bipedal humanoid vs quadruped/fish/round. The hints suggest item_224 (Magmar), item_113 (Druddigon), item_030 (Seaking) form one cluster while item_068, item_218, item_196, item_238, item_248 form another. I'll use features: warm fire colors, presence of limbs/arms, body proportions.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.36792452830188677,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.1792452830188679,
+          "sat_new": 0.4,
+          "method": {
+            "approach": "Score based on Pokemon body shape/silhouette type: bipedal humanoid vs quadruped/fish/round. The hints suggest item_224 (Magmar), item_113 (Druddigon), item_030 (Seaking) form one cluster while item_068, item_218, item_196, item_238, item_248 form another. I'll use features: warm fire colors, presence of limbs/arms, body proportions.",
+            "instructions": "Look at the item image. Score the following features:\n1. Has prominent flame/fire visual elements (0-10)\n2. Is bipedal/humanoid standing upright on two legs (0-10)\n3. Has strong red-orange-yellow warm coloring as PRIMARY dominant (0-10, 10=almost entirely warm)\n4. Has blue as a significant body color (0-10)\n5. Is primarily a fish/aquatic swimmer shape (0-10)\n6. Is primarily dark/black colored (0-10)\n7. Has bug/insect body plan with many legs (0-10)\n8. Has ghost/ethereal/transparent qualities (0-10)\n9. Is a small round cute creature (0-10)\n10. Has brown/tan earthy tones dominant (0-10)\n11. Has pink/purple as dominant color (0-10)\n12. Looks like a dragon with wings (0-10)",
+            "outputs": [
+              "fire/flame elements",
+              "bipedal humanoid",
+              "warm color dominant",
+              "blue coloring",
+              "fish/aquatic shape",
+              "dark/black",
+              "bug insect",
+              "ghost/ethereal",
+              "small round cute",
+              "brown/tan earthy",
+              "pink/purple dominant",
+              "dragon with wings"
+            ],
+            "reference_items": [],
+            "notes": "Testing shape/color combo approach"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.1320754716981132,
+          "sat_new": 0.2,
+          "method": {
+            "approach": "Score items based on their visual characteristics that separate the two main groups. Group A contains items like item_196, item_218, item_068, item_248, item_112, item_038 etc. Group B contains item_030, item_201, item_172, item_260, item_113, item_224. Looking at Group A vs B: Group A seems to have more fantastical/bug/ghost/psychic Pokemon, Group B has more fish/fire/fighting/dragon types. Key signal: does it look like a typical strong fighter/fire/water swimmer vs a bug/ghost/psychic/delicate type.",
+            "instructions": "Look at the item image. Score these features:\n1. Has insect/bug body plan or wings like a bug (0-10)\n2. Has ghost/spirit/ethereal/translucent appearance (0-10)\n3. Looks like a spider or many-legged arthropod (0-10)\n4. Is primarily blue-purple-pink in color scheme (0-10)\n5. Has a soft round cute or alien appearance (0-10)\n6. Looks like a fish or typical swimming creature (0-10, 10=clearly fish)\n7. Looks like a fire-type with flames (0-10)\n8. Is a large muscular bipedal fighter type (0-10)\n9. Is a typical land quadruped or dragon (0-10)\n10. Has yellow/gold as primary color (0-10)\n11. Looks like a plant or mushroom creature (0-10)\n12. Has black as a major body color component (0-10)",
+            "outputs": [
+              "bug/insect body",
+              "ghost/ethereal",
+              "spider/arthropod",
+              "blue-purple-pink",
+              "soft round cute/alien",
+              "fish swimmer",
+              "fire with flames",
+              "large muscular fighter",
+              "land quadruped/dragon",
+              "yellow/gold primary",
+              "plant/mushroom",
+              "black major component"
+            ],
+            "reference_items": [],
+            "notes": "Testing bug/ghost/psychic vs fish/fire/fighter separation"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 5,
+    "anchor_index": 9,
+    "anon_id": "item_242",
+    "name": "Oddish",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Use reference items as anchors. Score similarity to 'close' group reference items vs 'far' group reference items. The close group contains dark complex creatures (birds, bugs, plants with complex shapes) while far group has round blobs, fish, digital/artificial creatures.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.14492753623188406,
+        "new": 0.03125
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.11594202898550725,
+          "sat_new": 0.03125,
+          "method": {
+            "approach": "Score items on how 'dark/fierce/edgy' they look vs 'cute/round/bright'. Dark fierce: dark colors, menacing, spiky, armored. Cute bright: round, pink, pastel, cheerful. The close group (242,259,037,068,206,168,111,163,218,087) all have dark/fierce qualities despite varying colors.",
+            "instructions": "Look at the item image. Score the following:\n1. Overall darkness of primary body color (0=white/pale, 10=black/very dark)\n2. Menacing/fierce expression or appearance (0=cute/happy, 10=scary/aggressive)\n3. Has spikes, blades, or sharp protrusions (0-10)\n4. Dark navy/dark blue as dominant color (0-10)\n5. Has pink/light pink as dominant color (0=none, 10=mostly pink)\n6. Round blob-like body shape (0=not round, 10=very round)\n7. Has mechanical/artificial appearance (0-10)\n8. Is primarily white/gray/silver (0-10)\n9. Has purple/dark purple as significant color (0-10)\n10. Has multiple limbs or complex body structure (0-10)\n11. Bright cheerful pastel colors dominant (0=no, 10=yes)\n12. Has cyan/teal/light blue as significant color (0-10)",
+            "outputs": [
+              "body darkness",
+              "fierce/menacing",
+              "spikes/blades",
+              "dark navy blue",
+              "pink dominant",
+              "round blob",
+              "mechanical",
+              "white/gray",
+              "purple",
+              "complex multi-limb",
+              "bright pastel",
+              "cyan/teal"
+            ],
+            "reference_items": [],
+            "notes": "Testing dark/fierce vs cute/round approach"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.18840579710144928,
+          "sat_new": 0.03125,
+          "method": {
+            "approach": "Use direct reference item similarity scoring. Score how similar each item is to the 'close' group members vs 'far' group members based on key visual features: has wings or flies, is a bird/insect/plant, vs is artificial/fish/round ball/dragon",
+            "instructions": "Look at the item image. Score the following features:\n1. Is a bird (has feathers, beak, wings used for flying as primary locomotion) (0-10)\n2. Is a bug/insect/arthropod type (0-10)\n3. Is a plant/grass type Pokemon (has leaves, vines, floral elements as primary feature) (0-10)\n4. Is dark navy/dark blue as dominant body color (0-10)\n5. Has pink/magenta spiky hair or protrusions (0-10)\n6. Is an artificial/mechanical/digital-looking Pokemon (0-10, 10=very artificial)\n7. Is primarily a fish or water swimmer shape (0-10)\n8. Is a perfectly round ball shape (0-10)\n9. Is a dragon-type (reptilian, large, spiky, fearsome) (0-10)\n10. Has a small cute round body with big features (0-10)\n11. Is primarily gray/white/silver colored (0-10)\n12. Has multiple distinct animal heads or bodies (0-10)",
+            "outputs": [
+              "bird",
+              "bug/insect",
+              "plant/grass",
+              "dark navy dominant",
+              "pink spiky",
+              "artificial/mechanical",
+              "fish swimmer",
+              "round ball",
+              "dragon reptile",
+              "small cute round",
+              "gray/white/silver",
+              "multiple heads"
+            ],
+            "reference_items": [],
+            "notes": "Testing bird/bug/plant vs artificial/fish/dragon/round approach"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 6,
+    "anchor_index": 28,
+    "anon_id": "item_232",
+    "name": "Seaking",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score the dominant color temperature of the Pokemon. Warm Pokemon (red, orange, fire, brown, dark-with-warm) get high scores on dimension 1. Cool Pokemon (blue, light blue, white, teal) get high scores on dimension 2. This separates warm-colored from cool-colored Pokemon.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.11764705882352941,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.48823529411764705,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Score the dominant color temperature of the Pokemon. Warm Pokemon (red, orange, fire, brown, dark-with-warm) get high scores on dimension 1. Cool Pokemon (blue, light blue, white, teal) get high scores on dimension 2. This separates warm-colored from cool-colored Pokemon.",
+            "instructions": "Look at the item image. Score on two dimensions: (1) How much warm color dominates (red, orange, fire, brown, dark brown, dark red) - 0 to 10. (2) How much cool color dominates (blue, light blue, teal, white, sky blue, purple-blue) - 0 to 10. These should roughly sum to 10.",
+            "outputs": [
+              "warm color score (0-10, 10=fully red/orange/fire/brown)",
+              "cool color score (0-10, 10=fully blue/light blue/teal/white)"
+            ],
+            "reference_items": [],
+            "notes": "Testing simple warm vs cool color temperature split. item_232 (Seaking) is orange/red = warm. Blue Pokemon like item_085, item_088, item_122 are cool."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.3058823529411765,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: warm color dominance, cool color dominance, and dark/complex/fierce vs round/cute/blob. The third dimension separates dark brooding Pokemon from round cute ones within the same color temperature.",
+            "instructions": "Look at the item image. Score on three dimensions: (1) Warm color dominance (red, orange, fire, brown, dark-red) 0-10. (2) Cool color dominance (blue, light blue, teal, white, sky-blue) 0-10. (3) Dark/complex/fierce score: how dark, spiky, angular, menacing, or complex the design is (10=very dark, spiky, intimidating creature; 0=round, cute, blob-like, simple). Consider: dark colors without being blue counts as neither warm nor cool but dark. Provide scores for all three.",
+            "outputs": [
+              "warm color score (0-10)",
+              "cool color score (0-10)",
+              "dark/complex/fierce score (0-10, 10=dark spiky angular menacing)"
+            ],
+            "reference_items": [],
+            "notes": "Three dimensions: warm vs cool vs dark-complex. Hoping this captures the remaining split where dark non-blue non-warm Pokemon cluster together away from round cute Pokemon."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 7,
+    "anchor_index": 197,
+    "anon_id": "item_104",
+    "name": "Talonflame",
+    "target_label": "red",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score Pokemon on two dimensions: 1) How round/blob-like/simple the body shape is (high=round, smooth, simple silhouette), 2) How spiky/jagged/complex/dark the body shape is (high=many spikes, angular, rock-like, complex wing shapes). The 'close' group tends to be round or simple while the 'far' group has complex jagged shapes.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.43455497382198954,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.21465968586387435,
+          "sat_new": 0.14285714285714285,
+          "method": {
+            "approach": "Score Pokemon on two dimensions: 1) How round/blob-like/simple the body shape is (high=round, smooth, simple silhouette), 2) How spiky/jagged/complex/dark the body shape is (high=many spikes, angular, rock-like, complex wing shapes). The 'close' group tends to be round or simple while the 'far' group has complex jagged shapes.",
+            "instructions": "Look at the item image. Score on two dimensions: (1) How round/smooth/simple the Pokemon's overall body shape is - 0 to 10, where 10 is a perfect sphere or very simple round shape, 0 is very complex/spiky/jagged. (2) How complex/spiky/angular/dark-rock-like the Pokemon is - 0 to 10, where 10 is very jagged with many spikes or very dark rocky angular form, 0 is very round and simple.",
+            "outputs": [
+              "roundness/simplicity score (0-10, 10=perfectly round/simple)",
+              "complexity/spikiness/dark-angular score (0-10, 10=very spiky/jagged/complex/dark-rock)"
+            ],
+            "reference_items": [],
+            "notes": "Testing shape complexity as grouping criterion. item_104 (Talonflame) needs to cluster with round simple Pokemon like item_099 (Electrode), item_076 (Vileplume), item_201 (Porygon2) and away from item_163 (Gigalith-spiky rock), item_068 (complex wing shapes), item_248 (Gloom)."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.15706806282722513,
+          "sat_new": 0.047619047619047616,
+          "method": {
+            "approach": "Score Pokemon based on whether they appear to be 'standard' Pokemon (smooth, clean design, commonly known) vs 'rugged/rocky/insect-complex' types. Use 3 dimensions: 1) presence of fire/lightning/electric features, 2) presence of dark rocky/stone/insect complex textures, 3) presence of round smooth body parts",
+            "instructions": "Look at the item image. Score three dimensions: (1) Does the Pokemon have fire flames, lightning bolts, electric sparks, or bright glowing energy as major visual features? Score 0-10 where 10=very prominent fire/electric energy. (2) Does the Pokemon body look like dark rock/stone, have sharp crystalline spikes, or have complex insect wing patterns? Score 0-10 where 10=very rocky/spiky/complex-insect. (3) Does the Pokemon have smooth rounded body parts, simple clean silhouette, or look like a simple animal/blob? Score 0-10 where 10=very smooth/round/simple.",
+            "outputs": [
+              "fire/electric/energy features score (0-10)",
+              "dark-rock/spiky/insect-complex score (0-10)",
+              "smooth/round/simple body score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing 3D approach. item_104 needs to cluster away from item_163(rocky), item_068(insect wings), item_248. item_104 has fire features but should cluster with item_172(electric), item_099(round), item_076(round flower), item_201(smooth)."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 8,
+    "anchor_index": 20,
+    "anon_id": "item_000",
+    "name": "Krabby",
+    "target_label": "red",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score Pokemon by dominant warm vs cool/dark color. Warm = orange, red, brown, yellow, pink, cream. Cool/dark = navy blue, dark blue, black, steel gray, dark purple. Use two dimensions: warm color score and cool/dark color score.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.18385650224215247,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.515695067264574,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Score Pokemon by dominant warm vs cool/dark color. Warm = orange, red, brown, yellow, pink, cream. Cool/dark = navy blue, dark blue, black, steel gray, dark purple. Use two dimensions: warm color score and cool/dark color score.",
+            "instructions": "Look at the item image. Score on two dimensions: (1) Warm color score 0-10: how much the Pokemon is dominated by warm colors (orange, red, brown, yellow, cream, pink/warm-pink). 10 = almost entirely warm colored, 0 = no warm colors at all. (2) Cool/dark color score 0-10: how much the Pokemon is dominated by cool or dark colors (dark navy blue, dark blue-black, steel gray, dark purple, black). 10 = almost entirely cool/dark colored, 0 = no cool/dark colors.",
+            "outputs": [
+              "warm color dominance score (0-10, 10=very warm/orange/red/brown)",
+              "cool/dark color dominance score (0-10, 10=very dark navy/blue-black/steel)"
+            ],
+            "reference_items": [],
+            "notes": "Testing warm vs cool/dark color temperature as the primary grouping criterion."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.2556053811659193,
+          "sat_new": 0.84375,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) Warm colors (red/orange/brown/yellow dominate), 2) Dark navy/blue-black colors dominate, 3) Light/pastel/round/simple appearance (white, light pink, light blue, simple round shape). This captures three major clusters.",
+            "instructions": "Look at the item image. Score on three dimensions: (1) Warm color score 0-10: how much the Pokemon is dominated by warm colors (orange, red, brown, yellow, cream, warm pink). 10 = almost entirely warm colored. (2) Dark navy/blue-black score 0-10: how much the Pokemon is dominated by dark navy blue, dark blue-black, dark steel, or black. 10 = almost entirely dark navy/blue-black. (3) Light/pastel/round score 0-10: how much the Pokemon is light-colored, pastel, white, light pink, light blue, or has a very simple round blob-like shape. 10 = very light/pastel/simple-round.",
+            "outputs": [
+              "warm color dominance (0-10)",
+              "dark navy/blue-black dominance (0-10)",
+              "light/pastel/round dominance (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing 3-cluster approach: warm, dark-navy, light-pastel-round."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 9,
+    "anchor_index": 18,
+    "anon_id": "item_086",
+    "name": "Tentacool",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score Pokemon on two dimensions: 1) How much the Pokemon is primarily BLUE/LIGHT-BLUE/CYAN/AQUA colored (water-type aesthetic), 2) How much the Pokemon has WARM FIRE/RED/ORANGE as dominant colors OR is primarily DARK BLACK/CHARCOAL with warm accents. Pure blue water Pokemon get high dim1, low dim2. Fire/dark-warm get low dim1, high dim2.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.45098039215686275,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.4549019607843137,
+          "sat_new": 0.375,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) How blue/aqua/teal the Pokemon is (Water-type blue coloring), 2) How warm/fire/red/orange the Pokemon is, 3) How dark/black/charcoal the Pokemon is. Blue water Pokemon should cluster together, fire/warm Pokemon together, dark Pokemon together.",
+            "instructions": "Look at the item image. Score on three dimensions: (1) Blue/aqua/teal score 0-10: how much the Pokemon body is dominated by blue, light blue, aqua, teal, or cyan colors. 10 = almost entirely blue-aqua colored. (2) Warm/fire score 0-10: how much the Pokemon is dominated by red, orange, yellow, or fire colors. 10 = almost entirely warm fire colored. (3) Dark/black score 0-10: how much the Pokemon is dominated by black, dark charcoal, dark navy, or dark gray colors. 10 = almost entirely dark colored.",
+            "outputs": [
+              "blue/aqua/teal dominance score (0-10)",
+              "warm/fire/red/orange dominance score (0-10)",
+              "dark/black/charcoal dominance score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing 3-way color split: blue-water vs warm-fire vs dark-black"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.5764705882352941,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Score Pokemon on two dimensions: 1) How much the Pokemon is primarily BLUE/LIGHT-BLUE/CYAN/AQUA colored (water-type aesthetic), 2) How much the Pokemon has WARM FIRE/RED/ORANGE as dominant colors OR is primarily DARK BLACK/CHARCOAL with warm accents. Pure blue water Pokemon get high dim1, low dim2. Fire/dark-warm get low dim1, high dim2.",
+            "instructions": "Look at the item image. Score on two dimensions: (1) Blue/water score 0-10: How much is the Pokemon's body dominated by blue, light blue, cyan, aqua, or teal colors? A Pokemon that is mostly blue gets 10. A Pokemon with mixed blue and other colors gets 5-7. A Pokemon with little blue gets 0-3. (2) Fire/dark-warm score 0-10: How much is the Pokemon dominated by fire colors (red, orange, flame), OR by dark black/charcoal body with warm red/yellow accents? A Pokemon that is mostly fire-orange or black-with-red-accents gets 8-10. A Pokemon with some warm colors gets 4-7. A Pokemon with little warm/dark-fire coloring gets 0-3.",
+            "outputs": [
+              "blue/water/cyan dominance score (0-10)",
+              "fire/dark-warm/red-orange dominance score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing blue-water vs fire-dark-warm as two opposing dimensions. The 'close' group for item_086 are all blue/water colored. The 'far' group (item_024, item_240, item_126, item_030, item_113, item_012) are fire or dark-with-warm-accents."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 10,
+    "anchor_index": 14,
+    "anon_id": "item_066",
+    "name": "Golduck",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score Pokemon on: 1) How dark/serious/complex they look - dark navy, black, gray bodies with complex shapes (high score = dark + complex/angular/intimidating), 2) How cute/round/pastel/colorful they are (high score = pink, light colors, round simple shapes). The key separator seems to be dark-serious vs bright-colorful.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.5121951219512195,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.1986062717770035,
+          "sat_new": 0.625,
+          "method": {
+            "approach": "Score Pokemon on: 1) How dark/serious/complex they look - dark navy, black, gray bodies with complex shapes (high score = dark + complex/angular/intimidating), 2) How cute/round/pastel/colorful they are (high score = pink, light colors, round simple shapes). The key separator seems to be dark-serious vs bright-colorful.",
+            "instructions": "Look at the item image. Score on two dimensions: (1) Dark/serious score 0-10: Does the Pokemon have a predominantly DARK body (black, dark navy, dark gray, dark brown) OR a complex/angular/intimidating design? Score 8-10 for mostly dark-bodied Pokemon with complex/spiky shapes. Score 5-7 for medium-dark or partially dark. Score 0-4 for light-colored or cute/round Pokemon. (2) Bright/colorful/cute score 0-10: Is the Pokemon predominantly BRIGHT or PASTEL colored (pink, light blue, yellow, orange, red-with-blue)? Is it round/blob-shaped or cute-looking? Score 8-10 for clearly bright/pastel/cute round Pokemon. Score 5-7 for mixed. Score 0-4 for dark/complex/intimidating ones.",
+            "outputs": [
+              "dark/serious/complex score (0-10)",
+              "bright/colorful/cute/round score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing dark-serious vs bright-cute as the main separator. item_066 group: dark bodies. item_201, item_030, item_076, item_172 group: bright/colorful/cute."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.13588850174216027,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Score Pokemon on: 1) How dark-primary the Pokemon is (dark navy, black, charcoal as the DOMINANT body color - not just accents), 2) How much warm/bright color dominates (red, pink, orange, cream, light colors as main body). Dark-primary Pokemon cluster together. Warm/bright-primary Pokemon cluster separately.",
+            "instructions": "Look at the item image. Score on two dimensions: (1) Dark-primary score 0-10: Is the Pokemon's BODY primarily dark navy, black, dark charcoal, or dark gray? Score 9-10 if the body is overwhelmingly dark (80%+). Score 6-8 if mostly dark with some color accents. Score 3-5 if roughly equal dark and other colors. Score 0-2 if the body is NOT primarily dark (light, blue, red, pink, orange dominant). (2) Warm/bright-primary score 0-10: Is the Pokemon's body primarily warm or bright colors (red, pink, orange, yellow, cream, light blue)? Score 9-10 if overwhelmingly warm/bright. Score 6-8 if mostly warm/bright. Score 3-5 if mixed. Score 0-2 if body is primarily dark/navy/black.",
+            "outputs": [
+              "dark-primary body score (0-10)",
+              "warm/bright-primary body score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing dark-primary vs warm/bright-primary as the main separator."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 11,
+    "anchor_index": 76,
+    "anon_id": "item_111",
+    "name": "Swellow",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score each Pokemon as water/ice/blue type vs fire/warm/red type. Blue, light blue, aqua, teal, white/ice Pokemon are water/ice group. Red, orange, fire, yellow-fire Pokemon are fire group. Dark navy with cool accents (like Swellow) goes to water/cool group. The key is TYPE coloring not just darkness.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.1786833855799373,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.5579937304075235,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Score each Pokemon as water/ice/blue type vs fire/warm/red type. Blue, light blue, aqua, teal, white/ice Pokemon are water/ice group. Red, orange, fire, yellow-fire Pokemon are fire group. Dark navy with cool accents (like Swellow) goes to water/cool group. The key is TYPE coloring not just darkness.",
+            "instructions": "Look at the item image. Score on two dimensions: (1) Water/Ice/Cool score 0-10: Does the Pokemon look like it could be a Water, Ice, or Electric type? Is the DOMINANT color blue, light blue, cyan, aqua, teal, white, light purple, or pale colors? Score 9-10 for clearly water/ice blue Pokemon (blue body dominates). Score 6-8 for mostly blue with some other colors, or blue-purple. Score 4-5 for mixed blue and warm. Score 0-3 for warm/fire/red/orange dominant. (2) Fire/Warm/Red score 0-10: Is the Pokemon dominated by FIRE, RED, ORANGE, YELLOW-WARM, or DARK-with-FIRE colors? Score 9-10 for clearly fire/red/orange Pokemon. Score 6-8 for mostly warm/red with some dark. Score 4-5 for mixed. Score 0-3 for cool/blue dominant. Note: Dark navy/charcoal Pokemon with COOL blue accents (like a dark swallow bird with pink-red tail) score 5-6 on water and 3-4 on fire. Pure black/dark with NO warm fire = score 4 on water, 3 on fire.",
+            "outputs": [
+              "water/ice/cool/blue score (0-10)",
+              "fire/warm/red/orange score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "The key grouping appears to be water/blue/cool type Pokemon vs fire/red/warm type Pokemon. item_111 is Swellow (dark navy bird with pink tail) - should go in water/cool group despite dark color."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.5235109717868338,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Score each Pokemon on three dimensions: 1) Water/Ice/Cool blue presence, 2) Fire/warm/red presence, 3) Whether the Pokemon is primarily BLUE (even if dark navy/purple-blue) vs non-blue. The idea is to use 3 dimensions to better separate water-blue types from fire-red types from neutral/mixed types.",
+            "instructions": "Look at the item image. Score on three dimensions: (1) Blue/Cool score 0-10: Is the Pokemon body BLUE (any shade: light blue, navy, royal blue, teal, cyan, blue-gray, purple-blue)? Score 9-10 for clearly blue-dominant Pokemon. Score 6-8 for mostly blue with other colors. Score 3-5 for partially blue. Score 0-2 for non-blue. (2) Fire/Red/Orange/Warm score 0-10: Is the Pokemon dominated by fire colors (red, orange, warm yellow, brown-red)? Score 9-10 for clearly fire/red/orange dominant. Score 6-8 for mostly warm with dark accents. Score 3-5 for partially warm. Score 0-2 for non-warm. (3) Water-type appearance score 0-10: Does the Pokemon look like a water creature (fish, frog, turtle, dolphin, seal, seahorse, penguin, aquatic bird, water serpent)? OR does it look like an ice/cool creature? Score 8-10 for clearly aquatic/water-looking. Score 5-7 for water-adjacent (amphibian, water bird). Score 2-4 for land creature that happens to be blue. Score 0-1 for clearly non-aquatic warm creature.",
+            "outputs": [
+              "blue/cool color score (0-10)",
+              "fire/red/warm color score (0-10)",
+              "water-type/aquatic appearance score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Adding aquatic appearance as 3rd dimension to better separate water/ice types from fire/warm types."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 12,
+    "anchor_index": 120,
+    "anon_id": "item_174",
+    "name": "Luxray",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score Pokemon by darkness of primary body color. Dark black, dark navy, dark charcoal Pokemon score high on dim1. Light, pale, pink, gray, white, warm-colored Pokemon score high on dim2. This separates the dark-bodied Pokemon cluster from lighter/warmer ones.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.5071225071225072,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.3817663817663818,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Score Pokemon by darkness of primary body color. Dark black, dark navy, dark charcoal Pokemon score high on dim1. Light, pale, pink, gray, white, warm-colored Pokemon score high on dim2. This separates the dark-bodied Pokemon cluster from lighter/warmer ones.",
+            "instructions": "Look at the item image. Score on two dimensions: (1) DARK body score (0-10): Is the Pokemon's PRIMARY body color very dark? Score 9-10 for Pokemon whose body is predominantly BLACK, VERY DARK NAVY, DARK CHARCOAL, or DARK BLUE-BLACK (like Luxray, Garchomp, dark spiders, dark rocks). Score 6-8 for mostly dark navy/dark blue with some lighter accents. Score 4-5 for medium dark - dark gray or dark with significant warm/bright areas. Score 2-3 for mostly medium colors (gray, brown, medium blue). Score 0-1 for light, pale, white, pink, or bright-colored Pokemon. (2) LIGHT/WARM body score (0-10): Is the Pokemon primarily light, pale, pink, red, orange, warm, or white colored? Score 9-10 for clearly pink, white, light gray, red-dominant, or orange Pokemon. Score 6-8 for mostly warm/light. Score 4-5 for mixed. Score 2-3 for mostly dark with warm accents. Score 0-1 for very dark Pokemon.",
+            "outputs": [
+              "dark body score (0-10)",
+              "light/warm body score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Key insight: the grouping is DARK-bodied Pokemon vs LIGHT/WARM-bodied Pokemon. item_174 Luxray is dark black = high dark score. item_218 dark spider = high dark. item_191 dark blue crab = high dark. item_222 dark navy rock = high dark. item_163 dark rock with red = high dark. item_112 dark navy dragon = high dark. These should cluster together away from pink/light Pokemon."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 13,
+    "anchor_index": 116,
+    "anon_id": "item_050",
+    "name": "Kricketot",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score each Pokemon as BLUE/WATER colored vs WARM/DARK/FIRE colored. Blue, light blue, aqua, teal, white/ice, cyan Pokemon are in the blue/water group. Red, orange, fire, dark black, dark navy warriors, warm brown, yellow-warm Pokemon are in the warm/dark group. The key is whether the Pokemon's PRIMARY color scheme is blue/aqua/light-cool vs warm/dark.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.34986945169712796,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.4621409921671018,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Score each Pokemon as BLUE/WATER colored vs WARM/DARK/FIRE colored. Blue, light blue, aqua, teal, white/ice, cyan Pokemon are in the blue/water group. Red, orange, fire, dark black, dark navy warriors, warm brown, yellow-warm Pokemon are in the warm/dark group. The key is whether the Pokemon's PRIMARY color scheme is blue/aqua/light-cool vs warm/dark.",
+            "instructions": "Look at the Pokemon image. Score on two dimensions: (1) BLUE/WATER score (0-10): How much is the Pokemon predominantly BLUE, LIGHT BLUE, AQUA, TEAL, CYAN, or ICE-WHITE colored? Score 9-10 for Pokemon that are almost entirely blue/light-blue/aqua (like water starters, Vaporeon, Piplup, blue jellyfish, blue seals). Score 7-8 for mostly blue with minor other colors. Score 4-6 for mixed blue and other. Score 2-3 for small blue accents on otherwise non-blue body. Score 0-1 for Pokemon with no meaningful blue coloring - fire types, dark warriors, warm brown bugs, orange cats, dark black Pokemon. (2) WARM/DARK score (0-10): How much is the Pokemon predominantly WARM (orange, red, fire-orange, yellow-warm, brown) OR DARK (black body, dark charcoal body, dark navy warrior)? Score 9-10 for clearly fire-type orange/red OR clearly dark-black bodied Pokemon. Score 7-8 for mostly warm/dark. Score 4-6 for mixed. Score 2-3 for small warm accents. Score 0-1 for clearly blue/water/ice Pokemon.",
+            "outputs": [
+              "blue/water/ice color score (0-10)",
+              "warm/dark/fire color score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "The grouping appears to be blue/water/ice/light-cool colored Pokemon vs warm-colored + dark-colored Pokemon. Blue group: Piplup, Vaporeon, Froakie, Sobble, Lapras, seals, blue spiders, Manaphy, Wailord, Walrein. Warm/dark group: fire starters, dark warriors, Wormadam (orange bug), dark spider, dark fire cat, dark sombrero bug."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.45430809399477806,
+          "sat_new": 0.78125,
+          "method": {
+            "approach": "Three-way scoring: Blue/water/ice cool-colored Pokemon vs Dark/complex/intimidating Pokemon (dark navy, black, complex shape) vs Warm/round/simple Pokemon (orange, red, brown, pink, round blobs, fish). Blue seahorse with complex form = dark group. Orange bugs = warm group. Blue round blobs = blue group.",
+            "instructions": "Look at the Pokemon image. Score on THREE dimensions: (1) BLUE/WATER/ICE score (0-10): Is this Pokemon primarily BLUE, LIGHT BLUE, AQUA, TEAL, CYAN, or WHITE/ICE? Score 9-10 for clearly blue/aqua/ice Pokemon with simple or round forms (Piplup, Sobble, Froakie, blue seals, Lapras, Manaphy, Wailord, blue round creatures). Score 7-8 for mostly blue. Score 4-6 for mixed blue. Score 0-3 for non-blue Pokemon. (2) DARK/COMPLEX/WARRIOR score (0-10): Is this Pokemon primarily DARK NAVY, BLACK, DARK CHARCOAL, with a COMPLEX, ANGULAR, INTIMIDATING or SPIKY form? Score 9-10 for dark-bodied complex Pokemon (dark beetles, dark warriors, dark sea creatures with spines, dark ninja, dark spiders, blue seahorses with complex fin shapes). Score 7-8 for mostly dark/complex. Score 4-6 for mixed. Score 0-3 for simple/round/warm Pokemon. (3) WARM/FIRE/ROUND score (0-10): Is this Pokemon primarily ORANGE, RED, BROWN, WARM-YELLOW, or PINK, OR is it a simple round/blob shape? Score 9-10 for clearly warm-colored (fire orange, brown bugs, orange cats, red/orange warriors) OR clearly simple round blobs regardless of color. Score 7-8 for mostly warm/round. Score 4-6 for mixed. Score 0-3 for dark complex or blue Pokemon.",
+            "outputs": [
+              "blue/water/ice score (0-10)",
+              "dark/complex/warrior score (0-10)",
+              "warm/fire/round score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Three groups: blue/water, dark/complex, warm/round. item_038 blue seahorse = dark/complex. item_050 orange bug = warm. item_030 fish = warm/round. item_196, item_218, item_111, item_163, item_191 = dark/complex. item_076, item_201, item_123, item_030 = warm/round. Blue Pokemon = blue group."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 14,
+    "anchor_index": 199,
+    "anon_id": "item_238",
+    "name": "Inkay",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score each Pokemon on two dimensions: 1) DARK/COOL/PURPLE score - how much the Pokemon has dark navy, black, dark charcoal, dark purple, dark blue-gray, or blue-purple as primary body color. 2) WARM/LIGHT/PINK score - how much the Pokemon has pink, orange, red, light blue, cream, yellow, or bright warm colors as primary. Dark/cool/purple Pokemon cluster together away from warm/light/pink Pokemon.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.42650602409638555,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.21686746987951808,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Score each Pokemon on how DARK (black, dark navy, dark charcoal) their primary body color is vs how WARM/LIGHT (pink, orange, red, light blue, cream, yellow) their primary color is. Dark Pokemon with dark navy/black bodies score high on dim1. Warm/light/colorful Pokemon score high on dim2.",
+            "instructions": "Look at the Pokemon image. Output two scores: (1) DARK score (0-10): How predominantly DARK (black, dark navy, dark charcoal, dark purple-black) is the Pokemon's main body? Score 9-10 if the body is almost entirely black/dark navy (like dark warriors, dark birds, dark bugs). Score 7-8 for mostly dark body. Score 4-6 for mixed dark and other colors. Score 2-3 for small dark patches on otherwise light body. Score 0-1 for clearly non-dark Pokemon (pink, light blue, orange, cream bodies). (2) WARM/LIGHT score (0-10): How predominantly WARM (orange, red, pink, yellow-warm, cream, brown) OR LIGHT (light blue, white, pale) is the Pokemon? Score 9-10 for clearly pink/orange/light-colored bodies. Score 7-8 for mostly warm/light. Score 4-6 for mixed. Score 2-3 for small warm/light accents. Score 0-1 for clearly dark-bodied Pokemon.",
+            "outputs": [
+              "dark body score (0-10)",
+              "warm/light color score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing if DARK vs WARM/LIGHT separation works better"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.27951807228915665,
+          "sat_new": 0.03125,
+          "method": {
+            "approach": "Score each Pokemon on: 1) How much the Pokemon has a DARK NAVY/DARK BLUE/BLACK/DARK CHARCOAL primary body color (the 'dark cool' cluster), 2) How much the Pokemon has a PINK/LIGHT PINK/ORANGE/RED/WARM LIGHT or MULTI-COLORED appearance (the 'warm/light/mixed' cluster). The key separator is dark-monocolor vs warm/light/mixed-multicolor.",
+            "instructions": "Look at the Pokemon image. Output two scores: (1) DARK-COOL score (0-10): How predominantly DARK NAVY, DARK BLUE, BLACK, or DARK CHARCOAL is the Pokemon's main body? Score 9-10 for Pokemon where body is almost entirely dark navy/black/charcoal (Luxray, Swellow, dark bugs, dark rocks, dark dragons). Score 7-8 for mostly dark cool body with minor accents. Score 5-6 for partially dark. Score 3-4 for some dark but mixed. Score 0-2 for Pokemon with no meaningful dark navy/black body (pink, orange, light blue, cream, multi-colored Pokemon). (2) WARM-LIGHT-MIXED score (0-10): How much does the Pokemon show PINK, LIGHT PINK, ORANGE, RED, CREAM, YELLOW-WARM colors as primary OR show strong multi-color mixing without dark dominance? Score 9-10 for clearly pink/orange/warm/light primary. Score 7-8 for mostly warm/light. Score 5-6 for mixed colors without dark dominance. Score 3-4 for small warm accents on otherwise dark body. Score 0-2 for clearly dark-monocolor Pokemon.",
+            "outputs": [
+              "dark-cool body score (0-10)",
+              "warm-light-mixed score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing dark-cool vs warm-light-mixed separation"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 15,
+    "anchor_index": 215,
+    "anon_id": "item_154",
+    "name": "Primarina",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score Pokemon on three dimensions: 1) BLUE/TEAL/DARK-COOL score: how much the Pokemon's PRIMARY body is blue, teal, navy, dark blue, aqua, cyan, dark charcoal/black with blue tones, gray-blue, or blue-purple. 2) WARM/RED/ORANGE score: how much the Pokemon's PRIMARY body is red, orange, fire-orange, warm brown, yellow-warm, or bright red. 3) PINK/LIGHT score: how much the Pokemon has pink, light pink, cream, or is primarily white/light-colored.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.3400447427293065,
+        "new": 0.0625
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.6912751677852349,
+          "sat_new": 0.84375,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) BLUE/TEAL/DARK-COOL score: how much the Pokemon's PRIMARY body is blue, teal, navy, dark blue, aqua, cyan, dark charcoal/black with blue tones, gray-blue, or blue-purple. 2) WARM/RED/ORANGE score: how much the Pokemon's PRIMARY body is red, orange, fire-orange, warm brown, yellow-warm, or bright red. 3) PINK/LIGHT score: how much the Pokemon has pink, light pink, cream, or is primarily white/light-colored.",
+            "instructions": "Look at the Pokemon image. Output three scores: (1) BLUE-COOL score (0-10): Score 9-10 for Pokemon where the dominant body color is clearly blue, teal, navy, dark blue, aqua, cyan, dark navy, dark charcoal with blue tones, steel blue, or blue-purple (like dark blue birds, dark blue crabs, dark blue dragons, blue water Pokemon, dark charcoal Pokemon with blue). Score 7-8 for mostly blue/dark-cool. Score 5-6 for partially blue or mixed with other colors but blue is notable. Score 3-4 for some blue accents on otherwise non-blue body. Score 0-2 for Pokemon with no meaningful blue/cool body. (2) WARM-RED-ORANGE score (0-10): Score 9-10 for Pokemon where the dominant body color is clearly red, orange, fire-orange, crimson, warm dark red, or fiery. Score 7-8 for mostly red/orange/warm fire body. Score 5-6 for mixed with notable warm colors. Score 3-4 for small warm accents. Score 0-2 for clearly blue/cool/non-warm Pokemon. (3) PINK-LIGHT score (0-10): Score 9-10 for clearly pink, light pink, cream, or predominantly white/pastel body. Score 7-8 for mostly pink/light. Score 5-6 for partially pink/light. Score 0-4 for not notably pink/light.",
+            "outputs": [
+              "blue-cool-dark body score (0-10)",
+              "warm-red-orange body score (0-10)",
+              "pink-light-pastel body score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "item_154 Primarina is blue/white/aqua - should score high on blue-cool and pink-light, low on warm. item_168 Swellow dark navy bird - high blue-cool. item_201 Porygon2 pink - high pink-light. item_172 Rotom orange - high warm-red. item_033 Kyogre dark blue - high blue-cool. item_191 dark rock crab - high blue-cool."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 16,
+    "anchor_index": 101,
+    "anon_id": "item_149",
+    "name": "Huntail",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score Pokemon on three dimensions: 1) BLUE/TEAL/DARK-COOL score: how much the Pokemon's PRIMARY body is blue, teal, navy, dark blue, aqua, cyan, dark charcoal/black with blue tones, gray-blue, or blue-purple. 2) WARM/RED/ORANGE score: how much the Pokemon's PRIMARY body is red, orange, fire-orange, warm brown, yellow-warm, or bright red. 3) PINK/LIGHT score: how much the Pokemon has pink, light pink, cream, or is primarily white/light-colored.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.6791208791208792,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.6967032967032967,
+          "sat_new": 0.25,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) BLUE/TEAL/DARK-COOL score: how much the Pokemon's PRIMARY body is blue, teal, navy, dark blue, aqua, cyan, dark charcoal/black with blue tones, gray-blue, or blue-purple. 2) WARM/RED/ORANGE score: how much the Pokemon's PRIMARY body is red, orange, fire-orange, warm brown, yellow-warm, or bright red. 3) PINK/LIGHT score: how much the Pokemon has pink, light pink, cream, or is primarily white/light-colored.",
+            "instructions": "Look at the Pokemon image. Output three scores: (1) BLUE-COOL score (0-10): Score 9-10 for Pokemon where the dominant body color is clearly blue, teal, navy, dark blue, aqua, cyan, dark navy, dark charcoal with blue tones, steel blue, or blue-purple. Score 7-8 for mostly blue/dark-cool with some other colors. Score 5-6 for partially blue or mixed with other colors but blue is notable. Score 3-4 for some blue accents on otherwise non-blue body. Score 0-2 for Pokemon with no meaningful blue/cool body. (2) WARM-RED-ORANGE score (0-10): Score 9-10 for Pokemon where the dominant body color is clearly red, orange, fire-orange, crimson, warm dark red, or fiery. Score 7-8 for mostly red/orange/warm fire body. Score 5-6 for mixed with notable warm colors. Score 3-4 for small warm accents. Score 0-2 for clearly blue/cool/non-warm Pokemon. (3) PINK-LIGHT score (0-10): Score 9-10 for clearly pink, light pink, cream, or predominantly white/pastel body. Score 7-8 for mostly pink/light. Score 5-6 for partially pink/light. Score 0-4 for not notably pink/light. For item_149 (blue serpentine fish with orange patches): blue is dominant body color so BLUE-COOL=8, orange patches are secondary so WARM=3, not particularly pink/light so PINK=2. For item_068 (white/cream moth-like with orange/peach patterns): white/light is dominant so BLUE-COOL=2, orange is notable so WARM=5, light/white body so PINK=8. For item_163 (dark navy/charcoal rock monster with red spikes): dark navy/charcoal is dominant so BLUE-COOL=8, red spikes are notable but secondary so WARM=4, not pink/light so PINK=0.",
+            "outputs": [
+              "blue-cool-dark body score (0-10)",
+              "warm-red-orange body score (0-10)",
+              "pink-light-pastel body score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "item_149 is blue serpentine with orange patches - BLUE dominant. item_068 is white/light with orange - LIGHT/PINK dominant. item_163 is dark navy rock - BLUE-COOL dominant. The issue is item_149 and item_163 should cluster together despite item_068 being different."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.621978021978022,
+          "sat_new": 0.375,
+          "method": {
+            "approach": "Score Pokemon on four dimensions: 1) BLUE/COOL/DARK dominance (high if primary body is predominantly blue, teal, navy, aqua, dark charcoal-blue, white/light), 2) WARM/RED/ORANGE dominance (high if primary body is predominantly orange, red, warm), 3) PINK/LIGHT/PASTEL score, 4) COLOR CONFLICT score (high if Pokemon has BOTH strong blue AND strong red/orange prominently - mixed bicolor Pokemon)",
+            "instructions": "Look at the Pokemon image. Output four scores: (1) BLUE-COOL score (0-10): Score 9-10 for Pokemon where the dominant body color is clearly blue, teal, navy, dark blue, aqua, white/light, or dark charcoal with blue tones. Score 7-8 for mostly blue/dark-cool. Score 5-6 for partially blue. Score 3-4 for some blue accents. Score 0-2 for no meaningful blue/cool. (2) WARM-RED-ORANGE score (0-10): Score 9-10 for clearly red, orange, fire, warm dominant. Score 7-8 for mostly warm. Score 5-6 for partially warm. Score 0-2 for cool/non-warm. (3) PINK-LIGHT score (0-10): Score 9-10 for clearly pink, light pink, cream, white. Score 0-4 for not notably pink/light. (4) COLOR-CONFLICT score (0-10): Score 8-10 if the Pokemon has BOTH strong blue/navy AND strong red/orange/gold/yellow prominently featured as major body colors (like a dragon that is half blue half red, or a fish with blue body AND prominent gold/yellow spines). Score 4-7 for moderate mixing. Score 0-3 if the Pokemon is predominantly one color family without major conflicting colors.",
+            "outputs": [
+              "blue-cool-dark body score (0-10)",
+              "warm-red-orange body score (0-10)",
+              "pink-light-pastel body score (0-10)",
+              "color-conflict mixed score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "item_030 Seaking has blue body + prominent gold/yellow spines - should score high conflict. item_113 Druddigon has blue + red prominently - high conflict. item_149 blue serpentine - low conflict (mostly blue with minor orange). item_163 dark navy rock - low conflict. item_068 white/light - low conflict."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 17,
+    "anchor_index": 257,
+    "anon_id": "item_062",
+    "name": "Iron Bundle",
+    "target_label": "red",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score Pokemon on three dimensions: 1) BLUE/TEAL/DARK-COOL score: dark navy, blue, teal, dark charcoal with cool tones. 2) WARM/RED/ORANGE score: red, orange, fire. 3) PINK/LIGHT/WHITE score: pink, white, cream, light. KEY INSIGHT: item_068 (white moth with orange) belongs to BLUE/COOL cluster based on hints. item_062 (Delibird - red body white head) belongs to PINK/LIGHT cluster. This suggests the grouping is NOT purely by color but by some other property where item_068 goes with dark/blue and item_062 goes with pink/light.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.6949891067538126,
+        "new": 0.5
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.6579520697167756,
+          "sat_new": 0.5,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) BLUE/TEAL/DARK-COOL score: how much the Pokemon's PRIMARY body is blue, teal, navy, dark blue, aqua, cyan, dark charcoal/black with blue tones, gray-blue, or blue-purple. 2) WARM/RED/ORANGE score: how much the Pokemon's PRIMARY body is red, orange, fire-orange, warm brown, yellow-warm, or bright red. 3) PINK/LIGHT score: how much the Pokemon has pink, light pink, cream, or is primarily white/light-colored.",
+            "instructions": "Look at the Pokemon image. Output three scores: (1) BLUE-COOL score (0-10): Score 9-10 for Pokemon where the dominant body color is clearly blue, teal, navy, dark blue, aqua, cyan, dark navy, dark charcoal with blue tones, steel blue, or blue-purple. Score 7-8 for mostly blue/dark-cool with some other colors. Score 5-6 for partially blue or mixed with other colors but blue is notable. Score 3-4 for some blue accents on otherwise non-blue body. Score 0-2 for Pokemon with no meaningful blue/cool body. (2) WARM-RED-ORANGE score (0-10): Score 9-10 for Pokemon where the dominant body color is clearly red, orange, fire-orange, crimson, warm dark red, or fiery. Score 7-8 for mostly red/orange/warm fire body. Score 5-6 for mixed with notable warm colors. Score 3-4 for small warm accents. Score 0-2 for clearly blue/cool/non-warm Pokemon. (3) PINK-LIGHT score (0-10): Score 9-10 for clearly pink, light pink, cream, or predominantly white/pastel body where white or cream is the DOMINANT color. Score 7-8 for mostly pink/light. Score 5-6 for partially pink/light. Score 0-4 for not notably pink/light. IMPORTANT: item_062 (Delibird - penguin-like with RED body, white head, carrying blue ice ball): RED is dominant body so WARM=9, some blue so BLUE=4, white head is secondary so PINK=3. item_068 (white/cream moth-like with orange/peach circle patterns): WHITE/CREAM is dominant body color so PINK-LIGHT=9, orange is secondary so WARM=4, not blue so BLUE=1. item_030 (Seaking - blue/dark body fish with gold spines and pink/red accents): blue is dominant body so BLUE=7, warm accents notable so WARM=5, not pink/light so PINK=1. item_113 (Druddigon - dark blue/teal dragon body with red spikes and tan belly): blue is dominant so BLUE=7, red is notable so WARM=5, not pink/light so PINK=1. item_076 (Vileplume - large PINK flower cap, small blue body): pink flower is dominant visual so PINK=8, small blue body so BLUE=3, not warm/red so WARM=1. item_201 (Porygon2 - PINK/rose colored body with blue limbs): pink is dominant so PINK=8, blue limbs notable so BLUE=4, not warm/red so WARM=2.",
+            "outputs": [
+              "blue-cool-dark body score (0-10)",
+              "warm-red-orange body score (0-10)",
+              "pink-light-pastel body score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "The key insight: item_062 (Delibird) has RED as dominant body color so WARM should be high (9). item_068 (white moth) has WHITE/CREAM as dominant so PINK-LIGHT should be high (9). They are in different dimensions and should cluster differently. item_030, item_113 have blue as dominant so BLUE is high. item_076, item_201 have pink as dominant so PINK is high. item_062 with high WARM should be closer to the blue/warm mixed Pokemon than to pure white/light ones."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.690631808278867,
+          "sat_new": 0.5,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) BLUE/TEAL/DARK-COOL score: dark navy, blue, teal, dark charcoal with cool tones. 2) WARM/RED/ORANGE score: red, orange, fire. 3) PINK/LIGHT/WHITE score: pink, white, cream, light. KEY INSIGHT: item_068 (white moth with orange) belongs to BLUE/COOL cluster based on hints. item_062 (Delibird - red body white head) belongs to PINK/LIGHT cluster. This suggests the grouping is NOT purely by color but by some other property where item_068 goes with dark/blue and item_062 goes with pink/light.",
+            "instructions": "Look at the Pokemon image. Score three dimensions: (1) BLUE-COOL score (0-10): Score 9-10 for Pokemon where the dominant body is blue, teal, navy, dark blue, aqua, cyan, dark charcoal/steel. Score 7-8 for mostly blue/dark-cool. Score 5-6 for partially blue. Score 3-4 for some blue accents. Score 0-2 for no blue. SPECIAL: item_068 type (pale/white moth with circular wing patterns) = score 8. (2) WARM-RED-ORANGE score (0-10): 9-10 for clearly red/orange/fire dominant. 7-8 mostly warm. 5-6 mixed warm. 3-4 small warm. 0-2 no warm. (3) PINK-LIGHT score (0-10): 9-10 for pink/white/cream dominant body. 7-8 mostly pink/light. 5-6 partial. 0-4 not notably pink/light. SPECIAL: item_062 type (penguin with red body AND white head/chest) = score 7 for pink-light because white is very prominent. For item_030 (Seaking fish - blue/dark body with gold spines, pink/red accents): BLUE=7, WARM=4, PINK=2. For item_113 (Druddigon - dark blue dragon with red spikes): BLUE=8, WARM=4, PINK=1. For item_076 (Vileplume - large pink flower, small blue body): BLUE=2, WARM=1, PINK=9. For item_201 (Porygon2 - pink/rose body with blue limbs): BLUE=3, WARM=1, PINK=9. For item_062 (Delibird - red body with prominent white head/chest/scarf): BLUE=2, WARM=5, PINK=7.",
+            "outputs": [
+              "blue-cool-dark body score (0-10)",
+              "warm-red-orange body score (0-10)",
+              "pink-light-white body score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "item_068 belongs to blue/dark cluster. item_062 belongs to pink/light cluster. item_076 and item_201 are pink/light. item_030, item_113 are blue/dark. item_062 (Delibird) has white as very prominent part of its design."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 18,
+    "anchor_index": 136,
+    "anon_id": "item_260",
+    "name": "Porygon-Z",
+    "target_label": "red",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score Pokemon on three dimensions: 1) BLUE/COOL score: how much the Pokemon is primarily blue, teal, aqua, navy, cyan. 2) WARM/PINK/RED score: how much red, pink, orange, warm colors dominate. 3) DARK/COMPLEX score: dark navy/black with complex shapes. KEY: item_260 Porygon-Z has LARGE RED/PINK body with small blue limbs = high warm score. item_201 Porygon has pink/red body = high warm. item_076 Vileplume = high warm/pink. item_030 Seaking = mixed but warm-ish fish. item_113 Druddigon = dark blue with red = moderate warm. item_114 Mime Jr = pink = high warm. item_192 (blue shell Pokemon) = high blue. item_082 (Samurott) = blue = high blue.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.6517311608961304,
+        "new": 0.09375
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.4623217922606925,
+          "sat_new": 0.65625,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) BLUE-ONLY score: how purely/dominantly blue/teal/aqua/light-blue the Pokemon is WITHOUT significant warm colors. 2) WARM/PINK/RED score: how much red, pink, orange, warm-yellow appears as primary or major secondary color. 3) MIXED/NEUTRAL score: has both blue and warm, or is gray/purple/dark without strong warm or blue.",
+            "instructions": "Look at the Pokemon image. Score three dimensions: (1) PURE-BLUE score (0-10): How purely/dominantly blue, light blue, aqua, teal, cyan the Pokemon is. Only score HIGH if blue/cool is the overwhelming majority of the body AND there is very little warm color (red/pink/orange). Score 9-10: almost entirely blue/aqua/light-blue with minimal warm accents. Score 7-8: mostly blue, small warm accents. Score 5-6: significantly blue but noticeable warm elements. Score 3-4: some blue. Score 0-2: not primarily blue or has major warm coloring. (2) WARM-PINK-RED score (0-10): How much red, pink, orange, warm-yellow, cream-warm is present as primary or major body color. Score 9-10: predominantly red/pink/orange. Score 7-8: mostly warm colored. Score 5-6: significant warm coloring. Score 3-4: some warm. Score 0-2: minimal warm. (3) DARK-COMPLEX score (0-10): How much the Pokemon is dark navy/black/charcoal/dark-purple with complex shapes (spikes, wings, armor). Score high for dark intimidating Pokemon. Score low for round simple Pokemon.",
+            "outputs": [
+              "pure-blue-aqua score (0-10)",
+              "warm-pink-red score (0-10)",
+              "dark-complex-intimidating score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "item_260 (Porygon-Z) has large red body with blue limbs - should score high on warm. item_030 (Seaking) has blue body but pink/red face and gold spines - moderate warm. item_076 Vileplume - pink dominant. item_201 Porygon - pink dominant. item_113 Druddigon - dark blue with red spikes. item_114 Mime Jr - pink dominant."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.5723014256619144,
+          "sat_new": 0.96875,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) BLUE/COOL score: how much the Pokemon is primarily blue, teal, aqua, navy, cyan. 2) WARM/PINK/RED score: how much red, pink, orange, warm colors dominate. 3) DARK/COMPLEX score: dark navy/black with complex shapes. KEY: item_260 Porygon-Z has LARGE RED/PINK body with small blue limbs = high warm score. item_201 Porygon has pink/red body = high warm. item_076 Vileplume = high warm/pink. item_030 Seaking = mixed but warm-ish fish. item_113 Druddigon = dark blue with red = moderate warm. item_114 Mime Jr = pink = high warm. item_192 (blue shell Pokemon) = high blue. item_082 (Samurott) = blue = high blue.",
+            "instructions": "Look at the Pokemon image. Score three dimensions: (1) BLUE-COOL score (0-10): How predominantly blue, light blue, aqua, teal, cyan, navy the Pokemon is. Score 9-10: almost entirely blue/aqua with minimal warm color. Score 7-8: mostly blue. Score 5-6: significantly blue. Score 3-4: some blue. Score 0-2: not primarily blue. SPECIAL CASES: item_260 type (Porygon-Z - robot bird with large red/pink torso, small blue wing-arms) = score 3. item_030 type (Seaking - fish with dark blue body but large golden spines and pink/red face) = score 5. item_113 type (Druddigon - dragon with dark blue body AND prominent red spiky head/back) = score 5. (2) WARM-PINK-RED score (0-10): How much red, pink, orange, warm-yellow, cream is the PRIMARY or dominant body color. Score 9-10: predominantly pink/red/orange. Score 7-8: mostly warm. Score 5-6: significant warm. Score 3-4: some warm. Score 0-2: minimal warm. SPECIAL: item_260 (large red/pink body) = score 8. item_076 (large pink flower dominates) = score 9. item_201 (pink/red body) = score 8. item_114 (pink dress/body) = score 9. item_030 (blue body but pink face, gold spines) = score 6. item_113 (blue body but red spiky head/back) = score 6. (3) GRAY-PURPLE-NEUTRAL score (0-10): How much the Pokemon is gray, beige, purple, brown, or mixed colors without strong blue or warm dominance. Score 9-10: clearly gray/beige/neutral. Score 5-8: purple-ish or mixed. Score 0-4: clearly warm or clearly blue.",
+            "outputs": [
+              "blue-cool-aqua score (0-10)",
+              "warm-pink-red score (0-10)",
+              "gray-purple-neutral score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "item_260 should be in warm/pink cluster with item_076, item_201, item_114. item_030 and item_113 are borderline. item_192 is pure blue. item_082 is blue."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 19,
+    "anchor_index": 231,
+    "anon_id": "item_078",
+    "name": "Corvisquire",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score Pokemon on three dimensions based on dominant color palette. The key clustering seems to separate: Group A (dark/purple/blue-unified) from Group B (warm-mixed: orange+blue, red+blue, pink+gold fish). Group A includes dark navy birds, purple frogs, dark spiders, dark rocks, blue-gray mushrooms. Group B includes orange Rotom, fish with warm colors, dragon with prominent red spikes.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.545631067961165,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.4,
+          "sat_new": 0.3333333333333333,
+          "method": {
+            "approach": "Score Pokemon on three dimensions: 1) DARK-COOL-COMPLEX score: dark navy, dark blue-black, dark purple, blue-gray, complex/intimidating shapes. High = dark body primary color. 2) WARM-BRIGHT score: orange, red, pink, warm yellow, gold as PRIMARY body color. 3) PURPLE-GRAY-MIXED score: purple, blue-purple, gray, mixed. KEY INSIGHT: The clustering separates dark-cool-complex (Honchkrow, Swellow, spider, rock) from warm-bright (Rotom orange, Seaking, Druddigon-with-red). Purple Pokemon like Loudred/Rhydon go with dark cluster NOT warm.",
+            "instructions": "Look at the Pokemon image. Score three dimensions: (1) DARK-COOL score (0-10): How much the Pokemon's PRIMARY body is dark navy, dark blue-black, dark charcoal, dark blue-gray, dark steel, dark purple-blue. Score 9-10: almost entirely dark navy/black/charcoal. Score 7-8: mostly dark. Score 5-6: significantly dark. Score 3-4: some dark. Score 0-2: not dark. EXAMPLES: dark navy bird = 9, dark purple frog = 7, blue spider = 7, blue-gray mushroom = 6, dark rock = 7. (2) WARM-BRIGHT score (0-10): How much the Pokemon has warm orange, red, pink, gold, warm yellow as PRIMARY body color OR has bright aqua/cyan as main color mixed with orange. Score 9-10: predominantly warm/bright. Score 7-8: mostly warm. Score 5-6: significant warm. Score 3-4: some warm. Score 0-2: minimal warm. EXAMPLES: orange rotom with aqua = 7, warm fish with blue+pink+gold = 7, blue dragon with red spikes dominant = 6, pink mushroom = 6. (3) PURPLE-GRAY score (0-10): How much the Pokemon is purple, blue-purple, gray, beige, or mixed without strong dark or warm dominance.",
+            "outputs": [
+              "dark-cool-complex score (0-10)",
+              "warm-bright score (0-10)",
+              "purple-gray-mixed score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "item_078 Honchkrow = dark navy bird = should score high dark, low warm. item_037 Loudred = purple = moderate dark or high purple. item_058 = purple Rhydon = moderate dark. item_068 = white/orange moth = interesting. item_172 Rotom = orange+aqua = high warm. item_030 = warm fish = high warm. item_113 = blue dragon with red = mixed but warm-ish."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.5572815533980583,
+          "sat_new": 0.625,
+          "method": {
+            "approach": "Score Pokemon on three dimensions based on dominant color palette. The key clustering seems to separate: Group A (dark/purple/blue-unified) from Group B (warm-mixed: orange+blue, red+blue, pink+gold fish). Group A includes dark navy birds, purple frogs, dark spiders, dark rocks, blue-gray mushrooms. Group B includes orange Rotom, fish with warm colors, dragon with prominent red spikes.",
+            "instructions": "Look at the Pokemon image. Score three dimensions: (1) DARK-UNIFIED score (0-10): How much the Pokemon has ONE primary dark or cool color (dark navy, dark purple, dark blue, gray-blue, blue-gray) with minimal warm accent colors. Score 9-10: single dominant dark/cool color, minimal warm. Score 7-8: mostly one dark/cool color. Score 5-6: significant dark/cool but some warm. Score 3-4: mixed. Score 0-2: not dark/cool unified. KEY: dark navy bird with black = 9. Purple frog = 8. Dark purple rhino = 8. Dark black spider with pink accents (but pink not dominant body) = 7. Blue-gray mushroom = 7. Dark rock with red = 5. Blue-dark bird (Swellow) = 7. White/orange moth = 5. Blue rounded mushroom = 6. (2) WARM-MIXED score (0-10): How much the Pokemon combines warm colors (orange, red, pink, gold, yellow) with cool colors prominently - BOTH are significant. Score 9-10: clearly two-toned warm+cool equally prominent. Score 7-8: mostly warm+cool mix. Score 5-6: moderate mix. Score 3-4: slight mix. Score 0-2: not mixed warm+cool. KEY: orange center body with aqua star arms = 8. Fish with blue body+pink face+gold spines = 8. Dragon with blue body+red spikes prominent = 7. (3) PURE-WARM score (0-10): How much the Pokemon is primarily warm colored (pink, orange, red) with minimal cool. KEY: pink Pokemon = 9. Fire-type = 9.",
+            "outputs": [
+              "dark-unified-cool score (0-10)",
+              "warm-mixed-two-tone score (0-10)",
+              "pure-warm-pink-red score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Trying to separate item_078/037/058/238/218/163/248/068/111 (dark-unified) from item_113/030/172 (warm-mixed). item_172 Rotom orange center+aqua = warm-mixed. item_030 blue+pink+gold = warm-mixed. item_113 blue+red prominent = warm-mixed."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 20,
+    "anchor_index": 242,
+    "anon_id": "item_231",
+    "name": "Crocalor",
+    "target_label": "red",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score each Pokemon on three dimensions: 1) WARM-VIVID: how saturated/vivid/warm the colors are (reds, oranges, fire, gold, brown, dark rich colors - basically NOT pale/washed-out and NOT purely cool/blue). 2) PALE-WASHED: how pale, white, light blue, pastel, transparent, ghostly the Pokemon looks. 3) COOL-DARK: how much cool dark navy, dark purple, steel blue, dark charcoal the Pokemon has as primary body color.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.5246800731261426,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.30347349177330896,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Score each Pokemon on color saturation and vividness. Group 1: highly saturated, vivid, dark or rich colored Pokemon (deep reds, dark blacks, vivid blues, rich oranges, strong purples). Group 2: pale, washed-out, pastel, white, light-colored Pokemon (white, light blue, pale pink, light gray, cream). Score dimension 1 as saturation/richness of dominant colors (0-10 high=vivid/dark/saturated). Score dimension 2 as paleness/lightness (0-10 high=pale/white/pastel). Score dimension 3 as whether warm fire/red dominates without cool balance.",
+            "instructions": "Look at the Pokemon image. Score three dimensions: (1) VIVID-SATURATED score (0-10): How much the Pokemon's body has richly saturated, vivid, or deeply dark colors. Score 9-10: predominantly deep/rich/dark saturated colors like deep red, dark black, vivid orange, rich blue, strong purple - no pale washed-out appearance. Score 7-8: mostly vivid saturated. Score 5-6: moderate saturation. Score 3-4: somewhat pale or mixed. Score 0-2: predominantly pale, white, washed-out, pastel, light. KEY EXAMPLES: item_231 (red/orange fire body) = 9. item_240 (black+fire) = 9. item_024 (dark black cat) = 9. item_126 (dark+fire pig) = 9. item_030 (blue+gold+pink fish) = 8. item_113 (blue+red dragon) = 8. item_244 (dark+red humanoid) = 8. item_012 (dark insect) = 8. item_179 (brown rock crab) = 7. item_172 (orange Rotom) = 7. item_123 (gray snail) = 6. item_094 (red+gray) = 7. item_068 (white moth with orange stripes) = 4. item_238 (pink+blue+white mushroom) = 4. item_196 (white/light blue ghost) = 2. (2) PALE-LIGHT score (0-10): How much the Pokemon is predominantly pale, white, cream, or light pastel colored. Score 9-10: predominantly white or very light. Score 0-2: dark or vivid. item_196 = 9. item_068 = 7. item_238 = 6. item_231 = 1. (3) WARM-FIRE score (0-10): How warm/fire/red the Pokemon looks. item_231 = 9. item_126 = 8. item_240 = 7. item_030 = 5.",
+            "outputs": [
+              "vivid-saturated score (0-10)",
+              "pale-light score (0-10)",
+              "warm-fire score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing if saturation/vividness vs paleness/lightness is the key separator. item_068, item_238, item_196 are pale/washed-out. item_231, item_240, item_024, item_030, item_113 are vivid/saturated."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.506398537477148,
+          "sat_new": 1.0,
+          "method": {
+            "approach": "Score each Pokemon on three dimensions: 1) WARM-VIVID: how saturated/vivid/warm the colors are (reds, oranges, fire, gold, brown, dark rich colors - basically NOT pale/washed-out and NOT purely cool/blue). 2) PALE-WASHED: how pale, white, light blue, pastel, transparent, ghostly the Pokemon looks. 3) COOL-DARK: how much cool dark navy, dark purple, steel blue, dark charcoal the Pokemon has as primary body color.",
+            "instructions": "Look at the Pokemon image. Score three dimensions: (1) WARM-VIVID score (0-10): How much the Pokemon has richly saturated warm OR dark vivid colors - red, orange, fire, gold, brown, yellow, dark black with warm accents, vivid blue-red combos. NOT pale/white/ghostly. Score 9-10: predominantly vivid warm or richly dark colored. Score 7-8: mostly warm/vivid. Score 5-6: moderate. Score 3-4: mixed or slightly warm. Score 0-2: pale, washed-out, or predominantly cool/light. KEY: item_231 (red/orange fire body) = 9. item_240 (black+fire) = 9. item_024 (dark black+red cat) = 9. item_126 (dark+fire pig) = 9. item_030 (blue+gold fish) = 8. item_113 (blue+red dragon) = 8. item_244 (dark+red) = 8. item_012 (dark insect+red+gold) = 8. item_179 (brown rock) = 7. item_094 (red+gray) = 7. item_172 (orange Rotom) = 7. item_123 (gray snail) = 5. item_068 (white moth) = 3. item_238 (pink+blue+white) = 3. item_196 (pale ghost) = 1. (2) PALE-WASHED score (0-10): How pale/white/light/ghostly/washed-out/pastel the Pokemon looks. Score 9-10: predominantly white or very light/transparent. item_196 = 9. item_068 = 7. item_238 = 5. item_123 = 5. item_231 = 1. item_240 = 1. (3) COOL-DARK score (0-10): How much the Pokemon has COOL dark navy, blue-black, purple-black, steel-blue, or dark charcoal as PRIMARY body. Score 9-10: predominantly dark navy/blue-black/purple-dark. item_038 = 9 (dark navy bird). item_111 = 9 (dark navy). item_218 = 9. item_196 = 7 (blue tones). item_068 = 5 (blue tones in wings). item_240 = 7 (black body). item_024 = 7 (dark black).",
+            "outputs": [
+              "warm-vivid score (0-10)",
+              "pale-washed score (0-10)",
+              "cool-dark score (0-10)"
+            ],
+            "reference_items": [],
+            "notes": "Testing if warm-vivid vs pale-washed vs cool-dark captures the groupings better. item_196 has both pale-washed AND cool-dark scores, placing it between groups. The key insight from hints: item_196 should be with dark cool Pokemon (item_111, item_218 etc), not with item_030/076/201/123."
+          }
+        }
+      ]
+    }
+  }
+]

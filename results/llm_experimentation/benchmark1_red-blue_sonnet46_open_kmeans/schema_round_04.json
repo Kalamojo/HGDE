@@ -1,0 +1,20 @@
+{
+  "approach": "Score based on Pokemon body shape/silhouette type: bipedal humanoid vs quadruped/fish/round. The hints suggest item_224 (Magmar), item_113 (Druddigon), item_030 (Seaking) form one cluster while item_068, item_218, item_196, item_238, item_248 form another. I'll use features: warm fire colors, presence of limbs/arms, body proportions.",
+  "instructions": "Look at the item image. Score the following features:\n1. Has prominent flame/fire visual elements (0-10)\n2. Is bipedal/humanoid standing upright on two legs (0-10)\n3. Has strong red-orange-yellow warm coloring as PRIMARY dominant (0-10, 10=almost entirely warm)\n4. Has blue as a significant body color (0-10)\n5. Is primarily a fish/aquatic swimmer shape (0-10)\n6. Is primarily dark/black colored (0-10)\n7. Has bug/insect body plan with many legs (0-10)\n8. Has ghost/ethereal/transparent qualities (0-10)\n9. Is a small round cute creature (0-10)\n10. Has brown/tan earthy tones dominant (0-10)\n11. Has pink/purple as dominant color (0-10)\n12. Looks like a dragon with wings (0-10)",
+  "outputs": [
+    "fire/flame elements",
+    "bipedal humanoid",
+    "warm color dominant",
+    "blue coloring",
+    "fish/aquatic shape",
+    "dark/black",
+    "bug insect",
+    "ghost/ethereal",
+    "small round cute",
+    "brown/tan earthy",
+    "pink/purple dominant",
+    "dragon with wings"
+  ],
+  "reference_items": [],
+  "notes": "Testing shape/color combo approach"
+}

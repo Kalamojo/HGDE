@@ -1,0 +1,34 @@
+{
+  "approach": "Classify Pokémon by primary type group. Group A (land mammals/fighters): Normal, Fighting, Ground, Psychic, Poison, Ghost, Dark, Steel, Rock, Fire, Electric, Grass, Bug types that are terrestrial. Group B: Water, Dragon, Flying, Ice types. Use type-based features.",
+  "instructions": "Identify the Pokémon. Assign scores based on its primary type: Water=1, Dragon=1, Flying=1, Ice=1 for dimension 1 (aquatic/aerial group); Normal=1, Fighting=1, Ground=1, Psychic=1, Poison=1, Ghost=1, Dark=1, Steel=1, Rock=1, Fire=1, Electric=1, Grass=1, Bug=1 for dimension 2 (terrestrial group). Output these two values plus the specific type as one-hot across 15 types.",
+  "outputs": [
+    "1 if primary type is Water, Dragon, Flying, or Ice; else 0",
+    "1 if primary type is Normal, Fighting, Ground, Psychic, Poison, Ghost, Dark, Steel, Rock, Fire, Electric, Grass, or Bug; else 0",
+    "1 if Water type else 0",
+    "1 if Dragon type else 0",
+    "1 if Flying type else 0",
+    "1 if Normal type else 0",
+    "1 if Fighting type else 0",
+    "1 if Ground type else 0",
+    "1 if Psychic type else 0",
+    "1 if Ghost type else 0",
+    "1 if Dark type else 0",
+    "1 if Rock type else 0",
+    "1 if Fire type else 0",
+    "1 if Electric type else 0",
+    "1 if Grass/Bug/Poison/Steel else 0"
+  ],
+  "reference_items": [
+    "item_346",
+    "item_088",
+    "item_009",
+    "item_083",
+    "item_133",
+    "item_253",
+    "item_487",
+    "item_141",
+    "item_465",
+    "item_219"
+  ],
+  "notes": "Testing type-based grouping"
+}

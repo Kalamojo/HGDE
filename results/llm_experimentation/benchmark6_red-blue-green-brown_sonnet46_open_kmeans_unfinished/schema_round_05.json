@@ -1,0 +1,26 @@
+{
+  "approach": "Score Pokémon by how 'early stage' / unevolved they appear. Early/unevolved Pokémon tend to be small, simple, cute. Late/evolved tend to be large, complex, powerful. Use visual cues about evolutionary stage and simplicity.",
+  "instructions": "Look at the Pokémon. Rate on these dimensions: 1) Does it look like a first/early evolution (small, simple, cute, basic)? 2) Is it a small creature? 3) Does it look non-threatening/gentle? 4) Is it based on a simple concept (small animal, simple object)? 5) Does it look fully evolved/powerful/complex? Score each 0 or 1.",
+  "outputs": [
+    "1 if appears to be unevolved/basic stage (small, simple, early evolution)",
+    "1 if small body size",
+    "1 if non-threatening gentle appearance",
+    "1 if based on simple/humble concept",
+    "1 if appears fully evolved or legendary or powerful"
+  ],
+  "reference_items": [
+    "item_372",
+    "item_474",
+    "item_472",
+    "item_248",
+    "item_017",
+    "item_109",
+    "item_331",
+    "item_477",
+    "item_498",
+    "item_379",
+    "item_255",
+    "item_206"
+  ],
+  "notes": "Testing evolution stage hypothesis"
+}

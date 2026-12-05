@@ -1,0 +1,10 @@
+{
+  "approach": "Score Pokemon on two dimensions: 1) How much the Pokemon is primarily BLUE/LIGHT-BLUE/CYAN/AQUA colored (water-type aesthetic), 2) How much the Pokemon has WARM FIRE/RED/ORANGE as dominant colors OR is primarily DARK BLACK/CHARCOAL with warm accents. Pure blue water Pokemon get high dim1, low dim2. Fire/dark-warm get low dim1, high dim2.",
+  "instructions": "Look at the item image. Score on two dimensions: (1) Blue/water score 0-10: How much is the Pokemon's body dominated by blue, light blue, cyan, aqua, or teal colors? A Pokemon that is mostly blue gets 10. A Pokemon with mixed blue and other colors gets 5-7. A Pokemon with little blue gets 0-3. (2) Fire/dark-warm score 0-10: How much is the Pokemon dominated by fire colors (red, orange, flame), OR by dark black/charcoal body with warm red/yellow accents? A Pokemon that is mostly fire-orange or black-with-red-accents gets 8-10. A Pokemon with some warm colors gets 4-7. A Pokemon with little warm/dark-fire coloring gets 0-3.",
+  "outputs": [
+    "blue/water/cyan dominance score (0-10)",
+    "fire/dark-warm/red-orange dominance score (0-10)"
+  ],
+  "reference_items": [],
+  "notes": "Testing blue-water vs fire-dark-warm as two opposing dimensions. The 'close' group for item_086 are all blue/water colored. The 'far' group (item_024, item_240, item_126, item_030, item_113, item_012) are fire or dark-with-warm-accents."
+}

@@ -1,0 +1,642 @@
+[
+  {
+    "round": 1,
+    "anchor_index": 73,
+    "anon_id": "item_132",
+    "name": "Swampert",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type. item_132 (Pelipper) is non-water/Flying type. Moving item_070 to water group since all three remaining violations involve item_070 needing to be away from item_132's group.",
+      "committed": "new",
+      "drafts_tested": 1,
+      "group_sizes": [
+        137,
+        124
+      ],
+      "satisfied_before": {
+        "all": 0.0,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.90625,
+          "sat_new": 0.90625,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type. item_132 is non-water, grouping with Fire/Fighting/etc types. The 'water_blue' group had too many non-water blue Pok\u00e9mon. Reorganizing based on actual Water typing."
+        }
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "anchor_index": 84,
+    "anon_id": "item_030",
+    "name": "Carvanha",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_030 to water group based on round 2 hints showing it should be with item_208, item_177, item_070, item_099, item_232, item_062, item_201, item_260, item_076, item_123, item_253.",
+      "committed": "draft 1",
+      "drafts_tested": 1,
+      "group_sizes": [
+        138,
+        123
+      ],
+      "satisfied_before": {
+        "all": 0.5,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 1.0,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_030 to water group based on round 2 hints showing it should be with item_208, item_177, item_070, item_099, item_232, item_062, item_201, item_260, item_076, item_123, item_253."
+        }
+      ]
+    }
+  },
+  {
+    "round": 3,
+    "anchor_index": 167,
+    "anon_id": "item_179",
+    "name": "Crustle",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_179 to water group based on round 3 hints showing it needs to be with water-type items.",
+      "committed": "draft 1",
+      "drafts_tested": 1,
+      "group_sizes": [
+        139,
+        122
+      ],
+      "satisfied_before": {
+        "all": 0.6666666666666666,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 1.0,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_179 to water group based on round 3 hints showing it needs to be with water-type items."
+        }
+      ]
+    }
+  },
+  {
+    "round": 4,
+    "anchor_index": 154,
+    "anon_id": "item_028",
+    "name": "Woobat",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_028 to water group based on round 4 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 1,
+      "group_sizes": [
+        140,
+        121
+      ],
+      "satisfied_before": {
+        "all": 0.75,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.96875,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_028 to water group based on round 4 hints."
+        }
+      ]
+    }
+  },
+  {
+    "round": 5,
+    "anchor_index": 179,
+    "anon_id": "item_113",
+    "name": "Druddigon",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_113 to water group and item_028 to non-water group.",
+      "committed": "draft 1",
+      "drafts_tested": 1,
+      "group_sizes": [
+        140,
+        121
+      ],
+      "satisfied_before": {
+        "all": 0.775,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_113 to water group and item_028 to non-water group."
+        }
+      ]
+    }
+  },
+  {
+    "round": 6,
+    "anchor_index": 64,
+    "anon_id": "item_201",
+    "name": "Porygon2",
+    "target_label": "red",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_028 to water group based on all the hints showing it should be with water-type items (item_140, item_033, item_178, etc.). item_201 stays in non-water based on round 6 hints.",
+      "committed": "new",
+      "drafts_tested": 1,
+      "group_sizes": [
+        140,
+        121
+      ],
+      "satisfied_before": {
+        "all": 0.6666666666666666,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.796875,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_201 to non-water group based on round 6 hints."
+        }
+      ]
+    }
+  },
+  {
+    "round": 7,
+    "anchor_index": 170,
+    "anon_id": "item_108",
+    "name": "Carracosta",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. item_028 moved back to water group. item_108 moved to non-water group. item_201 stays in non-water group.",
+      "committed": "new",
+      "drafts_tested": 1,
+      "group_sizes": [
+        139,
+        122
+      ],
+      "satisfied_before": {
+        "all": 0.8035714285714286,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8258928571428571,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_108 to non-water group. Moving item_028 to non-water group based on hints showing item_030 and item_179 should be closer to water items than to item_028."
+        }
+      ]
+    }
+  },
+  {
+    "round": 8,
+    "anchor_index": 114,
+    "anon_id": "item_059",
+    "name": "Prinplup",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_059 to non-water group based on round 8 hints. Also moving item_028 to non-water to satisfy item_132 closer to item_028 than item_232.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        137,
+        124
+      ],
+      "satisfied_before": {
+        "all": 0.828125,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.84765625,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_059 to non-water group based on round 8 hints. Also moving item_028 to non-water to satisfy item_132 closer to item_028 than item_232."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.85546875,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_028 back to water group. Moving item_201 to water group to satisfy hints about item_030, item_179, item_113 needing to be closer to item_201."
+        }
+      ]
+    }
+  },
+  {
+    "round": 9,
+    "anchor_index": 98,
+    "anon_id": "item_136",
+    "name": "Sealeo",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_136 to non-water group.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        136,
+        125
+      ],
+      "satisfied_before": {
+        "all": 0.7534722222222222,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8645833333333334,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_136 to non-water group."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8715277777777778,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_028 to water group and item_201 to water group."
+        }
+      ]
+    }
+  },
+  {
+    "round": 10,
+    "anchor_index": 9,
+    "anon_id": "item_242",
+    "name": "Oddish",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_242 to non-water group based on round 10 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        135,
+        126
+      ],
+      "satisfied_before": {
+        "all": 0.778125,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.878125,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_242 to non-water group based on round 10 hints."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.88125,
+          "sat_new": 0.96875,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_028 to water group and item_201 to water group."
+        }
+      ]
+    }
+  },
+  {
+    "round": 11,
+    "anchor_index": 44,
+    "anon_id": "item_116",
+    "name": "Ledyba",
+    "target_label": "red",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_028 to water group based on its hints showing it should be with water items.",
+      "committed": "draft 2",
+      "drafts_tested": 2,
+      "group_sizes": [
+        135,
+        126
+      ],
+      "satisfied_before": {
+        "all": 0.7982954545454546,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8323863636363636,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_116 to non-water group based on round 11 hints."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.90625,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_028 to water group based on its hints showing it should be with water items."
+        }
+      ]
+    }
+  },
+  {
+    "round": 12,
+    "anchor_index": 97,
+    "anon_id": "item_051",
+    "name": "Spheal",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_051 to non-water group based on round 12 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        134,
+        127
+      ],
+      "satisfied_before": {
+        "all": 0.8307291666666666,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9114583333333334,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_051 to non-water group based on round 12 hints."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8802083333333334,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_116 to water group based on hints showing it needs to be with water items."
+        }
+      ]
+    }
+  },
+  {
+    "round": 13,
+    "anchor_index": 138,
+    "anon_id": "item_152",
+    "name": "Azelf",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_152 to non-water group based on round 13 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        133,
+        128
+      ],
+      "satisfied_before": {
+        "all": 0.8413461538461539,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9158653846153846,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_152 to non-water group based on round 13 hints."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8870192307692307,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_116 to water group based on round 13 violations."
+        }
+      ]
+    }
+  },
+  {
+    "round": 14,
+    "anchor_index": 20,
+    "anon_id": "item_000",
+    "name": "Krabby",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_000 to water group based on round 14 hints showing it should be with water-type items.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        134,
+        127
+      ],
+      "satisfied_before": {
+        "all": 0.8504464285714286,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9174107142857143,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_000 to water group based on round 14 hints showing it should be with water-type items."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8950892857142857,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_000 and item_116 to water group."
+        }
+      ]
+    }
+  },
+  {
+    "round": 15,
+    "anchor_index": 222,
+    "anon_id": "item_148",
+    "name": "Turtonator",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_148 to water group based on round 15 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        135,
+        126
+      ],
+      "satisfied_before": {
+        "all": 0.85625,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9208333333333333,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_148 to water group based on round 15 hints."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.9,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_148 to water group, item_116 to water group, item_184 to non-water, item_112 to non-water."
+        }
+      ]
+    }
+  },
+  {
+    "round": 16,
+    "anchor_index": 216,
+    "anon_id": "item_160",
+    "name": "Vikavolt",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_160 to non-water group.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        134,
+        127
+      ],
+      "satisfied_before": {
+        "all": 0.86328125,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.92578125,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_160 to non-water group."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.90625,
+          "sat_new": 1.0,
+          "approach": "Water-type vs non-Water-type Pok\u00e9mon. Moving item_116 to water group based on hints showing it should be with item_000, item_112, etc."
+        }
+      ]
+    }
+  },
+  {
+    "round": 17,
+    "anchor_index": 184,
+    "anon_id": "item_090",
+    "name": "Deino",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_090 to water group based on round 17 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 2,
+      "group_sizes": [
+        135,
+        126
+      ],
+      "satisfied_before": {
+        "all": 0.8713235294117647,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9154411764705882,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_090 to water group based on round 17 hints."
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.8952205882352942,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_116 to water group based on round 17 violations showing item_116 needs to be with water-type items."
+        }
+      ]
+    }
+  },
+  {
+    "round": 18,
+    "anchor_index": 120,
+    "anon_id": "item_174",
+    "name": "Luxray",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_174 to water group based on round 18 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 1,
+      "group_sizes": [
+        136,
+        125
+      ],
+      "satisfied_before": {
+        "all": 0.8645833333333334,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.9027777777777778,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_174 to water group based on round 18 hints."
+        }
+      ]
+    }
+  },
+  {
+    "round": 19,
+    "anchor_index": 54,
+    "anon_id": "item_214",
+    "name": "Quagsire",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_214 to water group based on round 19 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 1,
+      "group_sizes": [
+        137,
+        124
+      ],
+      "satisfied_before": {
+        "all": 0.8552631578947368,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8963815789473685,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_214 to water group based on round 19 hints."
+        }
+      ]
+    }
+  },
+  {
+    "round": 20,
+    "anchor_index": 156,
+    "anon_id": "item_227",
+    "name": "Tympole",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_227 to water group based on round 20 hints.",
+      "committed": "draft 1",
+      "drafts_tested": 1,
+      "group_sizes": [
+        138,
+        123
+      ],
+      "satisfied_before": {
+        "all": 0.8515625,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.8984375,
+          "sat_new": 1.0,
+          "approach": "Water-type Pok\u00e9mon vs non-Water-type Pok\u00e9mon. Moving item_227 to water group based on round 20 hints."
+        }
+      ]
+    }
+  }
+]

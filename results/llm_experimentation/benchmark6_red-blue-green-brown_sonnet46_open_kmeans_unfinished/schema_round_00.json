@@ -1,0 +1,37 @@
+{
+  "approach": "Identify each Pokémon and encode its primary type as a one-hot vector across 18 Pokémon types. This should allow k-means to cluster Pokémon by their primary type.",
+  "instructions": "Identify which Pokémon is shown in the image. Determine its primary type from: Normal=1, Fire=2, Water=3, Grass=4, Electric=5, Ice=6, Fighting=7, Poison=8, Ground=9, Flying=10, Psychic=11, Bug=12, Rock=13, Ghost=14, Dragon=15, Dark=16, Steel=17, Fairy=18. Compare the item to reference items to help identify it. Output an 18-dimensional one-hot vector where the position corresponding to the primary type is 1 and all others are 0.",
+  "outputs": [
+    "1 if primary type is Normal else 0",
+    "1 if primary type is Fire else 0",
+    "1 if primary type is Water else 0",
+    "1 if primary type is Grass else 0",
+    "1 if primary type is Electric else 0",
+    "1 if primary type is Ice else 0",
+    "1 if primary type is Fighting else 0",
+    "1 if primary type is Poison else 0",
+    "1 if primary type is Ground else 0",
+    "1 if primary type is Flying else 0",
+    "1 if primary type is Psychic else 0",
+    "1 if primary type is Bug else 0",
+    "1 if primary type is Rock else 0",
+    "1 if primary type is Ghost else 0",
+    "1 if primary type is Dragon else 0",
+    "1 if primary type is Dark else 0",
+    "1 if primary type is Steel else 0",
+    "1 if primary type is Fairy else 0"
+  ],
+  "reference_items": [
+    "item_422",
+    "item_244",
+    "item_375",
+    "item_517",
+    "item_237",
+    "item_153",
+    "item_202",
+    "item_532",
+    "item_403",
+    "item_159"
+  ],
+  "notes": "First attempt using primary Pokémon type as one-hot encoding. 533 items suggests all or most of a Pokémon generation. Will refine based on hints."
+}

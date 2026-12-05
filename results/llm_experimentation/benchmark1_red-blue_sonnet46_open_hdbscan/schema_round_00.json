@@ -1,0 +1,17 @@
+{
+  "approach": "Extract dominant color statistics from the Pokémon image to capture primary type (which correlates with color: blue/cyan for Water, red/orange for Fire/Bug, green for Grass, etc.). Measure average R, G, B values and their ratios across the image, focusing on the non-white background areas.",
+  "instructions": "For the given item image, compute the following: 1) Calculate the mean R, G, B pixel values across all pixels that are not near-white (exclude pixels where R>220 AND G>220 AND B>220). 2) Normalize each channel by dividing by 255. 3) Compute R-G difference, R-B difference, G-B difference (each in range -1 to 1). 4) Compute the fraction of non-white pixels that are 'blue-dominant' (B > R and B > G), 'red-dominant' (R > G and R > B), 'green-dominant' (G > R and G > B). 5) Output the 9 values: mean_R, mean_G, mean_B (normalized), R-G, R-B, G-B differences, blue_fraction, red_fraction, green_fraction.",
+  "outputs": [
+    "mean R value of non-white pixels, normalized 0-1",
+    "mean G value of non-white pixels, normalized 0-1",
+    "mean B value of non-white pixels, normalized 0-1",
+    "R minus G difference of non-white pixels",
+    "R minus B difference of non-white pixels",
+    "G minus B difference of non-white pixels",
+    "fraction of non-white pixels where B is the dominant channel",
+    "fraction of non-white pixels where R is the dominant channel",
+    "fraction of non-white pixels where G is the dominant channel"
+  ],
+  "reference_items": [],
+  "notes": "First attempt using color-based features as a proxy for Pokémon type. Water=blue, Fire=red/orange, Grass=green, Ghost/Dark=dark purple, Normal=pink/beige. Will refine based on hints."
+}

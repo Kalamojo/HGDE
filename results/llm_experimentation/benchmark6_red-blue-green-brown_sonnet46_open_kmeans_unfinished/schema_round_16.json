@@ -1,0 +1,10 @@
+{
+  "approach": "Score Pokémon on two dimensions to separate two groups. Group A (earthy/natural/fossil/legendary animals): mammals, ground types, rock/steel golems, grass-tree types, ghost-fossils, brown/gray fish, owls/birds with natural colors. Group B (vivid/bug/crab/fire/plant): bugs, crustaceans, fire starters with flames, plant-berry creatures, vivid red/orange arthropods.",
+  "instructions": "Look at the Pokémon carefully. Assign Score1 (Group A features - earthy natural animal): Start at 0. +10 if primarily a brown/gray/tan mammal (fur, four legs); +9 if bird with brown/natural coloring (owl, raptor); +8 if reptile/crocodilian with muted earth tones; +7 if rock/ground/steel golem or fossil type; +7 if ghost-fossil (ancient artifact, sarcophagus); +6 if grass-tree/wood type (tree monster, plant with woody body); +5 if brown/muted fish or aquatic creature; +5 if ground-dwelling creature; +4 if legendary with earthy/natural appearance; +2 if has significant brown/gray tones. Assign Score2 (Group B features - vivid/bug/plant): Start at 0. +10 if clearly a bug/insect/arthropod with vivid colors; +9 if crab/crustacean; +8 if vivid fire-red with flames (fire starter); +7 if small round plant/berry/flower creature; +6 if vivid red/orange creature that is not a mammal; +5 if jellyfish or tentacled aquatic; +4 if caterpillar/worm; +3 if brightly colored non-mammal.",
+  "outputs": [
+    "Group A score (earthy natural animal/fossil/rock)",
+    "Group B score (bug/crab/fire/plant/vivid)"
+  ],
+  "reference_items": [],
+  "notes": "Trying to match the grouping pattern observed in this round's hints"
+}
