@@ -2,7 +2,7 @@
 
 **Question:** can an LLM, given only the raw data (Pokémon images and/or text descriptions) and the
 same simulated feedback our models get, reach the clustering the user wants? This is a baseline for
-the projection models (Jay's triplet model, the warp), scored with exactly the same metrics.
+the projection models (the triplet learning model, the warp), scored with exactly the same metrics.
 
 Three strategies, each giving the LLM one more step of control:
 
@@ -13,7 +13,7 @@ Three strategies, each giving the LLM one more step of control:
 | **`direct`** | the clustering itself | only k, with `--clusters k` | the LLM solving the whole problem |
 
 `--clusters auto` (default): schema and open cluster with HDBSCAN, exactly as `experiments/run_benchmarks.py`
-runs Jay's and John's models, and direct picks its own number of groups. `--clusters k`: k-means / exactly k
+runs the triplet learning and contrastive loss models, and direct picks its own number of groups. `--clusters k`: k-means / exactly k
 groups, with k = the number of `--categories`.
 
 In `schema` and `open` the LLM never sets an individual item's numbers, so test ARI measures
@@ -26,7 +26,6 @@ run_experiment.py        one run: flags -> strategy -> harness; writes run_confi
 summarize_methods.py     what an open / direct run decided, round by round
 compare_results.py       plots all runs on one item set against a run_benchmarks.py model (--reference)
 check_models.py          one tiny call per Bedrock model id
-run_all.ps1              every strategy x model x inputs cell
 llm_cluster/             read in this order:
   data.py                the items (a src/utils PokemonBenchmark, anonymous ids, redacted names) and its feedback
   harness.py             the loop every method runs in (Strategy interface, metrics, saving, resume); no LLM code
@@ -35,7 +34,7 @@ llm_cluster/             read in this order:
   open_strategy.py
   direct_strategy.py
 tests/                   offline tests (see tests/README.md)
-(run output goes to the repo-level results/llm_experimentation/, one folder per run; its archive/ is ignored by compare_results.py)
+(run output goes to the repo-level results/llm_experimentation/, one folder per run)
 ```
 
 ## The harness (`llm_cluster/harness.py`)
@@ -52,12 +51,12 @@ Every method runs the same loop. A method is a `Strategy` with:
 
 1. **Items.** `data.select_items` builds the same `PokemonBenchmark` as `run_benchmarks.py`'s benchmark1
    (color, red + blue: 261 items, a 20% held-out test set of 52, seed 0) and takes the AUC pairs from
-   `ClusterState`, so the items, test set and pairs are exactly those Jay's and John's models get. Each item
+   `ClusterState`, so the items, test set and pairs are exactly those the triplet learning and contrastive loss models get. Each item
    gets an anonymous id from a seeded permutation (dex order would leak evolution families), and every
    Pokémon name is redacted from the descriptions.
 2. **Each round:** `V = embed(state)`, `pred = cluster(V)`, then `src/utils/metrics.all_metrics`
-   (ARI, test ARI, test pair AUC, pairwise precision/recall/F1, Jay's F1, homogeneity/completeness).
-3. **Feedback.** `Benchmark.sample_triplets`, the call `TripletEval` makes for Jay's model: one item to
+   (ARI, test ARI, test pair AUC, pairwise precision/recall/F1, per-class F1, homogeneity/completeness).
+3. **Feedback.** `Benchmark.sample_triplets`, the call `TripletEval` makes for the triplet learning model: one item to
    move, with up to 32 `(anchor, positive, negative)` triplets (positives from the cluster it should join,
    negatives from its current one), never using held-out items, drawn from the benchmark's seeded rng.
    The LLM reads each as `item_A should be closer to item_P than to item_N`.
@@ -124,7 +123,7 @@ The LLM is told only the goal and how its output is used; never *how* to represe
 3. **Revise:** the draft loop. A tested draft is executed on every hinted item and scored against all
    hints; the LLM gets the shares satisfied and the violated hints back.
 
-It mirrors Jay's model: a function applied to each item alone (the method), capacity to bend around
+It mirrors the triplet learning model: a function applied to each item alone (the method), capacity to bend around
 specific items (reference items), several passes over all triplets per round (test drafts).
 
 Cost: up to about 3× schema.
@@ -156,12 +155,13 @@ $env:AWS_BEARER_TOKEN_BEDROCK = "<bedrock api key>"     # never commit this
 python -m pytest llm_experimentation/tests                # free offline tests (fake LLM)
 python llm_experimentation/check_models.py                # confirm the model ids (about $0.01)
 
-# a cheap smoke run (2 rounds), then full runs and the comparison plot against Jay's model
+# a cheap smoke run (2 rounds), then full runs and the comparison plot against the triplet learning model
 python llm_experimentation/run_experiment.py --model sonnet --rounds 2 --strategy open
-.\llm_experimentation\run_all.ps1 -Models sonnet -Inputs image -MaxUsd 60
-python experiments/run_benchmarks.py --model triplet --eval triplet --simple --rounds 20 --epochs 20 --save_file results/benchmark_results/jay_history.json
-python experiments/run_benchmarks.py --model contrastive --eval contrastive --simple --rounds 20 --epochs 20 --save_file results/benchmark_results/john_history.json
-python llm_experimentation/compare_results.py --reference results/benchmark_results/jay_history.json results/benchmark_results/john_history.json
+python llm_experimentation/run_experiment.py --model sonnet --rounds 20 --strategy open --clusters k   # repeat per strategy, --clusters auto|k
+# The triplet learning and contrastive loss models with each clusterer; repeat with --clusterer hdbscan and *_hdbscan.json
+python experiments/run_benchmarks.py --model triplet --eval triplet --benchmark1_only --clusterer kmeans --rounds 20 --epochs 20 --save_file results/benchmark_results/jay_kmeans.json
+python experiments/run_benchmarks.py --model contrastive --eval contrastive --benchmark1_only --clusterer kmeans --rounds 20 --epochs 20 --save_file results/benchmark_results/john_kmeans.json
+python llm_experimentation/compare_results.py --per-method --reference results/benchmark_results/jay_hdbscan.json results/benchmark_results/jay_kmeans.json results/benchmark_results/john_hdbscan.json results/benchmark_results/john_kmeans.json
 ```
 
 Main flags: `--strategy`, `--model` (ids and prices are in `MODELS` in `llm.py`), `--inputs image |
@@ -175,6 +175,9 @@ One run swings a lot from round to round, so compare strategies over 2–3 `--se
 
 ## Outputs: one folder per run
 
+The finished runs, charts and summary table, and what each run folder holds, are described in
+[results/llm_experimentation/README.md](../results/llm_experimentation/README.md). Each folder contains:
+
 | file | contents |
 |---|---|
 | `run_config.json` | every setting of the run |
@@ -185,9 +188,6 @@ One run swings a lot from round to round, so compare strategies over 2–3 `--se
 | `triplets.npy`, `feedback_state.json` | every feedback triplet; the feedback rng state (for `--resume`) |
 | `llm_calls.jsonl` | every prompt and reply (images shown as `[image ...]`) |
 | `scores.jsonl` / `vectors.jsonl` | schema's / open's cached per-item outputs |
-
-Runs from before the switch to the src/utils benchmark (Jay's old item selection: `color_3c_*` names)
-still plot under their old dataset names, but aren't comparable with new runs and can't be resumed.
 
 ## Known confounds
 

@@ -2,6 +2,9 @@
 import sys
 from pathlib import Path
 
+import random
+import numpy as np
+import torch
 
 current_dir = Path(__file__).resolve().parent
 repo_root = current_dir.parent
@@ -28,7 +31,7 @@ import argparse
 '''
 
 def make_string(metrics, best_metrics, best_iteration, history, args, description='"none"'):
-    the_string = '{"test": ' + json.dumps(vars(args)) + ',\n"description": ' + description + ',\n"final_metrics": ' + json.dumps(metrics) + ',\n"best_metrics": ' + json.dumps(best_metrics) + ',\n"best_iteration": ' + json.dumps(best_iteration) + ',\n"history": ' + json.dumps(history) + '}\n'
+    the_string = '{"test": ' + json.dumps(vars(args), default=str) + ',\n"description": ' + description + ',\n"final_metrics": ' + json.dumps(metrics) + ',\n"best_metrics": ' + json.dumps(best_metrics) + ',\n"best_iteration": ' + json.dumps(best_iteration) + ',\n"history": ' + json.dumps(history) + '}\n'
     return the_string
 
 def make_clusterer(args, k):
@@ -42,6 +45,9 @@ def make_clusterer(args, k):
 
 def make_parts(args, k):
     # a new eval and adapter (fresh model, optimizer and data loader), so no benchmark trains on an earlier one's state
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
     clusterer = make_clusterer(args, k)
     if args.model == 'contrastive':
         adapter = adapters.JohnAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, dimensions=1024, hidden_size=args.hidden_size, dropout=args.dropout, verbose=args.verbose)
@@ -53,7 +59,10 @@ def make_parts(args, k):
     if args.eval == 'contrastive':
         eval = evals.ContrastiveEval(batch_size=args.batch_size, l1_reg=args.l1_reg)
     elif args.eval == 'triplet':
-        eval = evals.TripletEval(batch_size=args.batch_size, preservation_weight=args.preservation_weight)
+        eval = evals.TripletEval(batch_size=args.batch_size, 
+                                 margin=args.margin,
+                                 preservation_weight=args.preservation_weight,
+                                 triplets_per_round=args.triplets_per_round)
     else:
         print('unrecognized eval choose between contrastive or triplet')
     return eval, adapter
@@ -61,27 +70,42 @@ def make_parts(args, k):
 def pokemon_color_benchmark(args, rounds, colors, vector):
     eval, adapter = make_parts(args, len(colors) if colors else None)
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark = states.ClusterState(benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,),eval,adapter,args.verbose)
+    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,)
+    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
+    save_visualization_bundle(args, benchmark)
     return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
 
 def pokemon_benchmark(args, rounds, labels, vector):
-    eval, adapter = make_parts(args, None)
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark = states.ClusterState(benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,),eval,adapter,args.verbose)
+    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,)
+    eval, adapter = make_parts(args, len(benchmark_data.unique_labels))
+    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
+    save_visualization_bundle(args, benchmark)
     return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
 
 def celeba_benchmark(args, rounds, label):
     eval, adapter = make_parts(args, 2)
     db_path = repo_root / "data" / "celeba_db"
-    benchmark = states.ClusterState(benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,),eval,adapter,args.verbose)
+    benchmark_data = benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,)
+    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
+    save_visualization_bundle(args, benchmark)
     return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
 
 def save(save_file, the_string):
     # writes every benchmark finished so far (trailing , replaced by }), so stopping mid-run keeps them
     save_file.write_text(the_string[:-2] + '}', encoding='utf-8')
+
+def save_visualization_bundle(args, benchmark):
+    if args.visualization_dir is None:
+        return
+    output_dir = Path(args.visualization_dir)
+    if not output_dir.is_absolute():
+        output_dir = repo_root / output_dir
+    bundle = benchmark.save_visualization_data(output_dir, vars(args))
+    print(f"Saved visualization data to {bundle}")
 
 def main(rounds, save_file, args):
     save_file = Path(save_file)
@@ -148,20 +172,26 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True, help="contrastive = JohnNet, triplet = JayNet")
     parser.add_argument("--eval", required=True, help="contrastive = contrastive loss, triplet = triplet loss")
-    parser.add_argument("--lr", type=float, default=0.0001)
+    parser.add_argument("--lr", type=float, default=0.003)
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--rounds", type=int, default=10)
-    parser.add_argument("--hidden_size", type=int, default=4096)
+    parser.add_argument("--hidden_size", type=int, default=128)
     parser.add_argument("--dropout", type=float, default=0.1)
-    parser.add_argument("--scaling_factor", type=float, default=0.1)
-    parser.add_argument("--batch_size", type=int, default=16)
+    parser.add_argument("--scaling_factor", type=float, default=0.05)
+    parser.add_argument("--batch_size", type=int, default=32)
     parser.add_argument("--l1_reg", type=float, default=0.0001)
-    parser.add_argument("--preservation_weight", type=float, default=0.05)
+    parser.add_argument("--preservation_weight", type=float, default=0.5)
     parser.add_argument("--save_file", required=True, help="The output file to save")
+    parser.add_argument("--visualization_dir", type=Path, default=None,
+                        help="Optional directory for aligned baseline/final embeddings and assignments, one bundle per benchmark")
     parser.add_argument("--simple", action='store_true', help="runs only some benchmarks to save time")
     parser.add_argument("--benchmark1_only", action='store_true', help="runs only benchmark1 (image vector, red and blue)")
     parser.add_argument("--clusterer", choices=['hdbscan', 'kmeans'], default=None, help="default: kmeans for benchmarks with a fixed number of classes (e.g. red/blue: k=2), else hdbscan")
     parser.add_argument("--k", type=int, default=None, help="override k for kmeans (default: the benchmark's number of classes)")
     parser.add_argument("--verbose", action='store_true', help="prints epoch progress")
+    # Added
+    parser.add_argument("--margin", type=float, default=0.2)
+    parser.add_argument("--triplets_per_round", type=int, default=64)
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     main(args.rounds, args.save_file, args)

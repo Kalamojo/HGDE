@@ -1,5 +1,10 @@
-"""Whole dry runs through run_experiment.main (fake LLM, the 261 red + blue items, no Bedrock calls), and --resume
-continuing exactly like an uninterrupted run."""
+"""Integration test (not a unit test): whole dry runs of each strategy through run_experiment.main, with the
+fake LLM on the real 261 red + blue items (no Bedrock calls), then summarize_methods.py and compare_results.py
+on the output. Checks that --resume continues exactly like an uninterrupted run, that no held-out item is
+ever in the feedback, and that no Pokémon name reaches any prompt. Skipped without the Pokémon data.
+
+Run:  python -m pytest llm_experimentation/tests/integration      (about 30 s)
+"""
 
 import json
 import re
@@ -7,6 +12,7 @@ import re
 import numpy as np
 import pytest
 
+import compare_results
 import helpers  # noqa: F401
 import run_experiment
 import summarize_methods
@@ -14,7 +20,7 @@ from llm_cluster.data import select_items
 
 
 @pytest.mark.parametrize("strategy", ["schema", "open", "direct"])
-def test_dry_run_and_resume(strategy, tmp_path, needs_real_data):
+def test_dry_run_and_resume(strategy, tmp_path, needs_real_data, monkeypatch):
     common = ["--dry-run", "--strategy", strategy, "--workers", "1"]
     run_experiment.main(common + ["--rounds", "3", "--output-dir", str(tmp_path / "full")])
     run_experiment.main(common + ["--rounds", "2", "--output-dir", str(tmp_path / "split")])
@@ -34,3 +40,9 @@ def test_dry_run_and_resume(strategy, tmp_path, needs_real_data):
 
     if strategy != "schema":
         summarize_methods.main([str(tmp_path / "full")])
+
+    # the charts and summary table are drawn from the run folders (here: full and split)
+    monkeypatch.setattr(compare_results, "RESULTS", tmp_path)
+    compare_results.main(["--include-dry-runs", "--per-method"])
+    summary = (tmp_path / "summary_color_red-blue.csv").read_text(encoding="utf-8")
+    assert "(full)" in summary and "(split)" in summary and (tmp_path / "comparison_color_red-blue.png").exists()

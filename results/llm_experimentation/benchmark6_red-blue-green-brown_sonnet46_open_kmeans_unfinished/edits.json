@@ -1,0 +1,1130 @@
+[
+  {
+    "round": 1,
+    "anchor_index": 30,
+    "anon_id": "item_346",
+    "name": "Mankey",
+    "target_label": "brown",
+    "target_cluster": 3,
+    "changes": {
+      "approach": "Encode each Pok\u00e9mon by its primary habitat/body-shape group. The key insight from hints is that item_346 (Mankey, Fighting) clusters with Water-type Pok\u00e9mon like Staryu, Feebas, Clobbopus, Buizel, Crabrawler, Bruxish, Barraskewda - these are all roughly humanoid/upright or aquatic. The far items are Fire, Bug, Rock, Ice, Dragon etc. Perhaps the grouping is by the Pok\u00e9mon's body shape (humanoid vs quadruped vs fish vs bug etc). Encode using body shape as one-hot: 1=humanoid/bipedal, 2=fish/aquatic-swimmer, 3=quadruped, 4=insectoid/bug, 5=serpentine/dragon, 6=round/blob, 7=avian, 8=mineral/rock",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.0,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.0,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Encode Pok\u00e9mon by generation (1-8) as a single number, to cluster by generation.",
+            "instructions": "Identify which Pok\u00e9mon is shown. Determine which generation it was introduced in (Gen 1=1, Gen 2=2, Gen 3=3, Gen 4=4, Gen 5=5, Gen 6=6, Gen 7=7, Gen 8=8). Output a single number representing the generation.",
+            "outputs": [
+              "Generation number (1-8)"
+            ],
+            "reference_items": [
+              "item_422",
+              "item_244",
+              "item_375",
+              "item_517",
+              "item_237",
+              "item_153",
+              "item_202",
+              "item_532",
+              "item_403",
+              "item_159"
+            ],
+            "notes": "Testing generation-based clustering"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.0,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Encode each Pok\u00e9mon by its number of evolution stages in its evolutionary line (1=no evolution, 2=two-stage line, 3=three-stage line, 4=branched/special)",
+            "instructions": "Identify the Pok\u00e9mon shown. Determine how many total stages are in its evolutionary line (count the full line including pre-evolutions and evolutions). If it has no evolutions and no pre-evolution, output 1. If it's part of a 2-stage line, output 2. If it's part of a 3-stage line, output 3. If it has branched evolutions or is a legendary/mythical with no evolutions, output the appropriate number.",
+            "outputs": [
+              "Number of total evolution stages in the line (1, 2, or 3)"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_210",
+              "item_080",
+              "item_307",
+              "item_384",
+              "item_167",
+              "item_475",
+              "item_009",
+              "item_025",
+              "item_382"
+            ],
+            "notes": "Testing evolution stage count as grouping criterion"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "anchor_index": 347,
+    "anon_id": "item_088",
+    "name": "Mandibuzz",
+    "target_label": "brown",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Classify Pok\u00e9mon by primary type group. Group A (land mammals/fighters): Normal, Fighting, Ground, Psychic, Poison, Ghost, Dark, Steel, Rock, Fire, Electric, Grass, Bug types that are terrestrial. Group B: Water, Dragon, Flying, Ice types. Use type-based features.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.109375,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.3125,
+          "sat_new": 0.625,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by primary type group. Group A (land mammals/fighters): Normal, Fighting, Ground, Psychic, Poison, Ghost, Dark, Steel, Rock, Fire, Electric, Grass, Bug types that are terrestrial. Group B: Water, Dragon, Flying, Ice types. Use type-based features.",
+            "instructions": "Identify the Pok\u00e9mon. Assign scores based on its primary type: Water=1, Dragon=1, Flying=1, Ice=1 for dimension 1 (aquatic/aerial group); Normal=1, Fighting=1, Ground=1, Psychic=1, Poison=1, Ghost=1, Dark=1, Steel=1, Rock=1, Fire=1, Electric=1, Grass=1, Bug=1 for dimension 2 (terrestrial group). Output these two values plus the specific type as one-hot across 15 types.",
+            "outputs": [
+              "1 if primary type is Water, Dragon, Flying, or Ice; else 0",
+              "1 if primary type is Normal, Fighting, Ground, Psychic, Poison, Ghost, Dark, Steel, Rock, Fire, Electric, Grass, or Bug; else 0",
+              "1 if Water type else 0",
+              "1 if Dragon type else 0",
+              "1 if Flying type else 0",
+              "1 if Normal type else 0",
+              "1 if Fighting type else 0",
+              "1 if Ground type else 0",
+              "1 if Psychic type else 0",
+              "1 if Ghost type else 0",
+              "1 if Dark type else 0",
+              "1 if Rock type else 0",
+              "1 if Fire type else 0",
+              "1 if Electric type else 0",
+              "1 if Grass/Bug/Poison/Steel else 0"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_088",
+              "item_009",
+              "item_083",
+              "item_133",
+              "item_253",
+              "item_487",
+              "item_141",
+              "item_465",
+              "item_219"
+            ],
+            "notes": "Testing type-based grouping"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.046875,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Classify Pok\u00e9mon as land-dwelling mammal/reptile/fighter type (bipedal or quadruped land animals) vs aquatic/avian/serpentine/mineral. Use Pok\u00e9mon type and body form together.",
+            "instructions": "Identify the Pok\u00e9mon shown. Determine: Is it primarily a land-dwelling mammal-like, reptile-like, or humanoid fighter (not a fish, not a bird, not a sea creature, not a rock/mineral, not a serpent/eel)? Score dimension 1 = 1 if yes (land mammal/reptile/humanoid), 0 otherwise. Score dimension 2 = 1 if it is a fish, aquatic swimmer, or water-dwelling creature (not amphibian), 0 otherwise. Score dimension 3 = 1 if bird/avian or pure flying creature, 0 otherwise. Score dimension 4 = 1 if serpentine/eel/dragon-like (long sinuous body), 0 otherwise. Score dimension 5 = 1 if mineral/rock/crystal/inanimate object, 0 otherwise. Score dimension 6 = 1 if round/blob/jellyfish/amorphous, 0 otherwise. Score dimension 7 = 1 if insectoid/bug, 0 otherwise. Score dimension 8 = 1 if Fighting or Normal type, 0 otherwise. Score dimension 9 = 1 if Water type, 0 otherwise. Score dimension 10 = 1 if Dragon type, 0 otherwise.",
+            "outputs": [
+              "1 if land mammal/reptile/humanoid fighter (not fish, bird, sea creature, rock, serpent), else 0",
+              "1 if fish or aquatic swimmer, else 0",
+              "1 if bird/avian/flying creature, else 0",
+              "1 if serpentine/eel/long sinuous dragon body, else 0",
+              "1 if mineral/rock/crystal/inanimate, else 0",
+              "1 if round/blob/amorphous, else 0",
+              "1 if insectoid/bug-like, else 0",
+              "1 if Fighting or Normal primary type, else 0",
+              "1 if Water primary type, else 0",
+              "1 if Dragon primary type, else 0"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_088",
+              "item_009",
+              "item_083",
+              "item_133",
+              "item_253",
+              "item_487",
+              "item_141",
+              "item_465",
+              "item_219"
+            ],
+            "notes": "Testing land-mammal vs aquatic/avian/serpentine/mineral grouping"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 3,
+    "anchor_index": 156,
+    "anon_id": "item_000",
+    "name": "Surskit",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Classify Pok\u00e9mon by whether they are based on real-world animals/creatures (Group A: mammals, fish, birds, insects, crustaceans, amphibians, reptiles) vs non-animal origins (Group B: minerals, plants, objects, mythological, ghosts, psychic phenomena). Item_000 is Surskit (insect=animal), but hints say it should be away from Water types like Magikarp, Kingler. Maybe the grouping is by color palette - blue/cool colored vs warm colored?",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.20833333333333334,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.6979166666666666,
+          "sat_new": 0.71875,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by whether they are based on real-world animals/creatures (Group A: mammals, fish, birds, insects, crustaceans, amphibians, reptiles) vs non-animal origins (Group B: minerals, plants, objects, mythological, ghosts, psychic phenomena). Item_000 is Surskit (insect=animal), but hints say it should be away from Water types like Magikarp, Kingler. Maybe the grouping is by color palette - blue/cool colored vs warm colored?",
+            "instructions": "Look at the Pok\u00e9mon image. Determine its dominant color family: 1) Blue/purple/dark cool tones, 2) Red/orange/warm tones, 3) Green/yellow/natural tones, 4) Brown/gray/neutral tones, 5) White/light. Output scores for each color category based on the dominant color of the Pok\u00e9mon body.",
+            "outputs": [
+              "1 if dominant color is blue, purple, or dark/cool tones; else 0",
+              "1 if dominant color is red, orange, pink, or warm tones; else 0",
+              "1 if dominant color is green or yellow; else 0",
+              "1 if dominant color is brown, gray, or beige; else 0",
+              "1 if dominant color is white or very light; else 0"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_088",
+              "item_009",
+              "item_083",
+              "item_133",
+              "item_253",
+              "item_487",
+              "item_141",
+              "item_465",
+              "item_219"
+            ],
+            "notes": "Testing color-based grouping"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.5833333333333334,
+          "sat_new": 0.78125,
+          "method": {
+            "approach": "Use dominant color (blue/purple vs red-orange vs green vs brown/gray vs white/pink) plus a secondary feature for body shape (round/compact vs elongated/flat). Item_000 is blue+round. The violations suggest we need to split blue items further.",
+            "instructions": "Look at the Pok\u00e9mon. Output: 1) Is it predominantly blue or purple colored (1=yes, 0=no). 2) Is it predominantly red, orange, or warm-colored (1=yes, 0=no). 3) Is it predominantly green (1=yes, 0=no). 4) Is it predominantly brown, gray, or beige (1=yes, 0=no). 5) Is it predominantly white, cream, or very pale (1=yes, 0=no). 6) Is it predominantly pink or magenta (1=yes, 0=no). 7) Is it round, spherical, or compact-bodied (1=yes, 0=no). 8) Is it elongated, snake-like, fish-like, or flat (1=yes, 0=no). 9) Does it have prominent claws or pincers (1=yes, 0=no). 10) Does it have fins or a fish tail (1=yes, 0=no).",
+            "outputs": [
+              "1 if predominantly blue or purple; else 0",
+              "1 if predominantly red or orange; else 0",
+              "1 if predominantly green; else 0",
+              "1 if predominantly brown, gray, or beige; else 0",
+              "1 if predominantly white or pale; else 0",
+              "1 if predominantly pink or magenta; else 0",
+              "1 if body shape is round or compact; else 0",
+              "1 if body is elongated, snake-like, fish-like, or flat; else 0",
+              "1 if has prominent claws or pincers; else 0",
+              "1 if has fins or fish tail; else 0"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_088",
+              "item_009",
+              "item_083",
+              "item_133",
+              "item_253",
+              "item_487",
+              "item_141",
+              "item_465",
+              "item_219"
+            ],
+            "notes": "Testing color + shape combination"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 4,
+    "anchor_index": 210,
+    "anon_id": "item_372",
+    "name": "Latios",
+    "target_label": "blue",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Classify Pok\u00e9mon by their visual 'archetype': fierce/cool/powerful (dragons, legendaries, dark types, ground types that look tough) vs cute/gentle/plant/round. Use a scoring system based on visual appearance and type.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.5234375,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.3359375,
+          "sat_new": 0.59375,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by their primary type using reference items to anchor type groups. Dragon/Flying/Water legendary types vs Normal/Grass/Bug/Poison/Fairy types. Using reference items to identify which group each Pok\u00e9mon belongs to.",
+            "instructions": "Look at the Pok\u00e9mon image. Identify which reference item it most resembles in terms of Pok\u00e9mon type and body structure. Output binary features: (1) is it a Dragon-type or Dragon-like Pok\u00e9mon (serpentine/reptilian with wings or powerful build)? (2) Is it a Water-type fish/aquatic creature? (3) Is it a bipedal fighting-style Pok\u00e9mon? (4) Is it a Grass/Bug/Fairy/Normal type? (5) Is it an inanimate object or ghost? (6) Is it a legendary or pseudo-legendary? Score 1 for yes, 0 for no, can have multiple 1s.",
+            "outputs": [
+              "1 if Dragon-type or dragon-like (serpentine/reptilian with wings)",
+              "1 if Water-type aquatic creature (fish, crab, sea creature)",
+              "1 if bipedal humanoid fighter/psychic type",
+              "1 if Grass, Bug, Fairy, or Normal type non-humanoid",
+              "1 if inanimate object, ghost, or mineral-based",
+              "1 if legendary or pseudo-legendary powerful Pok\u00e9mon"
+            ],
+            "reference_items": [
+              "item_372",
+              "item_474",
+              "item_109",
+              "item_472",
+              "item_248",
+              "item_017",
+              "item_331",
+              "item_477",
+              "item_206",
+              "item_498",
+              "item_379",
+              "item_255"
+            ],
+            "notes": "Testing dragon/type based grouping"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.546875,
+          "sat_new": 0.5625,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by their visual 'archetype': fierce/cool/powerful (dragons, legendaries, dark types, ground types that look tough) vs cute/gentle/plant/round. Use a scoring system based on visual appearance and type.",
+            "instructions": "Look at the Pok\u00e9mon image. For each reference item, identify which group it belongs to: Group FIERCE (item_372=Latios, item_474=Hippopotas, item_472=Gible, item_248=Uxie, item_017=Zweilous, item_109=Cosmoem) or Group CUTE (item_331=Rowlet, item_477=Comfey, item_498=Spinda, item_379=Eldegoss, item_255=Komala, item_206=Polteageist). Score the item: output 1 if it looks like the FIERCE group (dragon-like, powerful, legendary, dark, ground, intimidating), 0 if it looks like the CUTE group (round, fluffy, plant-based, friendly, fairy, normal type cute). Also output secondary features.",
+            "outputs": [
+              "1 if fierce/powerful/dragon/legendary/dark appearance, 0 if cute/gentle/plant/fairy/normal",
+              "1 if has wings or is airborne creature",
+              "1 if quadrupedal or serpentine body",
+              "1 if primarily blue/steel/dark colored",
+              "1 if primarily warm/pink/green/white colored"
+            ],
+            "reference_items": [
+              "item_372",
+              "item_474",
+              "item_472",
+              "item_248",
+              "item_017",
+              "item_109",
+              "item_331",
+              "item_477",
+              "item_498",
+              "item_379",
+              "item_255",
+              "item_206"
+            ],
+            "notes": "Testing fierce vs cute grouping"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 5,
+    "anchor_index": 496,
+    "anon_id": "item_385",
+    "name": "Naclstack",
+    "target_label": "brown",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Score Pok\u00e9mon by how 'early stage' / unevolved they appear. Early/unevolved Pok\u00e9mon tend to be small, simple, cute. Late/evolved tend to be large, complex, powerful. Use visual cues about evolutionary stage and simplicity.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.4375,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.525,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Score Pok\u00e9mon by how 'early stage' / unevolved they appear. Early/unevolved Pok\u00e9mon tend to be small, simple, cute. Late/evolved tend to be large, complex, powerful. Use visual cues about evolutionary stage and simplicity.",
+            "instructions": "Look at the Pok\u00e9mon. Rate on these dimensions: 1) Does it look like a first/early evolution (small, simple, cute, basic)? 2) Is it a small creature? 3) Does it look non-threatening/gentle? 4) Is it based on a simple concept (small animal, simple object)? 5) Does it look fully evolved/powerful/complex? Score each 0 or 1.",
+            "outputs": [
+              "1 if appears to be unevolved/basic stage (small, simple, early evolution)",
+              "1 if small body size",
+              "1 if non-threatening gentle appearance",
+              "1 if based on simple/humble concept",
+              "1 if appears fully evolved or legendary or powerful"
+            ],
+            "reference_items": [
+              "item_372",
+              "item_474",
+              "item_472",
+              "item_248",
+              "item_017",
+              "item_109",
+              "item_331",
+              "item_477",
+              "item_498",
+              "item_379",
+              "item_255",
+              "item_206"
+            ],
+            "notes": "Testing evolution stage hypothesis"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 6,
+    "anchor_index": 57,
+    "anon_id": "item_209",
+    "name": "Hitmonlee",
+    "target_label": "brown",
+    "target_cluster": 3,
+    "changes": {
+      "approach": "Classify Pok\u00e9mon by type group. Group A: Normal, Fighting, Rock, Ground, Dark, Ghost, Poison, Steel, Psychic, Electric, Bug types. Group B: Water, Grass, Fire, Ice, Dragon, Flying types. Score each Pok\u00e9mon on these type features using visual appearance.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.4375,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.3177083333333333,
+          "sat_new": 0.09375,
+          "method": {
+            "approach": "Score each Pok\u00e9mon on whether it appears to be a first/second stage evolution (not fully evolved) vs fully evolved/legendary. Use visual cues: small size, simple design, clearly a basic or stage-1 form.",
+            "instructions": "Look at the Pok\u00e9mon carefully. Assign these scores: (1) Is this clearly a first-stage/unevolved Pok\u00e9mon? Score 10 if yes, 0 if no. (2) Is this a second-stage middle evolution? Score 5 if yes, 0 if no. (3) Is this fully evolved or a legendary/mythical? Score 0 if fully evolved, 10 if not fully evolved. (4) Does it look small and simple? Score 5 if yes, 0 if no. (5) Does it look large and powerful/complex? Score 0 if yes, 5 if no. Use the reference items as guides: item_372 (Shelgon, middle evo), item_248 (Nidorina, middle), item_017 (Pidgeotto middle), item_109 (Gastly first stage), item_477 (Solosis first stage), item_346 (Mankey first stage), item_384 (Feebas first stage).",
+            "outputs": [
+              "10 if first-stage unevolved, 5 if middle evolution, 0 if fully evolved or legendary",
+              "10 if visually small and simple, 5 if medium, 0 if large/complex",
+              "10 if NOT fully evolved (has further evolutions), 0 if final form"
+            ],
+            "reference_items": [
+              "item_372",
+              "item_248",
+              "item_017",
+              "item_109",
+              "item_477",
+              "item_346",
+              "item_384",
+              "item_209",
+              "item_344",
+              "item_253",
+              "item_311",
+              "item_084"
+            ],
+            "notes": "Testing unevolved vs evolved hypothesis more carefully"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.3020833333333333,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Binary classification: unevolved/basic stage (Group A) vs evolved/final stage (Group B). Pok\u00e9mon in Group A are first or second stage evolutions. Group B are final evolutions, legendaries, or standalone fully evolved forms.",
+            "instructions": "Look at the Pok\u00e9mon. Determine if it appears to be an unevolved or early-stage Pok\u00e9mon (has further evolutions, looks like a basic form, is small/simple relative to its line) OR if it is a final evolution/fully evolved/legendary. Output: dimension 1 = 10 if clearly unevolved/basic stage, 5 if middle stage, 0 if final evolution. Dimension 2 = 10 if small and simple-looking, 5 if medium, 0 if large and complex. Dimension 3 = 10 if it resembles a common small animal (small bird, small mammal, small reptile, small bug, small fish, small crustacean) in a basic form, 0 if it looks powerful/legendary/final. Use reference items: item_346 (Mankey=unevolved), item_344 (Bidoof=unevolved), item_384 (Feebas=unevolved), item_477 (Solosis=unevolved), item_311 (Blaziken=final evolved), item_253 (Serperior=final evolved), item_084 (Gigalith=final evolved), item_308 (Wailord=final evolved).",
+            "outputs": [
+              "10 if unevolved/basic stage, 5 if middle stage, 0 if final evolution or legendary",
+              "10 if small and simple appearance, 5 if medium, 0 if large/powerful/complex",
+              "10 if basic small animal form, 0 if powerful/evolved form"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_344",
+              "item_384",
+              "item_477",
+              "item_311",
+              "item_253",
+              "item_084",
+              "item_308",
+              "item_209",
+              "item_167",
+              "item_196",
+              "item_350"
+            ],
+            "notes": "Testing unevolved vs evolved more carefully"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 7,
+    "anchor_index": 259,
+    "anon_id": "item_417",
+    "name": "Mantyke",
+    "target_label": "blue",
+    "target_cluster": 3,
+    "changes": {
+      "approach": "Score Pok\u00e9mon primarily on whether they are Water-type (aquatic animals, frogs, fish, turtles, otters, etc.) vs non-Water types (Grass, Fire, Flying, Dragon, Psychic, etc.)",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.29017857142857145,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.45982142857142855,
+          "sat_new": 0.84375,
+          "method": {
+            "approach": "Score Pok\u00e9mon primarily on whether they are Water-type (aquatic animals, frogs, fish, turtles, otters, etc.) vs non-Water types (Grass, Fire, Flying, Dragon, Psychic, etc.)",
+            "instructions": "Look at the Pok\u00e9mon carefully. Score on these dimensions: (1) Is this a Water-type Pok\u00e9mon? Score 10 if clearly Water-type (fish, frog, turtle, otter, penguin, crocodile, water creature), 5 if partially water or unclear, 0 if not water type. (2) Is this a Grass-type or plant-based Pok\u00e9mon? Score 10 if clearly plant/grass, 0 if not. (3) Is this a Flying-type or primarily bird/aerial Pok\u00e9mon? Score 10 if bird or flying, 0 if not. (4) Is this a Fire-type Pok\u00e9mon? Score 10 if fire, 0 if not. (5) Is this a Dragon-type or dragon-like Pok\u00e9mon? Score 10 if dragon, 0 if not. (6) Is it terrestrial/humanoid (Fighting, Normal, Ground, Rock, Steel, Ghost, Dark, Psychic, Electric, Bug, Poison)? Score 10 if yes, 0 if no.",
+            "outputs": [
+              "10 if Water-type, 5 if dual with water, 0 if not water",
+              "10 if Grass-type or plant, 0 if not",
+              "10 if Flying-type or bird, 0 if not",
+              "10 if Fire-type, 0 if not",
+              "10 if Dragon-type, 0 if not",
+              "10 if terrestrial humanoid type (Fighting/Normal/Ground/Rock/Steel/Ghost/Dark/Psychic/Electric/Bug/Poison), 0 if not"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_344",
+              "item_209",
+              "item_477",
+              "item_384",
+              "item_253",
+              "item_308",
+              "item_311",
+              "item_167",
+              "item_196",
+              "item_350",
+              "item_084"
+            ],
+            "notes": "Testing Water vs non-Water grouping"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 8,
+    "anchor_index": 47,
+    "anon_id": "item_170",
+    "name": "Golem",
+    "target_label": "brown",
+    "target_cluster": 2,
+    "changes": {
+      "approach": "Classify Pok\u00e9mon into two groups: Group A (Grass, Rock, Ground, Dragon/Fairy legendary nature types) vs Group B (Water, Bug, Flying-only, Steel, Ghost-non-grass, Fighting, Normal, Electric, Poison, Psychic, Ice, Dark types). Item_170 is Golem (Rock/Ground) and should be in Group A with Grass types.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.40234375,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.2109375,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Classify Pok\u00e9mon into two main groups based on their type: Group A (Grass, Rock, Ground, Dragon, Fairy, Ice, Psychic types - nature/mystical) vs Group B (Water, Bug, Flying, Steel, Ghost, Fighting, Normal, Electric, Poison, Fire, Dark types). Score each dimension.",
+            "instructions": "Look at the Pok\u00e9mon carefully. Assign scores: (1) Is this Grass-type or plant-based? Score 10 if yes, 0 if no. (2) Is this Rock/Ground/Earth type? Score 10 if rocky, stony, earthy, or ground-dwelling creature, 0 if no. (3) Is this a Dragon or majestic deer/legendary? Score 5 if yes, 0 if no. (4) Is this Water-type (fish, frog, turtle with water, aquatic)? Score 10 if yes, 0 if no. (5) Is this a Bug-type insect? Score 10 if yes, 0 if no. (6) Is this primarily a Flying bird (not Grass/Flying)? Score 10 if bird without grass, 0 if no. (7) Is this Steel/Ghost/Fighting/Normal humanoid? Score 10 if yes, 0 if no.",
+            "outputs": [
+              "10 if Grass-type or plant-based, 0 if not",
+              "10 if Rock or Ground type, 0 if not",
+              "5 if Dragon or legendary deer, 0 if not",
+              "10 if Water-type aquatic, 0 if not",
+              "10 if Bug-type insect, 0 if not",
+              "10 if Flying bird (not Grass/Flying), 0 if not",
+              "10 if Steel/Ghost/Fighting/Normal humanoid, 0 if not"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_344",
+              "item_209",
+              "item_477",
+              "item_384",
+              "item_253",
+              "item_308",
+              "item_311",
+              "item_167",
+              "item_196",
+              "item_350",
+              "item_084"
+            ],
+            "notes": "Testing Grass/Rock/Ground group vs Water/Bug/Flying/Steel group"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.375,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Classify Pok\u00e9mon into groups based on whether they are Grass, Rock, Ground, Dragon, or Fire type (earthy/nature types) vs Water, Bug, Flying, Steel, Ghost, Fighting, Normal, Electric, Poison, Psychic, Ice, Fairy, Dark types",
+            "instructions": "Examine the Pok\u00e9mon image carefully. Score on these dimensions: (1) Is this Grass-type (plants, trees, grass, leaves, nature-based)? Score 10 if yes, 0 if no. (2) Is this Rock or Ground type (rocky, stony, earthy, made of rock/ground)? Score 10 if yes, 0 if no. (3) Is this Fire-type (flames, fire creature)? Score 5 if yes, 0 if no. (4) Is this Water-type (fish, frog, turtle, aquatic)? Score 0 always (keep at 0 to separate). Actually score 10 if Water-type to put in separate group. (5) Is this Bug-type insect? Score 10 if yes, 0 if no. (6) Is this a Normal/Flying/Psychic/Fairy/Ghost/Fighting/Steel/Electric/Dark/Ice/Poison type? Score 10 if primarily these types with no Grass/Rock/Ground, 0 otherwise.",
+            "outputs": [
+              "10 if Grass-type or plant-based, 0 if not",
+              "10 if Rock or Ground type, 0 if not",
+              "5 if Fire-type, 0 if not",
+              "10 if Water-type aquatic, 0 if not",
+              "10 if Bug-type insect, 0 if not",
+              "10 if Normal/Flying/Psychic/Fairy/Ghost/Fighting/Steel/Electric/Dark/Ice/Poison with no Grass/Rock, 0 if not"
+            ],
+            "reference_items": [
+              "item_346",
+              "item_344",
+              "item_209",
+              "item_477",
+              "item_384",
+              "item_253",
+              "item_308",
+              "item_311",
+              "item_167",
+              "item_196",
+              "item_350",
+              "item_084"
+            ],
+            "notes": "Testing if item_170 (Golem-Rock/Ground) groups with Grass types"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 9,
+    "anchor_index": 101,
+    "anon_id": "item_436",
+    "name": "Natu",
+    "target_label": "green",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Classify Pok\u00e9mon by dominant color: Group A = green or brown/earthy colored Pok\u00e9mon. Group B = other colors (red, blue, yellow, purple, pink, white, black, orange). The key insight is that item_436 (green bird Natu) groups with Rock/Ground/Grass types which tend to be green/brown, while other types are colorful.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.2534722222222222,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.2673611111111111,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by primary type: Group A = Grass, Rock, or Ground types (green plant/nature based OR rocky/stony/earthy). Group B = everything else (Water, Fire, Flying, Electric, Psychic, Ice, Dragon, Steel, Ghost, Dark, Normal, Fighting, Bug, Poison, Fairy types that aren't primarily Rock/Ground/Grass).",
+            "instructions": "Look at the Pok\u00e9mon image carefully. Compare with reference items. Reference Group A (Grass/Rock/Ground): item_241 (Torterra - grass turtle with tree and rocks), item_187 (Boldore - blue rocky golem), item_116 (Binacle - green rocky creature), item_095 (Tyrunt - green rock dinosaur), item_019 (Onix/Steelix - rocky snake coiled), item_353 (Donphan-like elephant with rock features). Reference Group B (all other types): item_154 (Infernape - fire/fighting), item_098 (Fletchling - normal/flying bird), item_531 (Rufflet - normal/flying bird), item_077 (Lopunny - normal type rabbit), item_229 (Swanna - water/flying bird), item_344 (Bibarel - normal/water). Score: Output 1 = 10 if Grass-type (plant, leaves, nature, green vegetation), 0 if not. Output 2 = 10 if Rock or Ground type (rocky, stony, made of rock/earth/ground, geological), 0 if not. Output 3 = 10 if Water-type (aquatic, fish, frog, otter, seal), 0 if not. Output 4 = 10 if Flying-type bird with no Grass/Rock/Ground, 0 if not. Output 5 = 10 if Fire/Fighting/Normal/Electric/Psychic/Ice/Steel/Ghost/Dark/Poison/Dragon/Bug/Fairy with NO Grass/Rock/Ground, 0 if not.",
+            "outputs": [
+              "10 if Grass-type or plant-based vegetation",
+              "10 if Rock or Ground type (rocky/stony/earthy/geological)",
+              "10 if Water-type aquatic",
+              "10 if Flying-type bird (no Grass/Rock/Ground)",
+              "10 if other type (Fire/Fighting/Normal/Electric/Psychic/Ice/Steel/Ghost/Dark/Poison/Dragon/Bug/Fairy) with no Grass/Rock/Ground"
+            ],
+            "reference_items": [
+              "item_241",
+              "item_187",
+              "item_116",
+              "item_095",
+              "item_019",
+              "item_353",
+              "item_154",
+              "item_098",
+              "item_531",
+              "item_077",
+              "item_229",
+              "item_344"
+            ],
+            "notes": "Group A = Grass+Rock+Ground. Group B = everything else."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.4791666666666667,
+          "sat_new": 0.875,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by dominant color: Group A = green or brown/earthy colored Pok\u00e9mon. Group B = other colors (red, blue, yellow, purple, pink, white, black, orange). The key insight is that item_436 (green bird Natu) groups with Rock/Ground/Grass types which tend to be green/brown, while other types are colorful.",
+            "instructions": "Look at the Pok\u00e9mon image. Score based on dominant body color. Output 1: 10 if the Pok\u00e9mon is primarily GREEN (any shade of green dominates the body), 0 if not. Output 2: 10 if the Pok\u00e9mon is primarily BROWN or EARTHY/GRAY-BROWN (tan, beige, dark brown, mud-colored), 0 if not. Output 3: 10 if the Pok\u00e9mon is primarily GRAY or ROCKY-colored (stone gray, blue-gray, slate), 0 if not. Output 4: 10 if the Pok\u00e9mon is primarily RED, ORANGE, or YELLOW (warm bright colors), 0 if not. Output 5: 10 if the Pok\u00e9mon is primarily BLUE (any shade of blue dominates), 0 if not. Output 6: 10 if the Pok\u00e9mon is primarily PURPLE, PINK, or MAGENTA, 0 if not. Output 7: 10 if the Pok\u00e9mon is primarily BLACK or DARK-colored, 0 if not. Output 8: 10 if the Pok\u00e9mon is primarily WHITE or very light colored, 0 if not.",
+            "outputs": [
+              "10 if primarily GREEN",
+              "10 if primarily BROWN/EARTHY/TAN",
+              "10 if primarily GRAY/ROCKY",
+              "10 if primarily RED/ORANGE/YELLOW",
+              "10 if primarily BLUE",
+              "10 if primarily PURPLE/PINK/MAGENTA",
+              "10 if primarily BLACK/DARK",
+              "10 if primarily WHITE/LIGHT"
+            ],
+            "reference_items": [
+              "item_436",
+              "item_241",
+              "item_187",
+              "item_095",
+              "item_019",
+              "item_353",
+              "item_116",
+              "item_154",
+              "item_098",
+              "item_531",
+              "item_077",
+              "item_229"
+            ],
+            "notes": "Testing color-based grouping hypothesis"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 10,
+    "anchor_index": 329,
+    "anon_id": "item_300",
+    "name": "Eelektrik",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Binary classification: GREEN Pok\u00e9mon vs NON-GREEN Pok\u00e9mon. All shades of green (lime, dark green, teal-green, olive) = Group A. Everything else (blue, red, black, brown, purple, pink, white, orange, yellow, gray, teal-without-green) = Group B.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.43125,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.403125,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Binary classification: GREEN Pok\u00e9mon vs NON-GREEN Pok\u00e9mon. All shades of green (lime, dark green, teal-green, olive) = Group A. Everything else (blue, red, black, brown, purple, pink, white, orange, yellow, gray, teal-without-green) = Group B.",
+            "instructions": "Look at the Pok\u00e9mon image. Determine if the PRIMARY/DOMINANT body color is GREEN (any shade: lime green, dark green, olive, yellow-green, teal-green where green dominates). Output 1: 10 if primarily GREEN, 0 otherwise. Output 2: 0 if primarily GREEN, 10 otherwise.",
+            "outputs": [
+              "10 if primarily GREEN, 0 otherwise",
+              "0 if primarily GREEN, 10 otherwise"
+            ],
+            "reference_items": [
+              "item_379",
+              "item_017",
+              "item_300",
+              "item_353",
+              "item_457",
+              "item_082",
+              "item_018",
+              "item_412"
+            ],
+            "notes": "Testing pure green vs non-green binary split"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 11,
+    "anchor_index": 421,
+    "anon_id": "item_175",
+    "name": "Mudbray",
+    "target_label": "brown",
+    "target_cluster": 1,
+    "changes": {
+      "approach": "Classify Pok\u00e9mon by warm vs cool color palette. Group A (warm): primarily green, brown, red, orange, yellow, earthy tones. Group B (cool): primarily blue, purple, pink, cyan, teal, gray, white, black.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.3664772727272727,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.6960227272727273,
+          "sat_new": 0.8125,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by warm vs cool color palette. Group A (warm): primarily green, brown, red, orange, yellow, earthy tones. Group B (cool): primarily blue, purple, pink, cyan, teal, gray, white, black.",
+            "instructions": "Look at the Pok\u00e9mon image. Score based on dominant color: If primarily GREEN (any shade) \u2192 output1=10, output2=0. If primarily BROWN or EARTHY TAN \u2192 output1=8, output2=2. If primarily RED or ORANGE \u2192 output1=6, output2=4. If primarily YELLOW \u2192 output1=5, output2=5. If primarily BLUE (any shade, light or dark) \u2192 output1=0, output2=10. If primarily PURPLE or PINK \u2192 output1=1, output2=9. If primarily GRAY, WHITE, or BLACK \u2192 output1=2, output2=8. If primarily TEAL (blue-green where blue dominates) \u2192 output1=1, output2=9.",
+            "outputs": [
+              "warm color score (green=10, brown=8, red/orange=6, yellow=5, gray/white=2, purple/pink=1, teal/blue=0)",
+              "cool color score (inverse of warm)"
+            ],
+            "reference_items": [
+              "item_080",
+              "item_358",
+              "item_175",
+              "item_005",
+              "item_300",
+              "item_017",
+              "item_412",
+              "item_379"
+            ],
+            "notes": "Testing warm vs cool color split. Green and brown in same group."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.5795454545454546,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by whether they have muted/earthy/natural tones (green, brown, olive, dark colors, gray-green) vs vivid/bright/saturated colors (bright red, orange, yellow, bright blue, purple, pink, cyan). The key distinction is muted/natural vs vivid/artificial.",
+            "instructions": "Look at the Pok\u00e9mon image. Score based on how muted/earthy vs vivid/bright the dominant colors are. GREEN (any shade): if dark/muted green \u2192 output1=10, output2=0; if bright/lime green \u2192 output1=4, output2=6. BROWN/EARTHY/OLIVE/TAN \u2192 output1=10, output2=0. DARK colors (dark blue, dark gray, dark purple, black with other dark tones) \u2192 output1=7, output2=3. GRAY or SLATE \u2192 output1=6, output2=4. BRIGHT BLUE (vivid, light blue, aqua, cyan) \u2192 output1=1, output2=9. BRIGHT RED or ORANGE or YELLOW (vivid, saturated) \u2192 output1=0, output2=10. BRIGHT PURPLE or PINK \u2192 output1=2, output2=8. WHITE dominant \u2192 output1=3, output2=7.",
+            "outputs": [
+              "muted/earthy score (brown/dark-green=10, dark=7, gray=6, white=3, bright-purple=2, bright-blue=1, bright-red/orange=0)",
+              "vivid/bright score (inverse)"
+            ],
+            "reference_items": [
+              "item_080",
+              "item_358",
+              "item_175",
+              "item_005",
+              "item_300",
+              "item_017",
+              "item_412",
+              "item_379"
+            ],
+            "notes": "Testing muted/earthy vs vivid/bright color split"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 12,
+    "anchor_index": 67,
+    "anon_id": "item_037",
+    "name": "Jynx",
+    "target_label": "red",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Classify Pok\u00e9mon into two groups: Group A = naturally colored animals and plants (orange, brown, earthy, warm green creatures that look like real animals or plants). Group B = humanoid, dark/black, ghost-type, cool-colored, heavily stylized, or non-natural creatures.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.6380208333333334,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.328125,
+          "sat_new": 0.3125,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by whether they resemble real-world animals (mammals, fish, birds, insects, reptiles with realistic animal body) vs non-animal (humanoid, ghost, mineral, plant, legendary, object-based, or heavily stylized non-realistic creatures)",
+            "instructions": "Look at the Pok\u00e9mon image. Determine if it primarily resembles a real-world animal (dog, cat, fox, fish, bird, bug, turtle, horse, etc.) OR if it is humanoid, ghost-type looking, mineral/rock-based, plant-based, object-based, legendary/mythical looking, or a heavily stylized creature that doesn't resemble a specific real animal. Output [10, 0] if it clearly resembles a real-world animal. Output [0, 10] if it is humanoid, ghost, plant, object, legendary, or non-animal. Output [5, 5] if ambiguous.",
+            "outputs": [
+              "real animal resemblance score (10=clearly animal, 0=not animal)",
+              "non-animal score (10=humanoid/ghost/plant/object/legendary, 0=animal)"
+            ],
+            "reference_items": [],
+            "notes": "Testing animal vs non-animal classification"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.4947916666666667,
+          "sat_new": 0.8125,
+          "method": {
+            "approach": "Classify Pok\u00e9mon into two groups: Group A = naturally colored animals and plants (orange, brown, earthy, warm green creatures that look like real animals or plants). Group B = humanoid, dark/black, ghost-type, cool-colored, heavily stylized, or non-natural creatures.",
+            "instructions": "Look at the Pok\u00e9mon image. Assign scores based on visual appearance. Score for Group A (natural animal/plant): add points for: looks like a real mammal/animal with natural warm fur colors (orange, brown, tan) = +4; looks like a real plant or grass-type with green leaves and natural colors = +4; small cute animal = +2; warm earthy tones dominate = +2. Score for Group B (humanoid/dark/stylized): add points for: humanoid body shape (stands upright like a person) = +4; primarily black or very dark = +4; ghost/psychic appearance = +3; primarily gray or white non-animal = +2; primarily blue or cool-colored = +2; fish or water creature that is not a simple fish shape = +1. Output the Group A score and Group B score.",
+            "outputs": [
+              "Group A score: natural animal/plant (warm, earthy, real-animal-looking)",
+              "Group B score: humanoid/dark/ghost/stylized/cool-colored"
+            ],
+            "reference_items": [],
+            "notes": "Testing natural animal+plant vs humanoid/dark/ghost/stylized split"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 13,
+    "anchor_index": 192,
+    "anon_id": "item_384",
+    "name": "Feebas",
+    "target_label": "brown",
+    "target_cluster": 2,
+    "changes": {
+      "approach": "Score Pok\u00e9mon by whether they are terrestrial animal/fighter types (mammals, reptiles, rock/ground, fighting birds of prey) vs aquatic/plant/bug/flying types. The key insight is that fish like Feebas group with mammals and fighters, not with other fish/plants.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.4567307692307692,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.24759615384615385,
+          "sat_new": 0.0625,
+          "method": {
+            "approach": "Score Pok\u00e9mon by whether they appear to be animal/fighter/rock/ground types (Group A: mammals, reptiles, ground creatures, rock creatures, fighting types) vs plant/bug/grass types (Group B: clearly plant-based, insect-based, or grass-type Pok\u00e9mon). Water types that are fish-like go to Group B.",
+            "instructions": "Look at the Pok\u00e9mon. Score for Group A (animal/fighter/rock): +4 if looks like a mammal (bear, rabbit, monkey, horse, kangaroo, etc.); +3 if looks like a reptile or dinosaur without obvious grass features; +3 if made of rock/stone/sand; +2 if has fighting pose or muscular appearance; +2 if bird of prey or dark-colored bird. Score for Group B (plant/bug/grass/fish): +4 if clearly plant-based (has leaves, flowers, vines as main body); +4 if insect or bug (caterpillar, butterfly, beetle); +3 if fish or simple aquatic creature; +2 if green and plant-like overall; +2 if small cute non-animal creature (blob, seed).",
+            "outputs": [
+              "Group A score: animal/fighter/rock/ground mammal",
+              "Group B score: plant/bug/grass/fish/small creature"
+            ],
+            "reference_items": [],
+            "notes": "Testing if the split is animal-fighters vs plant-bug-fish"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.40865384615384615,
+          "sat_new": 0.8125,
+          "method": {
+            "approach": "Score Pok\u00e9mon by whether they are terrestrial animal/fighter types (mammals, reptiles, rock/ground, fighting birds of prey) vs aquatic/plant/bug/flying types. The key insight is that fish like Feebas group with mammals and fighters, not with other fish/plants.",
+            "instructions": "Look at the Pok\u00e9mon image. Score Feature 1 (terrestrial/fighter): +5 if mammal (bear, rabbit, monkey, horse, kangaroo, dog, cat, rodent, etc.); +5 if reptile/dinosaur without grass features; +4 if rock or stone creature; +4 if fighting-type appearance (muscular, humanoid fighter); +3 if bird of prey (hawk, eagle, owl); +3 if fish or eel that looks tough/scary; +2 if gray/brown/tan coloring dominates; +2 if bipedal animal stance. Score Feature 2 (plant/bug/aquatic/flying): +5 if plant-based body (leaves, flowers, vines as main body); +5 if insect or caterpillar; +4 if clearly water/aquatic and cute (simple fish, frog, turtle with green); +4 if grass-type appearance (green, leafy); +3 if flying/bird that is colorful and not predatory; +3 if small blob or seed creature; +2 if primarily green coloring.",
+            "outputs": [
+              "Feature 1 score: terrestrial mammal/fighter/rock/reptile",
+              "Feature 2 score: plant/bug/aquatic/flying/grass"
+            ],
+            "reference_items": [],
+            "notes": "Testing terrestrial-fighters vs plant-bug-aquatic split"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 14,
+    "anchor_index": 179,
+    "anon_id": "item_036",
+    "name": "Trapinch",
+    "target_label": "brown",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Binary classification: Group A = terrestrial vertebrates and rock/steel/ground creatures (mammals, reptiles, dinosaurs/fossils, rock types, steel types, fighting humanoids, dragons, ground animals). Group B = bugs, plants, water/aquatic creatures, flying birds, fairies, ghosts, spores. Use visual appearance to score each group.",
+      "committed": "new",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.3794642857142857,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.359375,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Binary classification of Pok\u00e9mon into two groups. Group A (score high on feature 1): terrestrial animals - mammals, reptiles, dinosaurs/fossils, rock/ground creatures, steel/fighting humanoids, dragons, any creature that walks on land naturally. Group B (score high on feature 2): aquatic/water creatures, plant/grass creatures, bugs/insects, flying/aerial creatures, ghost blobs, jellyfish, spores.",
+            "instructions": "Look at the Pok\u00e9mon image carefully. Score Feature 1 (terrestrial land creature): +6 if clearly a mammal (dog, cat, bear, rabbit, horse, cow, monkey, etc.); +6 if reptile or dinosaur (including fossil Pok\u00e9mon with hard heads/shells that look like dinosaurs); +5 if rock/stone creature (body made of rocks or minerals); +5 if fighting/muscular humanoid or steel creature; +4 if dragon (four-legged or bipedal with wings but primarily land-based); +3 if bird of prey (eagle, hawk, owl - looks fierce); +3 if fish or eel that looks tough/scary/zombie-like; +2 if primarily brown, tan, orange, or earthy colored. Score Feature 2 (aquatic/plant/bug/flying): +6 if plant-based body (leaves, flowers, vines form main body); +6 if insect or spider (bug with multiple legs, antennae, wings); +5 if clearly aquatic and cute/round (simple fish, jellyfish, squid, frog); +4 if grass-type appearance (primarily green and leafy); +3 if colorful flying bird or fairy; +3 if ghost or blob or spore creature; +2 if primarily blue, green, or purple coloring.",
+            "outputs": [
+              "Feature 1 score: terrestrial mammal/reptile/rock/fighter",
+              "Feature 2 score: plant/bug/aquatic/flying/ghost"
+            ],
+            "reference_items": [],
+            "notes": "item_036 is Cranidos - a fossil dinosaur, should be Group A. Need to ensure fossil/dinosaur Pok\u00e9mon score high on Feature 1."
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.3080357142857143,
+          "sat_new": 0.0,
+          "method": {
+            "approach": "Binary classification: Group A = land/terrestrial animals and fighters (mammals, reptiles, dinosaurs/fossils, rock/ground, steel, fighting humanoids, dragons) vs Group B = water, plant, bug, flying, ghost creatures. The key insight from all hints: items like Cranidos (fossil dino), Feebas (fish), Dragonite (dragon), Kangaskhan (mammal), Regirock (rock), Geodude (rock), sand castle, steel gear - all go in Group A. Items like insects, plants, water blobs, grass types, jellyfish, colorful birds go in Group B.",
+            "instructions": "Look at the Pok\u00e9mon image carefully. Score Feature 1 (Group A - land/terrestrial/fighter): +8 if clearly a mammal (dog, cat, bear, rabbit, horse, cow, bull, monkey, fox, weasel, sloth, hedgehog, etc.); +8 if bipedal fighting/muscular creature (humanoid fighter, boxer stance); +7 if reptile or dinosaur or fossil creature (lizard, crocodile, dinosaur with hard head/rocky body); +7 if rock/stone creature (body made of rocks, Geodude-like, Regirock-like); +6 if dragon (Dragonite, etc.); +6 if sand/ground/earth creature (sandcastle, ground-type appearance); +6 if steel creature or gear/mechanical that looks like armor; +5 if large powerful land animal (bull, mammoth, kangaroo); +3 if fish that looks zombie/dead/tough (not colorful cute fish); +3 if bipedal creature with animal features; +2 if primarily brown/tan/gray earthy colors with no plant or water features. Score Feature 2 (Group B - water/plant/bug/flying): +8 if plant-based body (leaves, flowers, vines form main body); +8 if insect/bug/spider (multiple legs, antennae, wings, bug shape); +7 if clearly water/aquatic creature (cute fish, whale, jellyfish, squid, frog, water blob); +6 if grass-type (primarily green and leafy, nature fairy); +5 if colorful flying bird or fairy that is not predatory; +5 if ghost/blob/spore (floating blob, cocoon, amorphous); +4 if primarily blue coloring with water features; +3 if primarily green coloring with plant features.",
+            "outputs": [
+              "Feature 1 score: land/terrestrial/mammal/rock/fighter/fossil",
+              "Feature 2 score: water/plant/bug/flying/ghost"
+            ],
+            "reference_items": [],
+            "notes": "item_036 is Cranidos - fossil dinosaur rock type - needs +7 for reptile/dinosaur/fossil. item_384 is Feebas - should get +3 for tough zombie fish. item_201 is Klefki/Aegislash type steel creature. item_426 is Palossand sandcastle - ground type gets +6."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 15,
+    "anchor_index": 327,
+    "anon_id": "item_370",
+    "name": "Sawsbuck",
+    "target_label": "brown",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score Pok\u00e9mon by warm vs cool color palette. Warm = brown, tan, beige, red, orange, yellow, cream, pink (earthy tones). Cool = blue, teal, cyan, green, purple, gray, white, black. Use two scores: warmth score and coolness score.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 1,
+      "satisfied_before": {
+        "all": 0.25833333333333336,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.5416666666666666,
+          "sat_new": 0.8125,
+          "method": {
+            "approach": "Score Pok\u00e9mon by warm vs cool color palette. Warm = brown, tan, beige, red, orange, yellow, cream, pink (earthy tones). Cool = blue, teal, cyan, green, purple, gray, white, black. Use two scores: warmth score and coolness score.",
+            "instructions": "Look at the Pok\u00e9mon image carefully. Compute two scores based on the dominant colors in the image. Score 1 (Warmth): +10 if the body is primarily brown or tan or beige; +8 if primarily orange or red-orange; +6 if primarily yellow or cream; +5 if primarily red (not orange-red but fire-red); +3 if has significant warm fur/feathers; +2 if earthy pink tones. Score 2 (Coolness): +10 if the body is primarily blue or teal or cyan; +8 if primarily green (not yellow-green); +7 if primarily purple or violet; +5 if primarily gray or silver; +4 if primarily black; +3 if primarily white; +2 if has icy/crystalline appearance.",
+            "outputs": [
+              "Warmth score: brown/tan/orange/red/yellow warmth",
+              "Coolness score: blue/green/purple/gray/black coolness"
+            ],
+            "reference_items": [],
+            "notes": "Trying warm vs cool color classification. item_370 is brown deer = warm. item_061 bear = warm. item_194 blue lizard = cool. item_311 blaziken = red-orange but fires = warm? But it should be far from item_370. Need to reconsider."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 16,
+    "anchor_index": 253,
+    "anon_id": "item_433",
+    "name": "Hippowdon",
+    "target_label": "brown",
+    "target_cluster": 3,
+    "changes": {
+      "approach": "Score Pok\u00e9mon on two dimensions to separate two groups. Group A (earthy/natural/fossil/legendary animals): mammals, ground types, rock/steel golems, grass-tree types, ghost-fossils, brown/gray fish, owls/birds with natural colors. Group B (vivid/bug/crab/fire/plant): bugs, crustaceans, fire starters with flames, plant-berry creatures, vivid red/orange arthropods.",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.515625,
+        "new": 0.125
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.3203125,
+          "sat_new": 0.8125,
+          "method": {
+            "approach": "Score Pok\u00e9mon on two dimensions: (1) whether they are terrestrial vertebrates, ground/rock types, or large mammals/birds - vs bugs, crustaceans, fire starters, plants. Score based on body type and appearance.",
+            "instructions": "Look at the Pok\u00e9mon carefully. Assign Score1 (terrestrial vertebrate/ground score): +10 if clearly a mammal (fur, four legs, warm-blooded appearance); +8 if bird-like; +7 if reptile/dinosaur on land; +6 if rock/ground/steel golem type; +5 if grass-tree type (like a tree monster); +3 if ghost/psychic humanoid. Assign Score2 (bug/crab/fire/plant score): +10 if bug/insect/arthropod; +9 if crab/crustacean; +8 if vivid fire-red with flames (fire starter or fire legendary); +7 if small plant/berry/flower creature; +5 if fish/aquatic; +3 if orange-red round creature.",
+            "outputs": [
+              "terrestrial vertebrate/ground/rock score",
+              "bug/crab/fire/plant score"
+            ],
+            "reference_items": [],
+            "notes": "Testing to see if this separates the groups correctly"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.58984375,
+          "sat_new": 0.9375,
+          "method": {
+            "approach": "Score Pok\u00e9mon on two dimensions to separate two groups. Group A (earthy/natural/fossil/legendary animals): mammals, ground types, rock/steel golems, grass-tree types, ghost-fossils, brown/gray fish, owls/birds with natural colors. Group B (vivid/bug/crab/fire/plant): bugs, crustaceans, fire starters with flames, plant-berry creatures, vivid red/orange arthropods.",
+            "instructions": "Look at the Pok\u00e9mon carefully. Assign Score1 (Group A features - earthy natural animal): Start at 0. +10 if primarily a brown/gray/tan mammal (fur, four legs); +9 if bird with brown/natural coloring (owl, raptor); +8 if reptile/crocodilian with muted earth tones; +7 if rock/ground/steel golem or fossil type; +7 if ghost-fossil (ancient artifact, sarcophagus); +6 if grass-tree/wood type (tree monster, plant with woody body); +5 if brown/muted fish or aquatic creature; +5 if ground-dwelling creature; +4 if legendary with earthy/natural appearance; +2 if has significant brown/gray tones. Assign Score2 (Group B features - vivid/bug/plant): Start at 0. +10 if clearly a bug/insect/arthropod with vivid colors; +9 if crab/crustacean; +8 if vivid fire-red with flames (fire starter); +7 if small round plant/berry/flower creature; +6 if vivid red/orange creature that is not a mammal; +5 if jellyfish or tentacled aquatic; +4 if caterpillar/worm; +3 if brightly colored non-mammal.",
+            "outputs": [
+              "Group A score (earthy natural animal/fossil/rock)",
+              "Group B score (bug/crab/fire/plant/vivid)"
+            ],
+            "reference_items": [],
+            "notes": "Trying to match the grouping pattern observed in this round's hints"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 17,
+    "anchor_index": 352,
+    "anon_id": "item_458",
+    "name": "Cobalion",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Binary classification based on dominant color: Blue/Cool (Group A) vs Non-Blue/Warm (Group B). The key insight is that the grouping is strictly by whether the Pok\u00e9mon is primarily BLUE or TEAL colored vs any other color (green, brown, red, orange, yellow, purple, etc.).",
+      "committed": "draft 2",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.5551470588235294,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.4485294117647059,
+          "sat_new": 0.375,
+          "method": {
+            "approach": "Score Pok\u00e9mon by cool vs warm color palette. Cool = primarily blue, teal, cyan, light gray, white, lavender, purple, silver. Warm = primarily green, brown, orange, red, yellow, tan, earthy tones, dark colors. Use multi-dimensional scoring.",
+            "instructions": "Look at the Pok\u00e9mon carefully. Assign CoolScore (blue/teal/gray/white/purple palette): Start at 0. +10 if primarily bright/vivid blue; +9 if primarily teal/cyan; +8 if primarily light gray or white; +7 if primarily lavender/purple/violet; +6 if primarily silver or steel-blue; +5 if mix but dominant blue tones; +3 if has significant blue markings but not dominant. Assign WarmScore (green/brown/orange/red/yellow palette): Start at 0. +10 if primarily vivid green; +9 if primarily orange or red; +8 if primarily brown or tan/earthy; +7 if primarily yellow; +6 if mix but dominant warm tones; +5 if grass-green with brown; +4 if earthy reptile/mammal; +3 if significant warm coloring. Assign DarkScore: +5 if primarily black or very dark; +3 if significant black markings.",
+            "outputs": [
+              "CoolScore (blue/teal/gray/white)",
+              "WarmScore (green/brown/orange/red/yellow)",
+              "DarkScore (black/dark)"
+            ],
+            "reference_items": [],
+            "notes": "Trying to separate cool-colored (blue/teal/ice) Pok\u00e9mon from warm-colored (green/brown/orange/fire) ones"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.49264705882352944,
+          "sat_new": 0.90625,
+          "method": {
+            "approach": "Binary classification based on dominant color: Blue/Cool (Group A) vs Non-Blue/Warm (Group B). The key insight is that the grouping is strictly by whether the Pok\u00e9mon is primarily BLUE or TEAL colored vs any other color (green, brown, red, orange, yellow, purple, etc.).",
+            "instructions": "Look at the Pok\u00e9mon image carefully. Assign BlueScore: Start at 0. +10 if primarily vivid/bright blue body color; +9 if primarily teal/cyan (blue-green leaning blue); +8 if primarily light blue or baby blue; +7 if primarily ice-blue or pale blue-white; +6 if primarily blue-gray or steel blue; +5 if primarily dark navy blue; +4 if approximately half blue with other colors; +2 if has blue but another color dominates. Assign NonBlueScore: Start at 0. +10 if primarily vivid green; +9 if primarily brown/tan/earthy; +8 if primarily orange or red; +7 if primarily yellow/gold; +6 if primarily purple/pink/lavender; +5 if primarily gray/black; +4 if primarily white without blue tint; +3 if primarily dark without blue; +2 if mix of warm colors. Note: teal that leans more green counts as NonBlue. Pure teal/cyan counts as Blue.",
+            "outputs": [
+              "BlueScore (blue/teal/ice/steel-blue dominance)",
+              "NonBlueScore (green/brown/orange/red/yellow/purple dominance)"
+            ],
+            "reference_items": [],
+            "notes": "Testing strict blue vs non-blue classification"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "round": 18,
+    "anchor_index": 320,
+    "anon_id": "item_174",
+    "name": "Carracosta",
+    "target_label": "blue",
+    "target_cluster": 0,
+    "changes": {
+      "approach": "Score Pok\u00e9mon on two dimensions: pure blue (navy, royal blue, light blue, blue-black, blue-gray, blue-purple) vs teal-green (green-blue, cyan-green, olive, pure teal leaning green, yellow-green). Items in the blue group should cluster together, items in the teal-green group should cluster separately.",
+      "committed": "draft 1",
+      "method_changed": true,
+      "drafts_tested": 2,
+      "satisfied_before": {
+        "all": 0.4652777777777778,
+        "new": 0.0
+      },
+      "drafts": [
+        {
+          "draft": 1,
+          "sat_all": 0.5260416666666666,
+          "sat_new": 0.84375,
+          "method": {
+            "approach": "Score Pok\u00e9mon on two dimensions: pure blue (navy, royal blue, light blue, blue-black, blue-gray, blue-purple) vs teal-green (green-blue, cyan-green, olive, pure teal leaning green, yellow-green). Items in the blue group should cluster together, items in the teal-green group should cluster separately.",
+            "instructions": "Examine the item image carefully. Assign BlueScore: +10 if primarily dark navy/dark blue or blue-black; +10 if primarily vivid royal blue or bright blue; +9 if primarily light blue or baby blue; +9 if primarily blue-gray or steel-blue; +8 if primarily blue-purple or indigo; +7 if primarily ice-blue or pale blue-white; +6 if approximately half blue with other non-green colors (yellow, orange, red, white); +3 if has blue but another non-green color dominates; +1 if has some blue mixed with green. Assign GreenTealScore: +10 if primarily vivid green; +9 if primarily teal-green (leaning green); +8 if primarily cyan (blue-green balanced); +7 if primarily olive or yellow-green; +6 if primarily pure teal (balanced blue-green, could go either way lean toward this if body is teal); +5 if primarily gray-green or sage; +4 if primarily brown-green; +3 if green accents dominate alongside other colors; +1 if has slight greenish tint.",
+            "outputs": [
+              "BlueScore (pure blue, navy, royal blue, blue-gray, blue-purple dominance)",
+              "GreenTealScore (teal, cyan, green, olive dominance)"
+            ],
+            "reference_items": [],
+            "notes": "Testing blue vs teal-green classification based on round 18 hints"
+          }
+        },
+        {
+          "draft": 2,
+          "sat_all": 0.4618055555555556,
+          "sat_new": 0.84375,
+          "method": {
+            "approach": "Classify Pok\u00e9mon by their dominant color: pure BLUE (royal blue, dark blue, navy, blue-black, blue-purple, blue-gray leaning blue) vs TEAL/CYAN/GREEN (teal, cyan, aqua, green-blue, light teal, pure teal, green). Item_174 (blue armor dinosaur) should score high blue. Item_158 (Wartortle-like teal turtle) should score high teal.",
+            "instructions": "Examine the item image. Score BlueScore (0-10): Give 10 if primary body color is vivid royal blue, dark navy, or blue-black; 9 if primarily dark steel-blue or blue-gray; 8 if primarily medium blue or bright blue; 7 if primarily blue-purple or indigo; 6 if primarily light blue (with no green tint); 5 if primarily white-blue or pale blue; 4 if blue is secondary with other non-green colors; 2 if has some blue mixed with other colors; 0 if no significant blue. Score TealCyanScore (0-10): Give 10 if primary body color is vivid teal or cyan (blue-green balanced or leaning green); 9 if primarily light teal or aqua; 8 if primarily mint or pale teal; 7 if primarily blue-green with slight green dominance; 6 if primarily green-gray or gray-teal; 5 if primarily light blue-green (like Wartortle's tail/shell color); 4 if teal is secondary; 2 if has some teal; 0 if no teal/cyan/green.",
+            "outputs": [
+              "BlueScore (pure blue, navy, royal, blue-black, indigo)",
+              "TealCyanScore (teal, cyan, aqua, blue-green, mint)"
+            ],
+            "reference_items": [],
+            "notes": "Trying to separate pure blue from teal/cyan based on round 18 hints showing item_158 is different from item_174"
+          }
+        }
+      ]
+    }
+  }
+]

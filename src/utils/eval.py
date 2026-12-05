@@ -90,13 +90,15 @@ class ClusterEval:
 class ContrastiveEval(ClusterEval):
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
-        margin: float = 2.0, seed: Optional[int] = None
+        normalize_embeddings: bool = True, margin: float = 2.0,
+        seed: Optional[int] = None
     ):
         super().__init__(batch_size, shuffle_data, seed)
+        self.normalize_embeddings = normalize_embeddings
         self.margin = margin
 
     def setup_data(self, benchmark: Benchmark):
-        self.dataset: ContrastiveDataset = ContrastiveDataset(benchmark)
+        self.dataset: ContrastiveDataset = ContrastiveDataset(benchmark, self.normalize_embeddings)
     
     def update(self, predictions: Predictions, benchmark: Benchmark):
         super().update(predictions, benchmark)
@@ -226,16 +228,18 @@ class ContrastiveEval(ClusterEval):
 class TripletEval(ClusterEval):
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
-        margin: float = 2.0, preservation_weight: float = 0.05,
-        sample_count: int = 32, seed: Optional[int] = None
+        normalize_embeddings: bool = True, margin: float = 2.0,
+        preservation_weight: float = 0.05, sample_count: int = 32,
+        seed: Optional[int] = None
     ):
         super().__init__(batch_size, shuffle_data, seed)
         self.triplet_loss_fn = TripletMarginLoss(margin=margin, p=2)
+        self.normalize_embeddings = normalize_embeddings
         self.preservation_weight = preservation_weight
         self.sample_count = sample_count
     
     def setup_data(self, benchmark: Benchmark):
-        self.dataset: TripletDataset = TripletDataset(benchmark)
+        self.dataset: TripletDataset = TripletDataset(benchmark, self.normalize_embeddings)
     
     def update(self, predictions: Predictions, benchmark: Benchmark):
         super().update(predictions, benchmark)

@@ -14,31 +14,32 @@ from src.utils.modality import Modality
 
 
 if __name__ == "__main__":
-    #vector_col = "image_vector"
-    data_col = "text"
-    modality = Modality.TEXT
+    vector_col = "image_vector"
+    #data_col = "text"
+    #modality = Modality.TEXT
     label_col = "color"
     categories = ["red", "blue"]
+    normalize_embeddings = True
     batch_size = 16
     test_fraction = 0.2
     seed = 42
     epochs = 20
     learning_rate = 0.001
-    spec = ModelSpec("sonnet", "global.anthropic.claude-sonnet-4-6", True, "us-east-2", 2.0, 10.0)
+    #spec = ModelSpec("sonnet", "global.anthropic.claude-sonnet-4-6", True, "us-east-2", 2.0, 10.0)
     #spec = ModelSpec("opus", "global.anthropic.claude-opus-4-6-v1", True, "us-east-2", 4.0, 20.0)
-    log_path = repo_root / "experiments" / "llm_results" / "llm_calls.jsonl"
+    #log_path = repo_root / "experiments" / "llm_results" / "llm_calls.jsonl"
 
     rounds = 10
 
-    #benchmark = PokemonBenchmark(repo_root / "data" / "pokemon_db", vector_col, label_col, categories=categories, test_fraction=test_fraction, seed=seed)
-    benchmark = PokemonModalityBenchmark(repo_root / "data" / "pokemon_db", data_col, modality, label_col, categories=categories, test_fraction=test_fraction, seed=seed)
-    #clusterer = KMeansClusterer(benchmark.unique_labels.shape[0])
+    benchmark = PokemonBenchmark(repo_root / "data" / "pokemon_db", vector_col, label_col, categories=categories, test_fraction=test_fraction, seed=seed)
+    #benchmark = PokemonModalityBenchmark(repo_root / "data" / "pokemon_db", data_col, modality, label_col, categories=categories, test_fraction=test_fraction, seed=seed)
+    clusterer = KMeansClusterer(benchmark.unique_labels.shape[0])
     #clusterer = HDBSCANClusterer()
-    #adapter = JohnAdapter(clusterer, epochs, learning_rate, benchmark)
+    adapter = JohnAdapter(clusterer, epochs, learning_rate, benchmark)
     #adapter = JayAdapter(clusterer, epochs, learning_rate, benchmark)
-    adapter = DirectLLMAdapter(spec, benchmark.unique_labels.shape[0], log_path=log_path)
-    eval = ContrastiveEval(batch_size, seed=seed)
-    #eval = TripletEval(batch_size, seed=seed)
+    #adapter = DirectLLMAdapter(spec, benchmark.unique_labels.shape[0], log_path=log_path)
+    #eval = ContrastiveEval(batch_size, seed=seed)
+    eval = TripletEval(batch_size, seed=seed, normalize_embeddings=normalize_embeddings)
     
     
     cluster_state = ClusterState(benchmark, eval, adapter)

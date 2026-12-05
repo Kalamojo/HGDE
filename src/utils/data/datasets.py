@@ -10,17 +10,25 @@ from src.utils.models.llm import Item
 # pytorch's built in dataset class, this allows us to train in batches and seperate the torch tensors
 # part of PyTorch's standard protocol
 class ContrastiveDataset(Dataset):
-    def __init__(self, benchmark: Benchmark):
+    def __init__(self, benchmark: Benchmark, normalize_embeddings: bool):
         self.embeddings: Optional[torch.Tensor] = None
         self.items = benchmark.items
         if benchmark.embeddings is not None:
             self.embeddings = torch.as_tensor(benchmark.embeddings, dtype=torch.float32)
+            if normalize_embeddings:
+                self.embeddings = self.normalize(self.embeddings)
         self.pairs: list[tuple[int, int, bool]] = []
         self.unconstrained: Optional[torch.Tensor] = None
         self.pred_labels: Optional[torch.Tensor] = None
 
     def __len__(self):
         return len(self.pairs)
+    
+    @staticmethod
+    def normalize(tensor: torch.Tensor) -> torch.Tensor:
+        return (
+            tensor / torch.linalg.norm(tensor, dim=1, keepdim=True).clamp_min(1e-12)
+        )
     
     def append_data(self, pair: tuple[int, int, bool]):
         self.pairs.append(pair)
@@ -40,16 +48,24 @@ class ContrastiveDataset(Dataset):
 
 # Organizes the embeddings and triplet indices into a format that PyTorch can use during training
 class TripletDataset(Dataset):
-    def __init__(self, benchmark: Benchmark):
+    def __init__(self, benchmark: Benchmark, normalize_embeddings: bool):
         self.embeddings: Optional[torch.Tensor] = None
         self.items = benchmark.items
         if benchmark.embeddings is not None:
             self.embeddings = torch.as_tensor(benchmark.embeddings, dtype=torch.float32)
+            if normalize_embeddings:
+                self.embeddings = self.normalize(self.embeddings)
 
         self.triplets: list[tuple[int, int, int]] = []
 
     def __len__(self):
         return len(self.triplets)
+    
+    @staticmethod
+    def normalize(tensor: torch.Tensor) -> torch.Tensor:
+        return (
+            tensor / torch.linalg.norm(tensor, dim=1, keepdim=True).clamp_min(1e-12)
+        )
 
     def append_data(self, triplets: list[tuple[int, int, int]]):
         self.triplets += triplets

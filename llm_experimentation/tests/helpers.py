@@ -1,7 +1,11 @@
-"""Shared test helpers (conftest.py puts this folder on sys.path).
+"""Shared test helpers (conftest.py puts this folder on sys.path; tests use `import helpers`).
 
-    make_toy_sel     a small synthetic Selection (no database): 30 items, 3 classes, a 20% test set
-    ScriptedClient   a stand-in LLM that returns the replies a test gives it
+    make_toy_sel        a small synthetic Selection (no database): 30 items, 3 classes, a 20% test set
+    make_toy_benchmark  a src/utils Benchmark built from a label array, without the database
+    ScriptedClient      a stand-in LLM that returns the replies a test gives it
+    make_strategy       an LLM strategy on a toy Selection with text inputs and one worker
+
+Importing it also puts llm_experimentation/ and the repo root on sys.path.
 """
 
 from __future__ import annotations
@@ -74,5 +78,6 @@ class ScriptedClient:
 
 
 def make_strategy(cls, sel, client, out_dir: Path, **settings):
+    """An LLM strategy of class `cls` on `sel`, with text inputs and one worker; `settings` go to LLMSettings."""
     out_dir.mkdir(parents=True, exist_ok=True)
     return cls(sel, client, LLMSettings(inputs="text", workers=1, **settings), out_dir, out_dir / "cache")

@@ -1,6 +1,8 @@
-"""llm_cluster/direct_strategy.py."""
+"""Unit tests for llm_cluster/direct_strategy.py: validate_grouping (auto and fixed k), groups <-> one-hot
+vectors, an invalid reply keeps the current grouping, and the auto vs k prompts. LLM replies are scripted.
 
-import numpy as np
+Run:  python -m pytest llm_experimentation/tests/unit/test_direct_strategy.py
+"""
 
 import helpers
 from helpers import ScriptedClient
