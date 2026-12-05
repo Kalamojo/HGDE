@@ -1,13 +1,9 @@
-<<<<<<< HEAD
-"""llm_cluster/data.py: the items and the simulated user."""
-=======
 """Unit tests for llm_cluster/data.py: select_items builds the same items as run_benchmarks.py's benchmark1,
 Pokémon names are redacted from descriptions, and next_feedback never uses test items and stops once the
 clustering is right.
 
 Run:  python -m pytest llm_experimentation/tests/unit/test_data.py
 """
->>>>>>> main
 
 import numpy as np
 

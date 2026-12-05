@@ -1,14 +1,9 @@
-<<<<<<< HEAD
-"""src/utils/data/benchmarks.py: the held-out test split, that no test item is ever in the feedback,
-that the same seed gives the same feedback, and that a perfect clustering gets none."""
-=======
 """Unit tests for src/utils/data/benchmarks.py (the simulated user): the held-out test split, that no test
 item is ever in the feedback, that the same seed gives the same feedback, and that a perfect clustering
 gets none. Uses a toy Benchmark, no database.
 
 Run:  python -m pytest llm_experimentation/tests/unit/test_benchmarks.py
 """
->>>>>>> main
 
 import numpy as np
 

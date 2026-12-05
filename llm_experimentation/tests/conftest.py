@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-"""Fixtures shared by tests/unit and tests/integration."""
-=======
 """Fixtures shared by tests/unit and tests/integration, found automatically by pytest:
 
     toy_sel          a fresh 30-item synthetic Selection (helpers.make_toy_sel), no database needed
@@ -8,7 +5,6 @@
 
 Also puts this folder on sys.path, so tests can `import helpers`.
 """
->>>>>>> main
 
 from __future__ import annotations
 

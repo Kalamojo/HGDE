@@ -1,5 +1,6 @@
 series,rounds,ari_start,ari_final,test_ari_start,test_ari_final,test_ari_best,test_ari_best_round,first_round_ari_0.95,test_pair_auc_final,usd_total
 <<<<<<< HEAD
+<<<<<<< HEAD
 "Jay's triplet model, HDBSCAN (benchmark1: runs image vector clustering by red and blue)",20,0.003212966164222521,1.0,-0.006346642049388415,1.0,1.0,9,9,1.0,
 "Jay's triplet model, k-means, k=2 (benchmark1: runs image vector clustering by red and blue)",20,-0.0036767744324002487,1.0,-0.005822667919146797,1.0,1.0,20,10,0.9991182120901639,
 "John's contrastive model, HDBSCAN (benchmark1: runs image vector clustering by red and blue)",20,-0.012691947205358028,0.011352311690379754,0.0006684299642544903,-0.007272032659733729,0.11750944512416472,19,,0.7489752497438524,
@@ -11,6 +12,8 @@ LLM claude-sonnet-4-6 / image / schema (color_red-blue_image_sonnet_k),20,0.0408
 LLM claude-sonnet-4-6 / image / open (color_red-blue_image_sonnet_open),20,0.01115865080032362,0.018231249873809537,0.0690205926001513,0.03507069709184889,0.2821062387765742,5,,0.9549269979508197,13.6039
 LLM claude-sonnet-4-6 / image / open (color_red-blue_image_sonnet_open_k),20,0.7953894468194875,0.7543535894393814,1.0,0.7778621099919998,1.0,0,,0.8651767418032786,6.5977
 =======
+=======
+>>>>>>> 466fb64f08407f1ae0a88b8792c04c34818926dd
 "Triplet learning model, k-means, k=2",20,-0.0036767744324002487,1.0,-0.005822667919146797,1.0,1.0,20,10,0.9991182120901639,
 "Triplet learning model, HDBSCAN",20,0.003212966164222521,1.0,-0.006346642049388415,1.0,1.0,9,9,1.0,
 "Contrastive loss model, k-means, k=2",20,0.016658613472431038,0.021501495976650895,0.0033254373177842565,-0.01912791966819472,0.6442848825926645,16,,0.6297667456454918,
@@ -21,4 +24,7 @@ LLM claude-sonnet-4-6 / image / open (color_red-blue_image_sonnet_open_k),20,0.7
 "LLM open strategy, HDBSCAN (benchmark1_red-blue_sonnet46_open_hdbscan)",20,0.023729895893663557,0.025133472273434872,0.016029364346700707,0.009870630235764025,0.14276526194112485,14,,0.972400902920082,8.8693
 "LLM schema strategy, k-means, k=2 (benchmark1_red-blue_sonnet46_schema_kmeans)",20,0.04087869482601987,0.8509056436605336,0.0033254373177842565,0.8487668683108422,1.0,1,,0.9810679751536885,5.2377
 "LLM schema strategy, HDBSCAN (benchmark1_red-blue_sonnet46_schema_hdbscan)",20,0.04038683083643113,0.0270387128605055,0.05010966463846045,0.030402875542908492,0.05010966463846045,0,,0.9651879482581968,2.4144
+<<<<<<< HEAD
 >>>>>>> main
+=======
+>>>>>>> 466fb64f08407f1ae0a88b8792c04c34818926dd

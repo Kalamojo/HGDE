@@ -1,12 +1,8 @@
-<<<<<<< HEAD
-"""llm_cluster/schema_strategy.py."""
-=======
 """Unit tests for llm_cluster/schema_strategy.py: vectorize (z-scores and weights), apply_revision, and
 missing scores retried then filled. LLM replies are scripted.
 
 Run:  python -m pytest llm_experimentation/tests/unit/test_schema_strategy.py
 """
->>>>>>> main
 
 import numpy as np
 
