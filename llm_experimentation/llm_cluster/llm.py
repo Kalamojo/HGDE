@@ -3,13 +3,17 @@
 Auth: set AWS_BEARER_TOKEN_BEDROCK (a Bedrock API key); boto3 picks it up. Normal AWS credentials also work.
 
 No prompt ever contains the hidden criterion, the labels or any Pokémon name.
+
+Usage:
+    client = make_client(MODELS["sonnet"], "us-east-2", log_path, max_usd=None)     # MODELS["fake"]: offline
+    reply = client.complete(system_prompt("image"), [Text("..."), Image(png_bytes)], task="design")
+    class MyStrategy(LLMStrategy): ...          # gets ask(), run_batches(), draft_loop(), usage columns
 """
 
 from __future__ import annotations
 
 import json
 import random
-import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -21,7 +25,7 @@ from pydantic import BaseModel, ValidationError
 from .data import Item, Selection, load_png
 from .harness import RoundInput, StopRun, Strategy
 
-MARGIN = 0.2              # Jay's triplet margin: a hint (A, P, N) holds when |A-N| - |A-P| >= MARGIN
+MARGIN = 0.2              # the triplet learning model's margin: a hint (A, P, N) holds when |A-N| - |A-P| >= MARGIN
 MAX_VIOLATED_SHOWN = 40   # violated hints listed back to the LLM (open / direct)
 IMAGE_PX = 256            # longest side of each item image sent to the LLM
 BATCH = 20                # items per scoring / executor call
@@ -32,6 +36,7 @@ MAX_TOKENS = 32000        # reply token limit per call
 
 @dataclass(frozen=True)
 class ModelSpec:
+    """One LLM: its Bedrock id, whether it takes images, and its prices (USD per million tokens)."""
     name: str
     model_id: str                   # Bedrock model id / inference profile; edit here to try another one
     supports_images: bool
@@ -51,11 +56,13 @@ MODELS = {
 
 @dataclass
 class Text:
+    """A text part of a prompt."""
     text: str
 
 
 @dataclass
 class Image:
+    """An image part of a prompt (PNG bytes)."""
     png: bytes
     label: str = ""                 # what llm_calls.jsonl shows instead of the bytes
 
@@ -80,6 +87,7 @@ class UsageLog:
         return (self.input_tokens * self.spec.usd_in_per_m + self.output_tokens * self.spec.usd_out_per_m) / 1e6
 
     def record(self, task: str, parts: list, response: str, usage: dict):
+        """Add one call's tokens to the totals and append it to llm_calls.jsonl."""
         with self.lock:
             self.calls += 1
             self.input_tokens += usage.get("inputTokens", 0)
@@ -128,6 +136,7 @@ class FakeClient:
         self.rng = random.Random(seed)
 
     def complete(self, system: str, parts: list, task: str = "", meta: dict | None = None) -> str:
+        """A random but valid reply for `task` (see the class docstring)."""
         meta, r = meta or {}, self.rng
         if task == "design":
             out = {"notes": "fake design", "features": [
@@ -168,6 +177,7 @@ class FakeClient:
 
 
 def make_client(spec: ModelSpec, region: str, log_path: Path | None, max_usd: float | None, seed: int = 0):
+    """FakeClient for the 'fake' model, else a BedrockClient."""
     if spec.name == "fake":
         return FakeClient(spec, log_path, seed)
     return BedrockClient(spec, region, log_path, max_usd)
@@ -184,6 +194,7 @@ def extract_json(text: str) -> dict:
 # ---------- prompt helpers ----------
 
 def system_prompt(inputs: str) -> str:
+    """The system prompt: anonymous items, use only what is shown, answer in JSON."""
     what = {"image": "an image", "image+text": "an image and a written description", "text": "a written description"}
     return ("You are helping organize a collection of items into groups. Each item is identified only by an "
             f"anonymous id (like item_042) and is shown to you as {what[inputs]}. Use only what is shown. "
@@ -203,6 +214,7 @@ def item_parts(item: Item, inputs: str, cache_dir: Path, extra: str = "") -> lis
 
 
 def hint_lines(triplets, items: list[Item]) -> list[str]:
+    """Triplets (A, P, N) as 'A should be closer to P than to N' lines, by anonymous id."""
     return [f"  {items[a].anon_id} should be closer to {items[p].anon_id} than to {items[n].anon_id}" for a, p, n in triplets]
 
 
@@ -210,10 +222,12 @@ def score_against_hints(E: np.ndarray, all_triplets, new_triplets) -> dict:
     """How well vectors E fit the hints: the share satisfied among all hints and among this round's,
     and the distinct violated hints (this round's first)."""
     def violated(t):
+        """True when hint t = (A, P, N) fails: A is not closer to P than to N by at least MARGIN."""
         a, p, n = t
         return np.linalg.norm(E[a] - E[p]) - np.linalg.norm(E[a] - E[n]) + MARGIN > 1e-6
 
     def share(triplets):
+        """Share of `triplets` satisfied (NaN for none)."""
         return float(np.mean([not violated(t) for t in triplets])) if len(triplets) else float("nan")
 
     distinct = dict.fromkeys(tuple(int(i) for i in t) for t in list(new_triplets) + list(all_triplets))
@@ -235,15 +249,18 @@ class JsonlCache:
                 self.values[(row["key"], row["item"])] = row[field]
 
     def missing(self, key: str, items) -> list[int]:
+        """Indices in `items` with no cached value for `key`."""
         return [i for i in items if (key, i) not in self.values]
 
     def put_many(self, rows: list[tuple[str, int, object]]):
+        """Store (key, item, value) rows in memory and append them to the file."""
         with self.lock, self.path.open("a", encoding="utf-8") as f:
             for key, item, value in rows:
                 self.values[(key, item)] = value
                 f.write(json.dumps({"key": key, "item": item, self.field: value}) + "\n")
 
     def get(self, key: str, item: int):
+        """The cached value for (key, item)."""
         return self.values[(key, item)]
 
 
@@ -251,6 +268,7 @@ class JsonlCache:
 
 @dataclass
 class LLMSettings:
+    """Settings every LLM strategy shares (from run_experiment.py's flags)."""
     inputs: str                     # what the LLM sees per item: "image", "image+text" or "text"
     seed: int = 0
     clusters: str = "auto"          # "auto": the method picks how many clusters; "k": exactly k (= number of classes)
@@ -259,6 +277,7 @@ class LLMSettings:
 
 
 class LLMStrategy(Strategy):
+    """Base class of the three LLM strategies: asking with a retry, parallel batches, the draft loop, usage columns."""
     def __init__(self, sel: Selection, client, cfg: LLMSettings, out_dir: Path, cache_dir: Path):
         self.client, self.cfg, self.out, self.cache_dir = client, cfg, out_dir, cache_dir
         self.items, self.n, self.seed = sel.items, len(sel.items), cfg.seed
@@ -268,6 +287,7 @@ class LLMStrategy(Strategy):
         self.filled = 0             # values the LLM never gave, filled with a default
 
     def item_parts(self, item: Item, extra: str = "") -> list:
+        """One item as prompt parts, in this run's --inputs (see item_parts)."""
         return item_parts(item, self.cfg.inputs, self.cache_dir, extra)
 
     def ask(self, parts: list, reply_model: type[BaseModel], task: str, meta: dict, check=None):
@@ -343,6 +363,7 @@ class LLMStrategy(Strategy):
     # ---------- harness hooks ----------
 
     def usage_columns(self) -> dict:
+        """LLM usage columns for history.csv: filled values, calls, tokens, cost."""
         log = self.client.log
         return {"filled": self.filled, "llm_calls": log.calls, "input_tokens": log.input_tokens,
                 "output_tokens": log.output_tokens, "usd_total": round(log.usd, 4)}
@@ -355,5 +376,6 @@ class LLMStrategy(Strategy):
                                                           for c in ("llm_calls", "input_tokens", "output_tokens"))
 
     def spent(self) -> str:
+        """Spend so far, for progress lines (tokens when the price is unknown)."""
         usd = self.client.log.usd
         return f"spent ${usd:.2f}" if usd == usd else f"{self.client.log.input_tokens} input tokens"

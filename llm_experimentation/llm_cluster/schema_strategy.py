@@ -7,6 +7,8 @@
     update    the LLM sees the hints, the share satisfied and the hinted items' scores, and may only
               change the feature set: reweight (0-5), drop, add up to 5 features. It can never set an
               item's scores, so test items are placed by the features alone (generalization).
+
+Usage:  python llm_experimentation/run_experiment.py --strategy schema [--clusters k]
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ MAX_NEW_FEATURES = 5
 # ---------- state and reply formats ----------
 
 class Feature(BaseModel):
+    """One feature: an id, a definition the scorer judges each item by, scale (0-1) or binary, and a weight."""
     id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,47}$")
     definition: str = Field(min_length=3, max_length=600)
     kind: Literal["scale", "binary"]
@@ -54,20 +57,24 @@ class Schema(BaseModel):
 
 
 class DesignReply(BaseModel):
+    """Round 0's reply: notes and the first feature set."""
     notes: str = ""
     features: list[Feature] = Field(min_length=3, max_length=40)
 
 
 class ScoreRow(BaseModel):
+    """One item's scores from a scoring call."""
     item: str
     scores: dict[str, float]
 
 
 class ScoreReply(BaseModel):
+    """A scoring reply: one row per item in the batch."""
     rows: list[ScoreRow]
 
 
 class ReviseReply(BaseModel):
+    """A revision: new weights, features to drop, and up to MAX_NEW_FEATURES new ones."""
     notes: str = ""
     weights: dict[str, float] = {}
     drop: list[str] = []
@@ -84,10 +91,12 @@ FEATURE_RULES = (
 
 
 def describe_schema(schema: Schema) -> str:
+    """The feature set as one line per feature, for prompts."""
     return "\n".join(f"- {f.id} ({f.kind})  weight={f.weight:g}: {f.definition}" for f in schema.features)
 
 
 def design_prompt(s: SchemaStrategy, sample: list[Item]) -> list:
+    """Round 0's prompt: design 15-30 features for 40 sample items."""
     parts = [Text(
         f"Below are {len(sample)} items sampled from a collection of {s.n} similar items.\n\n"
         "Design a set of 15 to 30 features that together capture the main ways these items could naturally "
@@ -104,6 +113,7 @@ def design_prompt(s: SchemaStrategy, sample: list[Item]) -> list:
 
 
 def score_prompt(s: SchemaStrategy, features: list[Feature], batch: list[Item]) -> list:
+    """A scoring prompt: score one batch of items on the given features."""
     feats = "\n".join(f"- {f.id} ({f.kind}): {f.definition}" for f in features)
     parts = [Text(
         f"Score each of the items below on each of these features:\n{feats}\n\n"
@@ -118,6 +128,8 @@ def score_prompt(s: SchemaStrategy, features: list[Feature], batch: list[Item]) 
 
 
 def revise_prompt(s: SchemaStrategy, schema: Schema, inp: RoundInput, involved: list[int], sat: dict) -> list:
+    """The revision prompt: the task, allowed changes, current features, all hints, their share satisfied, and the
+    hinted items' scores."""
     earlier = "\n".join(render_triplets(inp.earlier_triplets, s.items)) or "(none)"
     M = raw_matrix(schema, s.store, s.n)
     parts = [Text(
@@ -172,6 +184,8 @@ def vectorize(schema: Schema, store: JsonlCache, n_items: int) -> np.ndarray:
 # ---------- the strategy ----------
 
 class SchemaStrategy(LLMStrategy):
+    """The LLM designs and revises weighted features; a scorer scores every item; the run's clusterer clusters the
+    vectors."""
     state_cls = Schema
     name = "schema"
 
@@ -182,6 +196,7 @@ class SchemaStrategy(LLMStrategy):
     def start(self) -> Schema:
         """Round 0: design the first feature set; every weight starts at 1."""
         def check(reply):
+            """Why the design reply is invalid (e.g. duplicate ids), or None."""
             try:
                 Schema(features=reply.features)        # e.g. duplicate ids
             except ValidationError as e:
@@ -217,6 +232,7 @@ class SchemaStrategy(LLMStrategy):
                              for fid, v in row.scores.items() if fid in by_id])
 
     def embed(self, schema: Schema) -> np.ndarray:
+        """Score any unscored features, then the weighted z-scored vectors."""
         self.score(schema.features)
         return vectorize(schema, self.store, self.n)
 
@@ -248,8 +264,10 @@ class SchemaStrategy(LLMStrategy):
         return new, {"weights": reply.weights, "drop": reply.drop, "add": added}
 
     def log_columns(self, schema: Schema) -> dict:
+        """Extra history.csv columns: feature counts and LLM usage."""
         return {"n_features": len(schema.features), "n_active_features": sum(f.weight > 0 for f in schema.features),
                 **self.usage_columns()}
 
     def summary(self, schema: Schema, changes: dict) -> str:
+        """One-line progress summary printed after each round."""
         return f"+{len(changes.get('add', []))} features, {sum(f.weight > 0 for f in schema.features)} active, {self.spent()}"

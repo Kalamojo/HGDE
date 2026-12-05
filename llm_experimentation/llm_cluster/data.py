@@ -1,11 +1,15 @@
 """What is being clustered, and the simulated user who gives feedback.
 
-Both come from Kolade's src/utils framework, exactly as experiments/run_benchmarks.py uses them for Jay's
-and John's models: the items, labels and held-out test set are a PokemonBenchmark, the feedback is
+Both come from Kolade's src/utils framework, exactly as experiments/run_benchmarks.py uses them for the triplet
+learning and contrastive loss models: the items, labels and held-out test set are a PokemonBenchmark, the feedback is
 Benchmark.sample_triplets (what TripletEval calls), and the fixed AUC pairs are ClusterState's. So every
 LLM run is scored on the same terms as those models.
 
 Nothing in this file talks to an LLM.
+
+Usage:
+    sel = select_items("color", ["red", "blue"], seed=0, test_fraction=0.2)    # the 261 items of benchmark 1
+    anchor, target_cluster, triplets = next_feedback(sel.benchmark, predicted_clusters, 32)
 """
 
 from __future__ import annotations
@@ -34,6 +38,8 @@ METADATA = REPO_ROOT / "data" / "pokemon_data" / "metadata.jsonl"   # every Pok�
 
 @dataclass
 class Item:
+    """One Pokémon as the harness sees it: what the LLM may see (anon_id, image, redacted text) and what it may
+    not (name, label)."""
     idx: int            # row in the selected set; labels, feedback triplets and vectors all use this index
     anon_id: str        # the only name the LLM ever sees, e.g. "item_317"
     dex_num: str
@@ -62,7 +68,7 @@ def select_items(column: str = "color", categories: list[str] | None = ("red", "
     benchmark = PokemonBenchmark(db, "image_vector", column, test_fraction,       # the vectors are unused
                                  categories=list(categories) if categories else None, seed=seed)
     y, test_mask = benchmark.true_labels.astype(str), benchmark.test_mask
-    auc_pairs = ClusterState(benchmark, eval=None, adapter=None, verbose=False).auc_pairs        # the pairs Jay's runs use
+    auc_pairs = ClusterState(benchmark, eval=None, adapter=None, verbose=False).auc_pairs        # the pairs the triplet learning runs use
     metadata = benchmark.metadata
 
     manifest = {row["dex_num"]: row for row in map(json.loads, MANIFEST.open(encoding="utf-8"))}
@@ -93,12 +99,14 @@ def make_redactor():
     pattern = re.compile(r"(?<!\w)(" + "|".join(re.escape(n) for n in names) + r")(?!\w)", flags=re.I)
 
     def replace(m, own_name):
+        """The replacement for one matched name: 'this Pokémon' for the item's own name, else 'another Pokémon'."""
         word = "this Pokémon" if m.group(0).lower() == own_name.lower() else "another Pokémon"
         before = m.string[:m.start()].rstrip()
         # capitalize at the start of the text or of a sentence
         return word[0].upper() + word[1:] if not before or before[-1] in ".!?" else word
 
     def redact(text: str, own_name: str) -> str:
+        """text with every Pokémon name replaced (own_name = the item's own name)."""
         return pattern.sub(lambda m: replace(m, own_name), text)
 
     return redact
@@ -125,7 +133,7 @@ def load_png(path: Path, px: int, cache_dir: Path) -> bytes:
 # ---------- the simulated user ----------
 
 def next_feedback(benchmark: Benchmark, predicted: np.ndarray, triplets_per_round: int):
-    """One round of hints: Benchmark.sample_triplets, the call TripletEval makes for Jay's model.
+    """One round of hints: Benchmark.sample_triplets, the call TripletEval makes for the triplet learning model.
 
     It picks one training item A that shares its true label with an item in another cluster, and returns
     (anchor, target_cluster, triplets): up to `triplets_per_round` (A, P, N) index triplets meaning "A should

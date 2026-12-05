@@ -1,5 +1,10 @@
-"""Whole dry runs through run_experiment.main (fake LLM, the 261 red + blue items, no Bedrock calls), and --resume
-continuing exactly like an uninterrupted run."""
+"""Integration test (not a unit test): whole dry runs of each strategy through run_experiment.main, with the
+fake LLM on the real 261 red + blue items (no Bedrock calls), then summarize_methods.py and compare_results.py
+on the output. Checks that --resume continues exactly like an uninterrupted run, that no held-out item is
+ever in the feedback, and that no Pokémon name reaches any prompt. Skipped without the Pokémon data.
+
+Run:  python -m pytest llm_experimentation/tests/integration      (about 30 s)
+"""
 
 import json
 import re

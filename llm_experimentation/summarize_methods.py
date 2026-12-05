@@ -17,10 +17,12 @@ from pathlib import Path
 
 
 def pct(x):
+    """x as a whole percentage ('25%'), or '-' when blank."""
     return f"{float(x):.0%}" if x not in ("", None) else "-"
 
 
 def main(argv=None):
+    """Print the round-by-round summary of one open or direct run folder."""
     p = argparse.ArgumentParser()
     p.add_argument("run_dir", type=Path)
     p.add_argument("--full", action="store_true", help="print the full method / clustering JSON every round")
@@ -36,6 +38,7 @@ def main(argv=None):
     edits = json.loads((d / "edits.json").read_text(encoding="utf-8"))
 
     def state(r):
+        """The saved state (method or grouping) of round r."""
         return json.loads((d / f"schema_round_{r:02d}.json").read_text(encoding="utf-8"))
 
     print(f"{cfg['model_id']} | strategy={cfg['strategy']} | inputs={cfg['inputs']} | drafts/round={cfg['drafts']}")

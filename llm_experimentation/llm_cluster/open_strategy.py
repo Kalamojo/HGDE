@@ -9,8 +9,10 @@
     update    up to --drafts steps: the LLM may TEST a draft method (executed on every hinted item and
               scored against all hints) before committing one
 
-It mirrors Jay's triplet model: a function applied to each item alone (the method), capacity to bend
+It mirrors the triplet learning model: a function applied to each item alone (the method), capacity to bend
 around specific items (reference items), and several passes over all triplets per round (test drafts).
+
+Usage:  python llm_experimentation/run_experiment.py --strategy open [--clusters k]
 """
 
 from __future__ import annotations
@@ -46,17 +48,20 @@ class Method(BaseModel):
 
 
 class ReviseReply(BaseModel):
+    """One draft-loop step: test or commit a method, or commit an earlier tested draft."""
     action: str = Field(pattern=r"^(test|commit|commit_draft)$")
     method: Method | None = None        # for test / commit
     draft: int | None = None            # for commit_draft
 
 
 class ExecuteRow(BaseModel):
+    """One item's numbers from the executor."""
     item: str
     vector: list[float]
 
 
 class ExecuteReply(BaseModel):
+    """An executor reply: one row per item in the batch."""
     rows: list[ExecuteRow]
 
 
@@ -101,6 +106,7 @@ def mechanics(k: int | None) -> str:
 
 
 def design_prompt(s: OpenStrategy, sample: list[Item]) -> list:
+    """Round 0's prompt: the goal, how the numbers are used, and 40 sample items."""
     parts = [Text(f"{GOAL}\n\n{mechanics(s.k)}\nBelow are {len(sample)} items sampled from the collection of {s.n}. "
                   "There are no hints yet: they start after the first grouping. Write your first method; reply "
                   "with only the method JSON.\n\nThe items:")]
@@ -111,6 +117,8 @@ def design_prompt(s: OpenStrategy, sample: list[Item]) -> list:
 
 def revise_prompt(s: OpenStrategy, m: Method, inp: RoundInput, involved: list[int], current: np.ndarray,
                   sat: dict, past: list[str], drafts_text: list[str], step: int) -> list:
+    """The prompt for one draft-loop step: goal, current method, hints and their share satisfied, the hinted
+    items' current numbers, earlier rounds and drafts."""
     if step == s.cfg.drafts:
         budget = (f"This is your last step this round (step {step} of {s.cfg.drafts}): whatever you reply is "
                   "applied. Reply {\"action\": \"commit\", \"method\": {...}} or {\"action\": \"commit_draft\", "
@@ -141,6 +149,7 @@ def revise_prompt(s: OpenStrategy, m: Method, inp: RoundInput, involved: list[in
 
 
 def executor_prompt(s: OpenStrategy, m: Method, batch: list[Item]) -> list:
+    """The executor's prompt: the method, its reference items, and one batch of items to turn into numbers."""
     outputs = "\n".join(f"{j + 1}. {o}" for j, o in enumerate(m.outputs))
     parts = [Text("Apply the following method to each item below, one item at a time.\n\n"
                   f"Method:\n{m.instructions}\n\n"
@@ -161,6 +170,8 @@ def executor_prompt(s: OpenStrategy, m: Method, batch: list[Item]) -> list:
 # ---------- the strategy ----------
 
 class OpenStrategy(LLMStrategy):
+    """The LLM writes a per-item method; an executor applies it to every item; the run's clusterer clusters the
+    numbers."""
     state_cls = Method
     name = "open"
 
@@ -207,6 +218,7 @@ class OpenStrategy(LLMStrategy):
                                and len(r.vector) == len(m.outputs) and np.all(np.isfinite(r.vector))])
 
     def start(self) -> Method:
+        """Round 0: the LLM sees 40 sample items and writes its first method."""
         sample = self.design_sample()
         reply = self.ask(design_prompt(self, sample), Method, "open_design",
                          {"ref_pool": [it.anon_id for it in sample]}, self.check_method)
@@ -215,9 +227,11 @@ class OpenStrategy(LLMStrategy):
         return reply
 
     def embed(self, m: Method) -> np.ndarray:
+        """Every item's numbers under method m (executed where not cached)."""
         return self.method_matrix(m)
 
     def update(self, m: Method, inp: RoundInput):
+        """Show the LLM the hints and the hinted items' numbers; run the draft loop and keep what it commits."""
         new = inp.new_triplets
         all_triplets = inp.earlier_triplets + new
         involved = list(dict.fromkeys(int(i) for t in new for i in t))       # this round's hinted items
@@ -227,7 +241,10 @@ class OpenStrategy(LLMStrategy):
                                                 f"({ch.get('drafts_tested', 0)} drafts tested)")
 
         def ask_step(step, drafts):
+            """One draft-loop step: ask the LLM, then return (action, method or draft number), or None if it
+            failed twice."""
             def check(reply):
+                """Why the reply can't be used, or None."""
                 if reply.action != "commit_draft" and reply.method is None:
                     return "a method is required for test / commit"
                 return self.step_error(reply, len(drafts)) or (reply.method and self.check_method(reply.method))
@@ -264,9 +281,12 @@ class OpenStrategy(LLMStrategy):
                 f"({len(d['violated'])}):\n" + ("\n".join(shown) or "  (none)"))
 
     def log_columns(self, m: Method) -> dict:
+        """Extra history.csv columns: numbers per item, reference items, drafts tested, whether the method
+        changed, LLM usage."""
         return {"n_features": len(m.outputs), "n_reference_items": len(m.reference_items),
                 "drafts_tested": self.last_changes.get("drafts_tested", 0),
                 "method_changed": self.last_changes.get("method_changed", False), **self.usage_columns()}
 
     def summary(self, m: Method, changes: dict) -> str:
+        """One-line progress summary printed after each round."""
         return f"{changes.get('drafts_tested', 0)} drafts tested, committed {changes.get('committed')}: {m.approach[:70]}, {self.spent()}"
