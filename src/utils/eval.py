@@ -121,6 +121,70 @@ class ContrastiveEval(ClusterEval):
         print(f"\ngoal achieved: {goal}\ngot closer: {got_closer}\n")'''
         return final_loss
 
+class ContrastiveProjectionEval(ContrastiveEval):
+    def __init__(
+            self, batch_size: int = 16, shuffle_data: bool = True,
+            margin: float = 2.0, l1_reg: float = 0.0001
+        ):
+            super().__init__(batch_size, shuffle_data)
+            self.margin = margin
+            self.l1_reg = l1_reg
+    def loss(
+                self, batch: dict[str, torch.Tensor], model: nn.Module
+        ) -> torch.Tensor:
+            item1, item2, label1, label2, closer, total_items, unconstrained, pred_labels, embeddings = batch["item1"], batch["item2"], batch["label1"], batch["label2"], batch["closer"], batch["total_items"], batch["unconstrained"], batch["pred_labels"], batch["embeddings"]
+            item1_out, item2_out = model(item1), model(item2)
+    
+            m = total_items[-1]
+            n = item1.shape[0]
+            weight = (m/n)+1
+            uncon_weight = (m+n)/(m+(m*n))
+            distance = torch.linalg.vector_norm(
+                item1_out - item2_out, dim=1
+            )
+            directions = []
+            uncon_mean = embeddings[-1].mean()
+            for n in range(len(item1)):
+                if closer[n]:
+                    directions.append((item1[n] + item2[n])/2 - uncon_mean)
+                else:
+                    directions.append((item1[n] - item2[n])/2 - uncon_mean)
+            unconstrained_loss = []
+            for uncon in range(len(unconstrained)):
+                for con in range(len(item1)):
+                    projection = torch.dot(unconstrained[uncon][-1], directions[con])
+                    positive1 = projection > 0
+                    positive2 = positive1 and closer[con]
+                    distance1 = torch.linalg.vector_norm(item1_out[con] - unconstrained[uncon][-1], dim=0)
+                    distance2 = torch.linalg.vector_norm(item2_out[con] - unconstrained[uncon][-1], dim=0)
+                    if positive1:
+                        unconstrained_loss.append(uncon_weight * abs(projection) * distance1.square())
+                    else:
+                        unconstrained_loss.append(uncon_weight * abs(projection) * F.relu(self.margin - distance1).square())
+                    if positive2:
+                        unconstrained_loss.append(uncon_weight * abs(projection) * distance2.square())
+                    else:
+                        unconstrained_loss.append(uncon_weight * abs(projection) * F.relu(self.margin - distance2).square())
+            if unconstrained_loss:
+                unconstrained_loss_mean = torch.stack(unconstrained_loss).mean()
+            else:
+                unconstrained_loss_mean = 0
+            
+            loss = torch.where(
+                closer,
+                weight * distance.square(),
+                weight * F.relu(self.margin - distance).square()
+            )
+    
+            l1_norm = sum(p.abs().sum() for name, p in model.named_parameters() if 'bias' not in name)
+            final_loss = loss.mean() + unconstrained_loss_mean + self.l1_reg * l1_norm
+            '''together = []
+            for i in range(len(item1)):
+                together.append((item1[i], item2[i], item1_out[i], item2_out[i]))
+            got_closer = [(torch.linalg.vector_norm(one_in - two_in, dim=0) > torch.linalg.vector_norm(one_out - two_out, dim=0)).item() for (one_in, two_in, one_out, two_out) in together]
+            print(f"\ngoal achieved: {goal}\ngot closer: {got_closer}\n")'''
+            return final_loss
+
 # JayEval
 
 class TripletEval(ClusterEval):
