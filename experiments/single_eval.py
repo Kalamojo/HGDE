@@ -5,7 +5,7 @@ repo_root = Path(__file__).resolve().parents[1]
 sys.path.append(str(repo_root))
 
 from src.utils.state import ClusterState
-from src.utils.data.benchmarks import PokemonBenchmark, PokemonModalityBenchmark
+from src.utils.data.benchmarks import PokemonBenchmark, PokemonMixedBenchmark, PokemonModalityBenchmark
 from src.utils.clusterings import HDBSCANClusterer, KMeansClusterer
 from src.utils.eval import ContrastiveEval, TripletEval
 from src.utils.adapters import JohnAdapter, JayAdapter, DirectLLMAdapter
@@ -14,7 +14,8 @@ from src.utils.modality import Modality
 
 
 if __name__ == "__main__":
-    vector_col = "image_vector"
+    #vector_col = "image_vector"
+    vector_columns = ["image_vector", "text_vector"]
     #data_col = "text"
     #modality = Modality.TEXT
     label_col = "color"
@@ -31,12 +32,13 @@ if __name__ == "__main__":
 
     rounds = 10
 
-    benchmark = PokemonBenchmark(repo_root / "data" / "pokemon_db", vector_col, label_col, categories=categories, test_fraction=test_fraction, seed=seed)
+    #benchmark = PokemonBenchmark(repo_root / "data" / "pokemon_db", vector_col, label_col, categories=categories, test_fraction=test_fraction, seed=seed)
+    benchmark = PokemonMixedBenchmark(repo_root / "data" / "pokemon_db", vector_columns, label_col, categories=categories, test_fraction=test_fraction, seed=seed)
     #benchmark = PokemonModalityBenchmark(repo_root / "data" / "pokemon_db", data_col, modality, label_col, categories=categories, test_fraction=test_fraction, seed=seed)
     clusterer = KMeansClusterer(benchmark.unique_labels.shape[0])
     #clusterer = HDBSCANClusterer()
-    adapter = JohnAdapter(clusterer, epochs, learning_rate, benchmark)
-    #adapter = JayAdapter(clusterer, epochs, learning_rate, benchmark)
+    #adapter = JohnAdapter(clusterer, epochs, learning_rate, benchmark.embeddings)
+    adapter = JayAdapter(clusterer, epochs, learning_rate, benchmark.embeddings)
     #adapter = DirectLLMAdapter(spec, benchmark.unique_labels.shape[0], log_path=log_path)
     #eval = ContrastiveEval(batch_size, seed=seed)
     eval = TripletEval(batch_size, seed=seed, normalize_embeddings=normalize_embeddings)

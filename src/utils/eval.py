@@ -229,14 +229,14 @@ class TripletEval(ClusterEval):
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
         normalize_embeddings: bool = True, margin: float = 2.0,
-        preservation_weight: float = 0.05, sample_count: int = 32,
+        preservation_weight: float = 0.05, triplets_per_round: int = 32,
         seed: Optional[int] = None
     ):
         super().__init__(batch_size, shuffle_data, seed)
         self.triplet_loss_fn = TripletMarginLoss(margin=margin, p=2)
         self.normalize_embeddings = normalize_embeddings
         self.preservation_weight = preservation_weight
-        self.sample_count = sample_count
+        self.triplets_per_round = triplets_per_round
     
     def setup_data(self, benchmark: Benchmark):
         self.dataset: TripletDataset = TripletDataset(benchmark, self.normalize_embeddings)
@@ -281,7 +281,7 @@ class TripletEval(ClusterEval):
         chosen_item, positives, negatives = self.rng.choice(all_moves)
 
         triplet_options = list(itertools.product([chosen_item], positives, negatives))
-        to_choose = min(len(triplet_options), self.sample_count)
+        to_choose = min(len(triplet_options), self.triplets_per_round)
         triplets = self.rng.sample(triplet_options, to_choose)
         return triplets
 

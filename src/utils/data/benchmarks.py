@@ -145,7 +145,7 @@ class MixedEmbeddingBenchmark(TestBenchmark):
         embeddings = np.asarray([
             column_embeddings[column_index][row_index]
             for row_index, column_index in enumerate(selected_columns)
-        ], dtype=np.float64)
+        ], dtype=np.float32)
         labels = df[self.label_col].to_numpy()
         ids = df[self.id_col].to_numpy()
 
@@ -206,14 +206,14 @@ class PokemonBenchmark(EmbeddingBenchmark):
         table_name = "pokemon"
         super().__init__(db_path, table_name, vector_col, label_col, test_fraction, categories,  seed)
 
-class CelebaBenchmark(EmbeddingBenchmark):
+class PokemonMixedBenchmark(MixedEmbeddingBenchmark):
     def __init__(
-        self, db_path: Path, vector_col: str, label_col: str, 
+        self, db_path: Path, vector_columns: list[str], label_col: str, 
         test_fraction: float = 0.0, categories: list[str] = None, 
         seed: Optional[int] = None
     ):
-        table_name = "celeba"
-        super().__init__(db_path, table_name, vector_col, label_col, test_fraction, categories,  seed)
+        table_name = "pokemon"
+        super().__init__(db_path, table_name, vector_columns, label_col, test_fraction, categories,  seed)
 
 class PokemonModalityBenchmark(ModalityBenchmark):
     def __init__(
@@ -265,3 +265,12 @@ class PokemonModalityBenchmark(ModalityBenchmark):
             ind += 1
 
         self.items = items
+
+class CelebaBenchmark(EmbeddingBenchmark):
+    def __init__(
+        self, db_path: Path, vector_col: str, label_col: str, 
+        test_fraction: float = 0.0, categories: list[str] = None, 
+        seed: Optional[int] = None
+    ):
+        table_name = "celeba"
+        super().__init__(db_path, table_name, vector_col, label_col, test_fraction, categories,  seed)
