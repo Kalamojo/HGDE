@@ -1,11 +1,13 @@
 import torch
-from torch import nn
+from torch.nn import TripletMarginLoss
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
-from typing import Any, Optional
+from typing import Optional
+from collections.abc import Callable
 from src.utils.data.datasets import ContrastiveDataset, TripletDataset
 from src.utils.data.benchmarks import Benchmark
 from src.utils.predictions import Predictions
+from src.utils.models.llm import Item
 
 
 class ClusterEval:
@@ -27,27 +29,31 @@ class ClusterEval:
         if self.dataset is None:
             self.setup_data(benchmark)
 
-    def loss(self, batch: Any, model: nn.Module) -> torch.Tensor:
+    def loss(
+            self, batch: dict[str, torch.Tensor],
+            embed_call: Callable[[torch.Tensor], torch.Tensor]
+    ) -> torch.Tensor:
+        pass;
+
+    def render_batch(self, batch: dict[str, torch.Tensor]) -> list[str]:
         pass;
 
 # JohnEval
 
 class ContrastiveEval(ClusterEval):
     def __init__(
-        self, batch_size: int = 16, shuffle_data: bool = True,
-        margin: float = 2.0, l1_reg: float = 0.0001
+        self, batch_size: int = 16, shuffle_data: bool = True, margin: float = 2.0
     ):
         super().__init__(batch_size, shuffle_data)
         self.margin = margin
-        self.l1_reg = l1_reg
 
     def setup_data(self, benchmark: Benchmark):
-        self.dataset: ContrastiveDataset = ContrastiveDataset(benchmark.embeddings)
+        self.dataset: ContrastiveDataset = ContrastiveDataset(benchmark)
     
     def update(self, predictions: Predictions, benchmark: Benchmark):
         super().update(predictions, benchmark)
-        if predictions.labels is None or predictions.embeddings is None:
-            raise ValueError("Prediction labels and embeddings must be initialized to call eval update")
+        if predictions.labels is None:
+            raise ValueError("Prediction labels must be initialized to call eval update")
         
         sampled_move = benchmark.sample_pair(predictions.labels)
         if sampled_move is not None:            # None = nothing left to fix
@@ -58,11 +64,23 @@ class ContrastiveEval(ClusterEval):
             self.setup_loader()
 
     def loss(
-            self, batch: dict[str, torch.Tensor], model: nn.Module
+            self, batch: dict[str, torch.Tensor],
+            embed_call: Callable[[torch.Tensor], torch.Tensor],
+            goal_oriented: bool = True
     ) -> torch.Tensor:
-        goal_oriented = True
-        item1, item2, label1, label2, closer, total_items, unconstrained, pred_labels = batch["item1"], batch["item2"], batch["label1"], batch["label2"], batch["closer"], batch["total_items"], batch["unconstrained"], batch["pred_labels"]
-        item1_out, item2_out = model(item1), model(item2)
+        if self.dataset.embeddings is None:
+            raise ValueError("Dataset embeddings must be initialized to call eval loss")
+        if self.dataset.pred_labels is None:
+            raise ValueError("Dataset labels must be initialized to call eval loss")
+
+        ind1, ind2, closer = batch["ind1"], batch["ind2"], batch["closer"]
+        item1 = self.dataset.embeddings[ind1]
+        item2 = self.dataset.embeddings[ind2]
+        label1 = self.dataset.pred_labels[ind1]
+        label2 = self.dataset.pred_labels[ind2]
+        unconstrained = self.dataset.unconstrained
+        pred_labels = self.dataset.pred_labels
+        item1_out, item2_out = embed_call(item1), embed_call(item2)
 
         if goal_oriented:
             goal = [bool(l1 == l2) == bool(c) for l1, l2, c in zip(label1, label2, closer)]
@@ -70,11 +88,13 @@ class ContrastiveEval(ClusterEval):
             goal = [False] * item1.shape[0]
         non_goal_indices = [i for i, is_goal in enumerate(goal) if not is_goal]
 
-        m = total_items[-1]
+        m = self.dataset.embeddings.shape[0]
         n = item1.shape[0]
         weight = (m/n)+1
         uncon_weight = (m+n)/(m+(m*n))
-        
+
+        indices = None
+        distance = None
         if non_goal_indices:
             indices = torch.tensor(non_goal_indices, device=item1_out.device)
             distance = torch.linalg.vector_norm(
@@ -85,10 +105,10 @@ class ContrastiveEval(ClusterEval):
             for con in range(len(item1)):
                 if goal[con]:
                     continue
-                positive1 = (label1[con] == pred_labels[uncon][-1] and not closer[con]) or (closer[con] and label2[con] == pred_labels[uncon][-1])
-                positive2 = (label2[con] == pred_labels[uncon][-1] and not closer[con]) or (closer[con] and label1[con] == pred_labels[uncon][-1])
-                distance1 = torch.linalg.vector_norm(item1_out[con] - unconstrained[uncon][-1], dim=0)
-                distance2 = torch.linalg.vector_norm(item2_out[con] - unconstrained[uncon][-1], dim=0)
+                positive1 = (label1[con] == pred_labels[uncon] and not closer[con]) or (closer[con] and label2[con] == pred_labels[uncon])
+                positive2 = (label2[con] == pred_labels[uncon] and not closer[con]) or (closer[con] and label1[con] == pred_labels[uncon])
+                distance1 = torch.linalg.vector_norm(item1_out[con] - unconstrained[uncon], dim=0)
+                distance2 = torch.linalg.vector_norm(item2_out[con] - unconstrained[uncon], dim=0)
                 if positive1:
                     unconstrained_loss.append(uncon_weight * distance1.square())
                 else:
@@ -112,14 +132,30 @@ class ContrastiveEval(ClusterEval):
         else:
             loss = item1_out.sum() * 0
 
-        l1_norm = sum(p.abs().sum() for name, p in model.named_parameters() if 'bias' not in name)
-        final_loss = loss.mean() + unconstrained_loss_mean + self.l1_reg * l1_norm
+        final_loss = loss.mean() + unconstrained_loss_mean
         '''together = []
         for i in range(len(item1)):
             together.append((item1[i], item2[i], item1_out[i], item2_out[i]))
         got_closer = [(torch.linalg.vector_norm(one_in - two_in, dim=0) > torch.linalg.vector_norm(one_out - two_out, dim=0)).item() for (one_in, two_in, one_out, two_out) in together]
         print(f"\ngoal achieved: {goal}\ngot closer: {got_closer}\n")'''
         return final_loss
+
+    def render_batch(self, batch: dict[str, torch.Tensor]) -> list[str]:
+        if self.dataset.items is None:
+            raise ValueError("Dataset items must be initialized to call eval render_batch")
+
+        ind1_all, ind2_all, closer_all = batch["ind1"], batch["ind2"], batch["closer"]
+
+        batch_text = []
+        for ind1, ind2, closer in zip(ind1_all, ind2_all, closer_all):
+            item1 = self.dataset.items[ind1]
+            item2 = self.dataset.items[ind2]
+            closer_text = "closer to" if closer else "further away from"
+            batch_text.append(
+                f"{item1.anon_id} should be {closer_text} {item2.anon_id}"
+            )
+
+        return batch_text
 
 # JayEval
 
@@ -129,16 +165,16 @@ class TripletEval(ClusterEval):
         margin: float = 2.0, preservation_weight: float = 0.05
     ):
         super().__init__(batch_size, shuffle_data)
-        self.triplet_loss_fn = nn.TripletMarginLoss(margin=margin, p=2)
+        self.triplet_loss_fn = TripletMarginLoss(margin=margin, p=2)
         self.preservation_weight = preservation_weight
     
     def setup_data(self, benchmark: Benchmark):
-        self.dataset: TripletDataset = TripletDataset(benchmark.embeddings)
+        self.dataset: TripletDataset = TripletDataset(benchmark)
     
     def update(self, predictions: Predictions, benchmark: Benchmark):
         super().update(predictions, benchmark)
         if predictions.labels is None:
-            raise ValueError("Prediction labels and embeddings must be initialized to call eval update")
+            raise ValueError("Prediction labels must be initialized to call eval update")
         
         sampled_moves = benchmark.sample_triplets(predictions.labels)
         self.dataset.append_data(sampled_moves)
@@ -147,10 +183,17 @@ class TripletEval(ClusterEval):
             self.setup_loader()
 
     def loss(
-            self, batch: dict[str, torch.Tensor], model: nn.Module
+            self, batch: dict[str, torch.Tensor],
+            embed_call: Callable[[torch.Tensor], torch.Tensor]
     ) -> torch.Tensor:
-        anchor, positive, negative = batch["anchor"], batch["positive"], batch["negative"]
-        a_out, p_out, n_out = model(anchor), model(positive), model(negative)
+        if self.dataset.embeddings is None:
+            raise ValueError("Dataset embeddings must be initialized to call eval loss")
+
+        anchor_ind, positive_ind, negative_ind = batch["anchor_ind"], batch["positive_ind"], batch["negative_ind"]
+        anchor = self.dataset.embeddings[anchor_ind]
+        positive = self.dataset.embeddings[positive_ind]
+        negative = self.dataset.embeddings[negative_ind]
+        a_out, p_out, n_out = embed_call(anchor), embed_call(positive), embed_call(negative)
         
         triplet_loss = self.triplet_loss_fn(a_out, p_out, n_out)
         originals = torch.cat((anchor, positive, negative), dim=0)
@@ -159,3 +202,20 @@ class TripletEval(ClusterEval):
         
         loss = triplet_loss + self.preservation_weight * preservation_loss
         return loss
+
+    def render_batch(self, batch: dict[str, torch.Tensor]) -> list[str]:
+        if self.dataset.items is None:
+            raise ValueError("Dataset items must be initialized to call eval render_batch")
+
+        anchor_ind_all, positive_ind_all, negative_ind_all = batch["anchor_ind"], batch["positive_ind"], batch["negative_ind"]
+
+        batch_text = []
+        for aind, pind, nind in zip(anchor_ind_all, positive_ind_all, negative_ind_all):
+            anchor = self.dataset.items[aind]
+            positive = self.dataset.items[pind]
+            negative = self.dataset.items[nind]
+            batch_text.append(
+                f"{anchor.anon_id} should be closer to {positive.anon_id} than to {negative.anon_id}"
+            )
+
+        return batch_text

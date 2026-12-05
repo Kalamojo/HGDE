@@ -5,9 +5,12 @@ import polars as pl
 import random
 import itertools
 from pathlib import Path
+import re
 from collections import defaultdict
 from typing import Optional
+from collections.abc import Callable
 from src.utils.modality import Modality
+from src.utils.models.llm import Item
 
 
 class Benchmark:
@@ -22,6 +25,10 @@ class Benchmark:
         self.seed = seed
         self.rng = random.Random(self.seed)      # all feedback sampling draws from this, so runs are reproducible
         self.categories = categories
+        self.test_mask: Optional[NDArray[np.bool]] = None
+        self.test_items: Optional[set[int]] = None
+        self.embeddings: Optional[NDArray[np.float64]] = None
+        self.items: Optional[list[Item]] = None
         self.load_data()
 
     def load_df(self, required_columns: set[str]) -> pl.DataFrame:
@@ -220,7 +227,7 @@ class MixedEmbeddingBenchmark(TestBenchmark):
         embeddings = np.asarray([
             column_embeddings[column_index][row_index]
             for row_index, column_index in enumerate(selected_columns)
-        ], dtype=np.float32)
+        ], dtype=np.float64)
         labels = df[self.label_col].to_numpy()
         ids = df[self.id_col].to_numpy()
 
@@ -245,11 +252,13 @@ class ModalityBenchmark(TestBenchmark):
         self.modality = modality
         super().__init__(db_path, table_name, label_col, test_fraction, categories,  seed)
 
+    def load_items(self, df: pl.DataFrame, idx: list[int]):
+        pass;
+
     def load_data(self):
         required_columns = {self.data_col, self.label_col, self.id_col}
         df = self.load_df(required_columns)
 
-        raw_data = df[self.data_col].to_numpy()
         labels = df[self.label_col].to_numpy()
         ids = df[self.id_col].to_numpy()
 
@@ -258,12 +267,13 @@ class ModalityBenchmark(TestBenchmark):
             for i in range(len(labels)):
                 if labels[i] in self.categories:
                     idx.append(i)
-            raw_data = raw_data[idx]
             labels = labels[idx]
             ids = ids[idx]
+        else:
+            idx = list(range(len(labels)))
 
         unique_labels = np.unique(labels)
-        self.raw_data = raw_data
+        self.load_items(df, idx)
         self.load_members(labels, ids, unique_labels)
 
 class PokemonBenchmark(EmbeddingBenchmark):
@@ -275,3 +285,51 @@ class CelebaBenchmark(EmbeddingBenchmark):
     def __init__(self, db_path: Path, vector_col: str, label_col: str, test_fraction: float = 0.0, categories: list[str] = None, seed: int = 0):
         table_name = "celeba"
         super().__init__(db_path, table_name, vector_col, label_col, test_fraction, categories,  seed)
+
+class PokemonModalityBenchmark(ModalityBenchmark):
+    def __init__(self, db_path: Path, data_col: str, modality: Modality, label_col: str,
+                 test_fraction: float = 0.0, categories: Optional[list[str]] = None, seed: int = 0):
+        table_name = "pokemon"
+        self.name_col = "name"
+        self.REPO_ROOT = Path(__file__).resolve().parents[3]
+        super().__init__(db_path, table_name, data_col, modality, label_col, test_fraction, categories,  seed)
+
+    @staticmethod
+    def make_redactor(names: NDArray[np.object_]) -> Callable[[str, str], str]:
+        """Return redact(text, own_name). It replaces the item's own name with "this Pokémon" and every
+        other Pokémon name with "another Pokémon", so the text gives away neither the item's identity nor
+        its evolution family. Names shorter than 3 characters are skipped (they would match ordinary words)."""
+        long_names = [n for n in names if len(n) >= 3]
+        # longest names first, so "Mewtwo" is matched before "Mew"; (?<!\w)/(?!\w) = whole words only
+        pattern = re.compile(r"(?<!\w)(" + "|".join(re.escape(n) for n in long_names) + r")(?!\w)", flags=re.I)
+
+        def replace(m, own_name):
+            word = "this Pokémon" if m.group(0).lower() == own_name.lower() else "another Pokémon"
+            before = m.string[:m.start()].rstrip()
+            # capitalize at the start of the text or of a sentence
+            return word[0].upper() + word[1:] if not before or before[-1] in ".!?" else word
+
+        def redact(text: str, own_name: str) -> str:
+            return pattern.sub(lambda m: replace(m, own_name), text)
+
+        return redact
+
+    def load_items(self, df: pl.DataFrame, idx: list[int]):
+        raw_data = df[self.data_col].to_numpy()
+        names = df[self.name_col].to_numpy()
+
+        redactor = self.make_redactor(names)
+        perm = np.random.default_rng([self.seed, 3]).permutation(len(idx))
+        items = []
+        ind = 0
+        for i in idx:
+            if self.modality == Modality.IMAGE:
+                item = Item(idx=i, anon_id=f"item_{perm[ind]:03d}", image_path=self.REPO_ROOT / raw_data[i])
+            elif self.modality == Modality.TEXT:
+                item = Item(idx=i, anon_id=f"item_{perm[ind]:03d}", text=redactor(raw_data[i], names[i]))
+            else:
+                raise TypeError("Modality should be IMAGE or TEXT")
+            items.append(item)
+            ind += 1
+
+        self.items = items

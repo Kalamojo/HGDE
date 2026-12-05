@@ -4,3 +4,4 @@ src/test_data/*.pt
 .checkpoints/
 .vscode/
 .idea/
+src/utils/cache/
