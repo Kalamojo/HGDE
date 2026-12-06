@@ -91,11 +91,12 @@ class ContrastiveEval(ClusterEval):
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
         normalize_embeddings: bool = True, margin: float = 2.0,
-        seed: Optional[int] = None
+        unconstrained_weight: float = 1.0, seed: Optional[int] = None
     ):
         super().__init__(batch_size, shuffle_data, seed)
         self.normalize_embeddings = normalize_embeddings
         self.margin = margin
+        self.unconstrained_weight = unconstrained_weight
 
     def setup_data(self, benchmark: Benchmark):
         self.dataset: ContrastiveDataset = ContrastiveDataset(benchmark, self.normalize_embeddings)
@@ -166,27 +167,29 @@ class ContrastiveEval(ClusterEval):
             distance = torch.linalg.vector_norm(
                 item1_out.index_select(0, indices) - item2_out.index_select(0, indices), dim=1
             )
-        unconstrained_loss = []
-        for uncon in range(len(unconstrained)):
-            for con in range(len(item1)):
-                if goal[con]:
-                    continue
-                positive1 = (label1[con] == pred_labels[uncon] and not closer[con]) or (closer[con] and label2[con] == pred_labels[uncon])
-                positive2 = (label2[con] == pred_labels[uncon] and not closer[con]) or (closer[con] and label1[con] == pred_labels[uncon])
-                distance1 = torch.linalg.vector_norm(item1_out[con] - unconstrained[uncon], dim=0)
-                distance2 = torch.linalg.vector_norm(item2_out[con] - unconstrained[uncon], dim=0)
-                if positive1:
-                    unconstrained_loss.append(uncon_weight * distance1.square())
-                else:
-                    unconstrained_loss.append(uncon_weight * F.relu(self.margin - distance1).square())
-                if positive2:
-                    unconstrained_loss.append(uncon_weight * distance2.square())
-                else:
-                    unconstrained_loss.append(uncon_weight * F.relu(self.margin - distance2).square())
-        if unconstrained_loss:
-            unconstrained_loss_mean = torch.stack(unconstrained_loss).mean()
-        else:
-            unconstrained_loss_mean = 0
+        
+        unconstrained_loss_mean = 0
+
+        if self.unconstrained_weight > 0:
+            unconstrained_loss = []
+            for uncon in range(len(unconstrained)):
+                for con in range(len(item1)):
+                    if goal[con]:
+                        continue
+                    positive1 = (label1[con] == pred_labels[uncon] and not closer[con]) or (closer[con] and label2[con] == pred_labels[uncon])
+                    positive2 = (label2[con] == pred_labels[uncon] and not closer[con]) or (closer[con] and label1[con] == pred_labels[uncon])
+                    distance1 = torch.linalg.vector_norm(item1_out[con] - unconstrained[uncon], dim=0)
+                    distance2 = torch.linalg.vector_norm(item2_out[con] - unconstrained[uncon], dim=0)
+                    if positive1:
+                        unconstrained_loss.append(uncon_weight * distance1.square())
+                    else:
+                        unconstrained_loss.append(uncon_weight * F.relu(self.margin - distance1).square())
+                    if positive2:
+                        unconstrained_loss.append(uncon_weight * distance2.square())
+                    else:
+                        unconstrained_loss.append(uncon_weight * F.relu(self.margin - distance2).square())
+            if unconstrained_loss:
+                unconstrained_loss_mean = torch.stack(unconstrained_loss).mean()
         
         if non_goal_indices:
             non_goal_closer = closer.index_select(0, indices)
@@ -198,7 +201,7 @@ class ContrastiveEval(ClusterEval):
         else:
             loss = item1_out.sum() * 0
 
-        final_loss = loss.mean() + unconstrained_loss_mean
+        final_loss = loss.mean() + self.unconstrained_weight * unconstrained_loss_mean
         '''together = []
         for i in range(len(item1)):
             together.append((item1[i], item2[i], item1_out[i], item2_out[i]))
@@ -299,9 +302,11 @@ class TripletEval(ClusterEval):
         a_out, p_out, n_out = embed_call(anchor), embed_call(positive), embed_call(negative)
         
         triplet_loss = self.triplet_loss_fn(a_out, p_out, n_out)
-        originals = torch.cat((anchor, positive, negative), dim=0)
-        transformed = torch.cat((a_out, p_out, n_out), dim=0)
-        preservation_loss = F.mse_loss(transformed, F.normalize(originals, p=2, dim=1))
+        preservation_loss = 0
+        if self.preservation_weight > 0:
+            originals = torch.cat((anchor, positive, negative), dim=0)
+            transformed = torch.cat((a_out, p_out, n_out), dim=0)
+            preservation_loss = F.mse_loss(transformed, F.normalize(originals, p=2, dim=1))
         
         loss = triplet_loss + self.preservation_weight * preservation_loss
         return loss
