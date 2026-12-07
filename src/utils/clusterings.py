@@ -2,6 +2,7 @@ import numpy as np
 from numpy.typing import NDArray
 from sklearn.base import ClusterMixin
 from sklearn.cluster import HDBSCAN, KMeans
+from typing import Optional
 
 
 class Clusterer:
@@ -18,6 +19,6 @@ class HDBSCANClusterer(Clusterer):
         super().__init__(method)
 
 class KMeansClusterer(Clusterer):
-    def __init__(self, n_clusters: int, random_state: int | None = None):
+    def __init__(self, n_clusters: int, random_state: Optional[int] = None):
         method = KMeans(n_clusters=n_clusters, random_state=random_state)
         super().__init__(method)

@@ -3,8 +3,5 @@ __pycache__/
 src/test_data/*.pt
 .checkpoints/
 .vscode/
-results/benchmark_results/contrastive_runs1/
-results/benchmark_results/contrastive_runs2/
-results/benchmark_results/contrastive_runs3/
-results/benchmark_results/contrastive_runs4/
-results/benchmark_results/contrastive_runs5/
+.idea/
+src/utils/cache/

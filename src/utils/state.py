@@ -13,7 +13,7 @@ from src.utils.metrics import all_metrics, sample_pairs
 
 
 class ClusterState:
-    def __init__(self, benchmark: Benchmark, eval: ClusterEval, adapter: EmbeddingAdapter, verbose: bool):
+    def __init__(self, benchmark: Benchmark, eval: ClusterEval, adapter: EmbeddingAdapter, verbose: bool = True):
         self.benchmark = benchmark
         self.eval = eval
         self.adapter = adapter
@@ -126,10 +126,14 @@ class ClusterState:
 
     def log_results(self, pred_labels: NDArray[np.int_], losses: Optional[list[float]], embeddings: Optional[NDArray[np.float64]], init_embeddings: Optional[NDArray[np.float64]]):
         # please feel more than welcome to add to this
+        personalization = float("nan")
+        if embeddings.shape[-1] == init_embeddings.shape[-1]:
+            personalization = float(np.mean(np.linalg.norm(embeddings - init_embeddings, axis=1)))
+        
         row = {"round": len(self.history) + 1,
                **all_metrics(embeddings, pred_labels, self.benchmark.true_labels,
                              getattr(self.benchmark, "test_mask", None), self.auc_pairs),
-               "personalization": float(np.mean(np.linalg.norm(embeddings - init_embeddings, axis=1))),
+               "personalization": personalization,
                "loss": float(losses[-1]) if losses else float("nan")}
         self.history.append(row)
         if self.verbose:
