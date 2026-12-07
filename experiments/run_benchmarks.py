@@ -63,6 +63,8 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
                                  preservation_weight=args.preservation_weight,
                                  triplets_per_round=args.triplets_per_round,
                                  normalize_embeddings=args.normalize_embeddings)
+    elif args.eval == 'projection':
+        eval = evals.ContrastiveProjectionEval(batch_size=args.batch_size, l1_reg=args.l1_reg)
     else:
         print('unrecognized eval choose between contrastive or triplet')
     return eval, adapter
