@@ -51,6 +51,8 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
         adapter = adapters.JohnAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, dropout=args.dropout, l1_reg=args.l1_reg, verbose=args.verbose)
     elif args.model == 'triplet':
         adapter = adapters.JayAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, scaling_factor=args.scaling_factor, verbose=args.verbose)
+    if args.model == 'projection':
+        adapter = adapters.ProjectionAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, dropout=args.dropout, l1_reg=args.l1_reg, verbose=args.verbose)
     else:
         print('unrecognized model choose between contrastive or triplet')
 
@@ -94,7 +96,16 @@ def pokemon_benchmark(args, rounds, labels, vector):
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
     save_visualization_bundle(args, benchmark)
-    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
+    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metric
+
+def pokemon_mixed_benchmark(args, rounds, labels, vector_list):
+    db_path = repo_root / "data" / "pokemon_db"
+    benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,labels,0.20,)
+    eval, adapter = make_parts(args, benchmark_data, len(benchmark_data.unique_labels))
+    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
+    metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
+    save_visualization_bundle(args, benchmark)
+    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metric
 
 def celeba_benchmark(args, rounds, label):
     db_path = repo_root / "data" / "celeba_db"
@@ -165,13 +176,13 @@ def main(rounds, save_file, args):
         metrics, best_metrics, best_iteration, history = pokemon_benchmark(args, rounds, 'primary_type', 'text_vector')
         the_string += '"benchmark12": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs text vector clustering by primary type"') + ',\n'
         save(save_file, the_string)
-        metrics, best_metrics, best_iteration, history = pokemon_color_mixed_benchmark(args, rounds, 'primary_type', ['image_vector','text_vector'])
+        metrics, best_metrics, best_iteration, history = pokemon_mixed_benchmark(args, rounds, 'primary_type', ['image_vector','text_vector'])
         the_string += '"benchmark13": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image and text vector clustering by primary type"') + ',\n'
         save(save_file, the_string)
         metrics, best_metrics, best_iteration, history = pokemon_benchmark(args, rounds, 'is_baby', 'text_vector')
         the_string += '"benchmark14": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs text vector clustering by baby pokemon"') + ',\n'
         save(save_file, the_string)
-        metrics, best_metrics, best_iteration, history = pokemon_color_mixed_benchmark(args, rounds, 'is_baby', ['image_vector','text_vector'])
+        metrics, best_metrics, best_iteration, history = pokemon_mixed_benchmark(args, rounds, 'is_baby', ['image_vector','text_vector'])
         the_string += '"benchmark15": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image and text vector clustering by baby pokemon"') + ',\n'
         save(save_file, the_string)
         #metrics, best_metrics, best_iteration, history = celeba_benchmark(args, rounds, 'Chubby')
@@ -203,7 +214,7 @@ if __name__ == "__main__":
     # Added
     parser.add_argument("--margin", type=float, default=0.2)
     parser.add_argument("--triplets_per_round", type=int, default=64)
-    parser.add_argument("--normalize_embeddings", type=bool, default=False)
+    parser.add_argument("--normalize_embeddings", action='store_true')
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     main(args.rounds, args.save_file, args)

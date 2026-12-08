@@ -155,8 +155,8 @@ class ContrastiveEval(ClusterEval):
             goal = [False] * item1.shape[0]
         non_goal_indices = [i for i, is_goal in enumerate(goal) if not is_goal]
 
-        m = self.dataset.embeddings.shape[0]
         n = item1.shape[0]
+        m = self.dataset.embeddings.shape[0] - n
         weight = (m/n)+1
         uncon_weight = (m+n)/(m+(m*n))
 
@@ -202,11 +202,6 @@ class ContrastiveEval(ClusterEval):
             loss = item1_out.sum() * 0
 
         final_loss = loss.mean() + self.unconstrained_weight * unconstrained_loss_mean
-        '''together = []
-        for i in range(len(item1)):
-            together.append((item1[i], item2[i], item1_out[i], item2_out[i]))
-        got_closer = [(torch.linalg.vector_norm(one_in - two_in, dim=0) > torch.linalg.vector_norm(one_out - two_out, dim=0)).item() for (one_in, two_in, one_out, two_out) in together]
-        print(f"\ngoal achieved: {goal}\ngot closer: {got_closer}\n")'''
         return final_loss
 
     def render_batch(self, batch: dict[str, torch.Tensor]) -> list[str]:
@@ -235,45 +230,60 @@ class ContrastiveProjectionEval(ContrastiveEval):
             self.margin = margin
             self.l1_reg = l1_reg
     def loss(
-                self, batch: dict[str, torch.Tensor], model: nn.Module
+                self, batch: dict[str, torch.Tensor],
+                embed_call: Callable[[torch.Tensor], torch.Tensor],
+                goal_oriented: bool = True
         ) -> torch.Tensor:
-            item1, item2, label1, label2, closer, total_items, unconstrained, pred_labels, embeddings = batch["item1"], batch["item2"], batch["label1"], batch["label2"], batch["closer"], batch["total_items"], batch["unconstrained"], batch["pred_labels"], batch["embeddings"]
-            item1_out, item2_out = model(item1), model(item2)
+            ind1, ind2, closer = batch["ind1"], batch["ind2"], batch["closer"]
+            item1 = self.dataset.embeddings[ind1]
+            item2 = self.dataset.embeddings[ind2]
+            label1 = self.dataset.pred_labels[ind1]
+            label2 = self.dataset.pred_labels[ind2]
+            unconstrained = self.dataset.unconstrained
+            pred_labels = self.dataset.pred_labels
+            item1_out, item2_out = embed_call(self.dataset.embeddings, ind1, ind2, closer)
     
-            m = total_items[-1]
             n = item1.shape[0]
+            m = self.dataset.embeddings.shape[0] - n
             weight = (m/n)+1
             uncon_weight = (m+n)/(m+(m*n))
             distance = torch.linalg.vector_norm(
                 item1_out - item2_out, dim=1
             )
-            directions = []
-            uncon_mean = embeddings[-1].mean()
-            for n in range(len(item1)):
-                if closer[n]:
-                    directions.append((item1[n] + item2[n])/2 - uncon_mean)
-                else:
-                    directions.append((item1[n] - item2[n])/2 - uncon_mean)
-            unconstrained_loss = []
-            for uncon in range(len(unconstrained)):
-                for con in range(len(item1)):
-                    projection = torch.dot(unconstrained[uncon][-1], directions[con])
-                    positive1 = projection > 0
-                    positive2 = positive1 and closer[con]
-                    distance1 = torch.linalg.vector_norm(item1_out[con] - unconstrained[uncon][-1], dim=0)
-                    distance2 = torch.linalg.vector_norm(item2_out[con] - unconstrained[uncon][-1], dim=0)
-                    if positive1:
-                        unconstrained_loss.append(uncon_weight * abs(projection) * distance1.square())
-                    else:
-                        unconstrained_loss.append(uncon_weight * abs(projection) * F.relu(self.margin - distance1).square())
-                    if positive2:
-                        unconstrained_loss.append(uncon_weight * abs(projection) * distance2.square())
-                    else:
-                        unconstrained_loss.append(uncon_weight * abs(projection) * F.relu(self.margin - distance2).square())
-            if unconstrained_loss:
-                unconstrained_loss_mean = torch.stack(unconstrained_loss).mean()
+            if unconstrained.shape[0] == 0:
+                unconstrained_loss_mean = item1_out.sum() * 0
             else:
-                unconstrained_loss_mean = 0
+                uncon_mean = unconstrained.mean(dim=0)
+                closer_mask = closer.to(dtype=item1.dtype).unsqueeze(1)
+                directions = torch.where(
+                    closer_mask.bool(),
+                    (item1 + item2) / 2,
+                    (item1 - item2) / 2
+                ) - uncon_mean
+
+                # Vectorize over unconstrained items and contrastive pairs.
+                projection = unconstrained @ directions.T  # [unconstrained, pairs]
+                positive1 = projection > 0
+                positive2 = positive1.T & closer.unsqueeze(1)
+
+                distance1 = torch.cdist(item1_out, unconstrained)
+                distance2 = torch.cdist(item2_out, unconstrained)
+
+                magnitude = torch.abs(projection).T
+                item1_loss = torch.where(
+                    positive1.T,
+                    distance1.square(),
+                    F.relu(self.margin - distance1).square()
+                )
+                item2_loss = torch.where(
+                    positive2,
+                    distance2.square(),
+                    F.relu(self.margin - distance2).square()
+                )
+                unconstrained_loss_mean = uncon_weight * magnitude * (
+                    item1_loss + item2_loss
+                ).to(dtype=magnitude.dtype)
+                unconstrained_loss_mean = unconstrained_loss_mean.mean()
             
             loss = torch.where(
                 closer,
@@ -281,13 +291,7 @@ class ContrastiveProjectionEval(ContrastiveEval):
                 weight * F.relu(self.margin - distance).square()
             )
     
-            l1_norm = sum(p.abs().sum() for name, p in model.named_parameters() if 'bias' not in name)
-            final_loss = loss.mean() + unconstrained_loss_mean + self.l1_reg * l1_norm
-            '''together = []
-            for i in range(len(item1)):
-                together.append((item1[i], item2[i], item1_out[i], item2_out[i]))
-            got_closer = [(torch.linalg.vector_norm(one_in - two_in, dim=0) > torch.linalg.vector_norm(one_out - two_out, dim=0)).item() for (one_in, two_in, one_out, two_out) in together]
-            print(f"\ngoal achieved: {goal}\ngot closer: {got_closer}\n")'''
+            final_loss = loss.mean() + unconstrained_loss_mean
             return final_loss
     
 

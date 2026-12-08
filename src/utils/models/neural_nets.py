@@ -10,17 +10,24 @@ class JohnNet(nn.Module):
     def __init__(self, dimensions: int, hidden_size: int = 2048, dropout: float = 0.1):
         super(JohnNet, self).__init__()
         self.dimensions = dimensions
+        self.norm = nn.LayerNorm(dimensions)
         self.layer1 = nn.Linear(dimensions, hidden_size)
         self.dropout = nn.Dropout(p=dropout)
         self.layer2 = nn.Linear(hidden_size, dimensions)
 
+        # Start close to the identity mapping while allowing the residual branch
+        # to learn a useful embedding transformation.
+        nn.init.normal_(self.layer2.weight, mean=0.0, std=1e-3)
+        nn.init.zeros_(self.layer2.bias)
+
     def forward(self, x) -> torch.Tensor:
+        residual = x
+        x = self.norm(x)
         x = self.layer1(x)
-        x = nn.functional.gelu(x)
+        x = F.gelu(x)
         x = self.dropout(x)
         x = self.layer2(x)
-        x = F.normalize(x, p=2, dim=1)
-        return x
+        return F.normalize(residual + x, p=2, dim=-1)
 
 # Architecture of the model (can change)
 class JayNet(nn.Module):

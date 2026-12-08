@@ -117,6 +117,72 @@ class JohnAdapter(NNAdapter):
         l1_norm = sum(p.abs().sum() for name, p in self.model.named_parameters() if 'bias' not in name)
         return self.l1_reg * l1_norm
 
+class ProjectionAdapter(NNAdapter):
+    def __init__(
+            self, clusterer: Clusterer, epochs: int, learning_rate: float,
+            embeddings: NDArray[np.float64], hidden_size: int = 1024, dropout: float = 0.1,
+            l1_reg: float = 0.0001, verbose: bool = True
+    ):
+        if embeddings is None:
+            raise ValueError("Embedding dimensions must be known to create Adapter")
+        self.ind1 = None
+        self.ind2 = None
+        self.closer = None
+        self.projections = None
+        self.directions = 0
+        self._applied_directions = set()
+        
+        model = JohnNet(embeddings.shape[1], hidden_size, dropout)
+        optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+        self.l1_reg = l1_reg
+        super().__init__(clusterer, epochs, model, optimizer, verbose)
+
+    def embed_call(self, embeddings: torch.Tensor, ind1: torch.Tensor, ind2: torch.Tensor, closer: torch.Tensor) -> torch.Tensor:
+        if self.projections is None:
+            self.projections = embeddings.clone()
+
+        directions = []
+        for first, second, is_closer in zip(ind1, ind2, closer):
+            key = (int(first.item()), int(second.item()), bool(is_closer.item()))
+            if key in self._applied_directions:
+                continue
+
+            self.ind1 = ind1
+            self.ind2 = ind2
+            self.closer = closer
+            direction = embeddings[key[0]] + embeddings[key[1]] if key[2] else embeddings[key[0]] - embeddings[key[1]]
+            directions.append(direction / torch.linalg.vector_norm(direction))
+            self._applied_directions.add(key)
+            self.directions += 1
+
+        if directions:
+            units = torch.stack(directions, dim=1)
+            update = (embeddings @ units) @ units.T
+            self.projections = self.projections + update
+            self.projections = self.projections / torch.linalg.vector_norm(
+                self.projections, dim=1, keepdim=True
+            )
+
+        return self.model(self.projections[ind1]), self.model(self.projections[ind2])
+
+    def penalty(self) -> torch.Tensor:
+        l1_norm = sum(p.abs().sum() for name, p in self.model.named_parameters() if 'bias' not in name)
+        return self.l1_reg * l1_norm
+
+    def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
+        original_embeddings = torch.from_numpy(benchmark.embeddings)
+        if self.projections is not None:
+            embeddings = self.projections
+        else:
+            embeddings = original_embeddings
+        self.model.eval()
+        embeddings = self.model(embeddings).detach().numpy()
+        new_pred_labels = self.clusterer.run(embeddings)
+        self.predictions.update_labels(new_pred_labels)
+        self.predictions.update_embeddings(embeddings)
+
+        return new_pred_labels
+
 class JayAdapter(NNAdapter):
     def __init__(
             self, clusterer: Clusterer, epochs: int, learning_rate: float,
