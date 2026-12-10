@@ -5,6 +5,7 @@ from torch import optim
 from torch.optim import Optimizer
 import numpy as np
 from numpy.typing import NDArray
+from sklearn.cluster import AgglomerativeClustering
 from pathlib import Path
 from PIL import Image as PILImage
 import io
@@ -16,6 +17,7 @@ from src.utils.models.llm import ModelSpec, BedrockClient, Image, Text, Item, Gr
 from src.utils.modality import Modality
 from src.utils.clusterings import Clusterer
 from src.utils.data.benchmarks import Benchmark, EmbeddingBenchmark, ModalityBenchmark
+from src.utils.data.datasets import ContrastiveDataset, TripletDataset
 from src.utils.eval import ClusterEval
 from src.utils.predictions import Predictions
 
@@ -281,6 +283,199 @@ class SAEAdapter(NNAdapter):
         self.predictions.update_embeddings(new_embeddings)
 
         return new_pred_labels
+
+'''
+    Neural-network supervised baseline trained on the benchmark's non-test labels.
+'''
+class SupervisedClassifierAdapter(EmbeddingAdapter):
+    """MLP classifier trained on the benchmark's non-test labels."""
+
+    def __init__(self, epochs: int = 100, learning_rate: float = 1e-3,
+                 hidden_size: int = 256, verbose: bool = True):
+        super().__init__(verbose)
+        self.epochs = epochs
+        self.learning_rate = learning_rate
+        self.hidden_size = hidden_size
+        self.classifier: Optional[nn.Module] = None
+        self.optimizer: Optional[optim.Optimizer] = None
+
+    def setup_predictions(self, benchmark: EmbeddingBenchmark):
+        if benchmark.embeddings is None:
+            raise ValueError("Benchmark embeddings must be initialized to setup Adapter predictions")
+
+        label_to_id = {label: index for index, label in enumerate(benchmark.unique_labels)}
+        labels = np.asarray([label_to_id[label] for label in benchmark.true_labels], dtype=np.int64)
+        test_mask = getattr(benchmark, "test_mask", None)
+        train_mask = np.ones(len(labels), dtype=bool) if test_mask is None else ~test_mask
+        if not np.any(train_mask):
+            raise ValueError("At least one non-test item is required to train the classifier")
+        if np.unique(labels[train_mask]).size < 2:
+            raise ValueError("At least two classes must be represented among non-test items")
+
+        train_embeddings = torch.as_tensor(benchmark.embeddings[train_mask], dtype=torch.float32)
+        train_labels = torch.as_tensor(labels[train_mask], dtype=torch.long)
+        n_classes = len(benchmark.unique_labels)
+        input_size = benchmark.embeddings.shape[1]
+        self.classifier = nn.Sequential(
+            nn.Linear(input_size, self.hidden_size),
+            nn.ReLU(),
+            nn.Linear(self.hidden_size, self.hidden_size // 2),
+            nn.ReLU(),
+            nn.Linear(self.hidden_size // 2, n_classes),
+        )
+        self.optimizer = optim.Adam(self.classifier.parameters(), lr=self.learning_rate)
+
+        self.classifier.train()
+        criterion = nn.CrossEntropyLoss()
+        for _ in range(self.epochs):
+            self.optimizer.zero_grad()
+            loss = criterion(self.classifier(train_embeddings), train_labels)
+            loss.backward()
+            self.optimizer.step()
+        self.predict(benchmark)
+
+    def learn(self, eval: ClusterEval) -> list[float]:
+        _ = eval
+        return []
+
+    def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
+        if benchmark.embeddings is None:
+            raise ValueError("Benchmark embeddings must be initialized to make predictions")
+        if self.classifier is None:
+            raise ValueError("Classifier must be trained before calling predict")
+
+        embeddings = torch.as_tensor(benchmark.embeddings, dtype=torch.float32)
+        self.classifier.eval()
+        with torch.no_grad():
+            pred_labels = self.classifier(embeddings).argmax(dim=1).cpu().numpy().astype(np.int_)
+        self.predictions.update_labels(pred_labels)
+        self.predictions.update_embeddings(benchmark.embeddings)
+        return pred_labels
+
+'''
+    Neural-network baseline that learns pair similarity from user feedback, then reclusters the items.
+'''
+class PairwiseClassifierAdapter(EmbeddingAdapter):
+    """Learns pair similarity with an MLP, then groups items using predicted similarities."""
+
+    def __init__(self, clusterer: Clusterer, epochs: int = 100,
+                 learning_rate: float = 1e-3, hidden_size: int = 128, verbose: bool = True):
+        super().__init__(verbose)
+        self.clusterer = clusterer
+        self.epochs = epochs
+        self.learning_rate = learning_rate
+        self.hidden_size = hidden_size
+        self.n_clusters: Optional[int] = None
+        self.classifier: Optional[nn.Module] = None
+        self.optimizer: Optional[optim.Optimizer] = None
+        self.is_fitted = False
+        self.embedding_matrix: Optional[NDArray[np.float64]] = None
+
+    def setup_predictions(self, benchmark: EmbeddingBenchmark):
+        if benchmark.embeddings is None:
+            raise ValueError("Benchmark embeddings must be initialized to setup Adapter predictions")
+        if len(benchmark.unique_labels) < 2:
+            raise ValueError("At least two benchmark classes are required for hierarchical clustering")
+
+        self.n_clusters = len(benchmark.unique_labels)
+        self.embedding_matrix = benchmark.embeddings
+        pred_labels = self.clusterer.run(benchmark.embeddings)
+        self.predictions.update_labels(pred_labels)
+        self.predictions.update_embeddings(benchmark.embeddings)
+
+    @staticmethod
+    def _pair_features(
+        embeddings: NDArray[np.float64], pairs: NDArray[np.int_]
+    ) -> NDArray[np.float64]:
+        first = embeddings[pairs[:, 0]]
+        second = embeddings[pairs[:, 1]]
+        return np.concatenate((np.abs(first - second), first * second), axis=1)
+
+    def learn(self, eval: ClusterEval) -> list[float]:
+        dataset = eval.dataset
+        if dataset is None or self.embedding_matrix is None:
+            raise ValueError("Feedback data must be initialized before training the classifier")
+
+        if isinstance(dataset, ContrastiveDataset):
+            pairs = [(first, second) for first, second, _ in dataset.pairs]
+            targets = [int(closer) for _, _, closer in dataset.pairs]
+        elif isinstance(dataset, TripletDataset):
+            pairs = []
+            targets = []
+            for anchor, positive, negative in dataset.triplets:
+                pairs.extend(((anchor, positive), (anchor, negative)))
+                targets.extend((1, 0))
+        else:
+            raise TypeError("Pairwise classifier requires contrastive or triplet feedback")
+
+        if not pairs:
+            return []
+
+        pair_indices = np.asarray(pairs, dtype=np.int_)
+        pair_labels = np.asarray(targets, dtype=np.int_)
+        if np.unique(pair_labels).size < 2:
+            if self.verbose and not self.is_fitted:
+                print("Pairwise classifier needs both same- and different-class feedback; keeping the current clustering.")
+            return []
+
+        features = np.asarray(self._pair_features(self.embedding_matrix, pair_indices), dtype=np.float32)
+        feature_tensor = torch.as_tensor(features)
+        label_tensor = torch.as_tensor(pair_labels, dtype=torch.long)
+        if self.classifier is None:
+            self.classifier = nn.Sequential(
+                nn.Linear(features.shape[1], self.hidden_size),
+                nn.ReLU(),
+                nn.Linear(self.hidden_size, self.hidden_size // 2),
+                nn.ReLU(),
+                nn.Linear(self.hidden_size // 2, 2),
+            )
+            self.optimizer = optim.Adam(self.classifier.parameters(), lr=self.learning_rate)
+
+        criterion = nn.CrossEntropyLoss()
+        losses = []
+        self.classifier.train()
+        for _ in range(self.epochs):
+            self.optimizer.zero_grad()
+            loss = criterion(self.classifier(feature_tensor), label_tensor)
+            loss.backward()
+            self.optimizer.step()
+            losses.append(float(loss.item()))
+        self.is_fitted = True
+        return losses
+
+    def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
+        if benchmark.embeddings is None:
+            raise ValueError("Benchmark embeddings must be initialized to make predictions")
+        if self.n_clusters is None or self.predictions.labels is None:
+            raise ValueError("Adapter predictions must be initialized before calling predict")
+        if not self.is_fitted or self.classifier is None:
+            return self.predictions.labels
+
+        embeddings = benchmark.embeddings
+        n_items = len(embeddings)
+        similarities = np.eye(n_items, dtype=np.float64)
+        chunk_size = 4096
+        self.classifier.eval()
+        for first in range(n_items - 1):
+            for start in range(first + 1, n_items, chunk_size):
+                stop = min(start + chunk_size, n_items)
+                second_indices = np.arange(start, stop)
+                first_indices = np.full(len(second_indices), first, dtype=np.int_)
+                pairs = np.column_stack((first_indices, second_indices))
+                features = np.asarray(self._pair_features(embeddings, pairs), dtype=np.float32)
+                with torch.no_grad():
+                    probabilities = torch.softmax(self.classifier(torch.as_tensor(features)), dim=1)
+                    scores = probabilities[:, 1].cpu().numpy()
+                similarities[first, second_indices] = scores
+                similarities[second_indices, first] = scores
+
+        distances = np.clip(1.0 - similarities, 0.0, 1.0)
+        pred_labels = AgglomerativeClustering(
+            n_clusters=self.n_clusters, metric="precomputed", linkage="average"
+        ).fit_predict(distances).astype(np.int_)
+        self.predictions.update_labels(pred_labels)
+        self.predictions.update_embeddings(benchmark.embeddings)
+        return pred_labels
 
 class LLMAdapter(EmbeddingAdapter):
     def __init__(
