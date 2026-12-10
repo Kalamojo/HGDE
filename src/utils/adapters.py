@@ -636,7 +636,8 @@ class DirectLLMAdapter(LLMAdapter):
         if self.predictions.hints is None:
             raise ValueError("Prediction hints must be initialized to call adapter predict_prompt")
 
-        history_text = "\n".join([str(past) for past in self.history])
+        # only each round's reply: the full record holds the previous prompt, so the prompt would double every round
+        history_text = "\n".join(f"round {past['round']}: {past.get('response', '')}" for past in self.history)
         hints_text = "\n".join(self.predictions.hints)
         parts = [Text(
             "A user has an ideal way of clustering this collection in mind, which they have not told you. Your job is to "

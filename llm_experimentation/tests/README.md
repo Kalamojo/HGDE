@@ -30,7 +30,8 @@ Each test checks one unit (a function, or one behaviour of a class) on small han
 | `unit/test_check_models.py` | `check_models.py` | `ping` reports OK or FAIL without raising |
 | `unit/test_metrics.py` | `src/utils/metrics.py` | contingency table, pairwise P/R (= listing every pair), `sample_pairs`, `pair_auc` (= comparing every pair), `compute_metrics`, test ARI in `all_metrics` |
 | `unit/test_state.py` | `src/utils/state.py` | `ClusterState`'s AUC pairs and `log_results` (incl. `personalization`) |
-| `unit/test_benchmarks.py` | `src/utils/data/benchmarks.py` | the test split; test items never in feedback; same seed = same feedback; none once perfect |
+| `unit/test_benchmarks.py` | `src/utils/data/benchmarks.py` | the test split: size, same seed = same split, `build_clusters` leaves test items out |
+| `unit/test_eval.py` | `src/utils/eval.py` | the feedback: test items never in it, one item moved per round, same seed = same feedback, none once perfect |
 
 ## Integration test
 

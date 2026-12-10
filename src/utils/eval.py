@@ -24,6 +24,7 @@ class ClusterEval:
         self.shuffle_data = shuffle_data
         self.seed = seed
         self.rng = random.Random(self.seed)      # all feedback sampling draws from this, so runs are reproducible
+        self.test_items: set[int] = set()        # held-out items: never used in feedback
 
     def setup_data(self, benchmark: Benchmark):
         pass;
@@ -32,6 +33,7 @@ class ClusterEval:
         self.loader = DataLoader(self.dataset, self.batch_size, self.shuffle_data)
     
     def update(self, predictions: Predictions, benchmark: Benchmark):
+        self.test_items = benchmark.test_items or set()
         if self.dataset is None:
             self.setup_data(benchmark)
 
@@ -76,11 +78,13 @@ class ClusterEval:
 
         return must_not_link
 
-    @staticmethod
-    def build_clusters(labels: NDArray[np.object_ | np.int_]) -> dict[np.object_ | np.int_, set[int]]:
+    def build_clusters(self, labels: NDArray[np.object_ | np.int_]) -> dict[np.object_ | np.int_, set[int]]:
+        """label -> set of item indices, leaving out held-out test items so they never appear in feedback."""
         clusters = defaultdict(set)
 
         for i in range(len(labels)):
+            if i in self.test_items:
+                continue
             clusters[labels[i]].add(i)
 
         return clusters
@@ -224,9 +228,10 @@ class ContrastiveEval(ClusterEval):
 class ContrastiveProjectionEval(ContrastiveEval):
     def __init__(
             self, batch_size: int = 16, shuffle_data: bool = True,
-            margin: float = 2.0, normalize_embeddings: bool = True
+            margin: float = 2.0, normalize_embeddings: bool = True,
+            seed: Optional[int] = None
         ):
-            super().__init__(batch_size, shuffle_data, normalize_embeddings)
+            super().__init__(batch_size, shuffle_data, normalize_embeddings, seed=seed)
             self.margin = margin
     def loss(
                 self, batch: dict[str, torch.Tensor],

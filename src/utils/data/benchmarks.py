@@ -75,7 +75,8 @@ class TestBenchmark(Benchmark):
         self.test_mask = np.zeros(n, dtype=bool)
         n_test = int(round(self.test_fraction * n))
         if n_test:
-            self.test_mask[self.rng.choice(n, n_test, replace=False)] = True
+            # its own rng, so every benchmark class picks the same test items for the same seed
+            self.test_mask[np.random.default_rng(self.seed).choice(n, n_test, replace=False)] = True
         self.test_items = set(np.flatnonzero(self.test_mask).tolist())
 
     def load_members(self, labels: NDArray[np.object_], ids: NDArray[np.uint32], unique_labels: NDArray[np.object_]):

@@ -56,6 +56,9 @@ def run_experiment(name, config, seed, output_dir):
     ]
 
     for parameter, value in config.items():
+        if isinstance(value, bool):         # on/off flags (--normalize_embeddings) take no value
+            command += [f"--{parameter}"] if value else []
+            continue
         command.extend([f"--{parameter}", str(value)])
 
     print(f"\nRunning {name}, seed={seed}", flush=True)
