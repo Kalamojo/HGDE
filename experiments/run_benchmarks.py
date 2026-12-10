@@ -46,15 +46,22 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
-    clusterer = make_clusterer(args, k)
     if args.model == 'contrastive':
+        clusterer = make_clusterer(args, k)
         adapter = adapters.JohnAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, dropout=args.dropout, l1_reg=args.l1_reg, verbose=args.verbose)
     elif args.model == 'triplet':
+        clusterer = make_clusterer(args, k)
         adapter = adapters.JayAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, scaling_factor=args.scaling_factor, verbose=args.verbose)
     elif args.model == 'projection':
+        clusterer = make_clusterer(args, k)
         adapter = adapters.ProjectionAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, dropout=args.dropout, l1_reg=args.l1_reg, verbose=args.verbose)
+    elif args.model == 'classifier':
+        adapter = adapters.SupervisedClassifierAdapter(verbose=args.verbose)
+    elif args.model == 'feedback_classifier':
+        clusterer = make_clusterer(args, k)
+        adapter = adapters.PairwiseClassifierAdapter(clusterer, verbose=args.verbose)
     else:
-        print('unrecognized model choose between contrastive or triplet')
+        raise SystemExit('unrecognized model; choose contrastive, triplet, projection, classifier, or feedback_classifier')
 
     if args.eval == 'contrastive':
         eval = evals.ContrastiveEval(batch_size=args.batch_size,
@@ -68,7 +75,7 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
     elif args.eval == 'projection':
         eval = evals.ContrastiveProjectionEval(batch_size=args.batch_size, l1_reg=args.l1_reg, seed=args.seed)
     else:
-        print('unrecognized eval choose between contrastive or triplet')
+        raise SystemExit('unrecognized eval; choose contrastive, triplet, or projection')
     return eval, adapter
 
 def pokemon_color_benchmark(args, rounds, colors, vector):
@@ -192,8 +199,11 @@ def main(rounds, save_file, args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", required=True, help="contrastive = JohnNet, triplet = JayNet")
-    parser.add_argument("--eval", required=True, help="contrastive = contrastive loss, triplet = triplet loss")
+    parser.add_argument("--model", required=True,
+                        choices=["contrastive", "triplet", "projection", "classifier", "feedback_classifier"],
+                        help="classifier = supervised logistic regression; feedback_classifier = pairwise logistic regression")
+    parser.add_argument("--eval", required=True, choices=["contrastive", "triplet", "projection"],
+                        help="feedback format: contrastive pairs, triplets, or projection pairs")
     parser.add_argument("--lr", type=float, default=0.003)
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--rounds", type=int, default=10)
