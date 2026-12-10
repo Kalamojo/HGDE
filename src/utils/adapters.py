@@ -131,37 +131,65 @@ class ProjectionAdapter(NNAdapter):
         self.projections = None
         self.directions = 0
         self._applied_directions = set()
-        
+        self._direction_units = []
+        self.projection_matrix = None
+
         model = JohnNet(embeddings.shape[1], hidden_size, dropout)
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
         self.l1_reg = l1_reg
         super().__init__(clusterer, epochs, model, optimizer, verbose)
 
-    def embed_call(self, embeddings: torch.Tensor, ind1: torch.Tensor, ind2: torch.Tensor, closer: torch.Tensor) -> torch.Tensor:
-        if self.projections is None:
-            self.projections = embeddings.clone()
+    @staticmethod
+    def normalize(x: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
+        norm = torch.linalg.vector_norm(x, dim=-1, keepdim=True)
+        return x / norm.clamp_min(eps)
 
-        directions = []
-        for first, second, is_closer in zip(ind1, ind2, closer):
-            key = (int(first.item()), int(second.item()), bool(is_closer.item()))
-            if key in self._applied_directions:
-                continue
-
-            self.ind1 = ind1
-            self.ind2 = ind2
-            self.closer = closer
-            direction = embeddings[key[0]] + embeddings[key[1]] if key[2] else embeddings[key[0]] - embeddings[key[1]]
-            directions.append(direction / torch.linalg.vector_norm(direction))
-            self._applied_directions.add(key)
-            self.directions += 1
-
-        if directions:
-            units = torch.stack(directions, dim=1)
-            update = (embeddings @ units) @ units.T
-            self.projections = self.projections + update
-            self.projections = self.projections / torch.linalg.vector_norm(
-                self.projections, dim=1, keepdim=True
+    def embed_call(self, embeddings: torch.Tensor, ind1: torch.Tensor,
+                   ind2: torch.Tensor, closer: torch.Tensor) -> torch.Tensor:
+        """Build a generalizable linear feature projection from pairwise feedback."""
+        if self.projection_matrix is None:
+            self.projection_matrix = torch.eye(
+                embeddings.shape[1], device=embeddings.device, dtype=embeddings.dtype
             )
+
+        with torch.no_grad():
+            for first, second, is_closer in zip(ind1, ind2, closer):
+                i = int(first.item())
+                j = int(second.item())
+                positive = bool(is_closer.item())
+                key = (i, j, positive)
+                if i == j or key in self._applied_directions:
+                    continue
+
+                # Keep the feature direction rather than a pair-specific embedding change.
+                if positive:
+                    direction = embeddings[i] + embeddings[j]
+                else:
+                    direction = embeddings[i] - embeddings[j]
+
+                unit = self.normalize(direction)
+                norm = torch.linalg.vector_norm(unit)
+                if not torch.isfinite(norm) or norm.item() < 1e-6:
+                    continue
+
+                # Gram-Schmidt prevents duplicate feedback from repeatedly changing the same feature.
+                for existing in self._direction_units:
+                    unit = unit - torch.dot(unit, existing) * existing
+                unit = self.normalize(unit)
+                if torch.linalg.vector_norm(unit).item() < 1e-6:
+                    continue
+
+                sign = 1.0 if positive else -1.0
+                self.projection_matrix = self.projection_matrix + sign * torch.outer(unit, unit)
+                self._direction_units.append(unit.detach().clone())
+                self._applied_directions.add(key)
+                self.directions += 1
+
+        if self.projection_matrix is None:
+            projected = embeddings
+        else:
+            projected = embeddings @ self.projection_matrix.T
+        self.projections = self.normalize(projected)
 
         return self.model(self.projections[ind1]), self.model(self.projections[ind2])
 
@@ -171,10 +199,12 @@ class ProjectionAdapter(NNAdapter):
 
     def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
         original_embeddings = torch.from_numpy(benchmark.embeddings)
-        if self.projections is not None:
-            embeddings = self.projections
-        else:
+        if self.projection_matrix is None:
             embeddings = original_embeddings
+        else:
+            matrix = self.projection_matrix.to(original_embeddings.device)
+            embeddings = self.normalize(original_embeddings @ matrix.T)
+
         self.model.eval()
         embeddings = self.model(embeddings).detach().numpy()
         new_pred_labels = self.clusterer.run(embeddings)
