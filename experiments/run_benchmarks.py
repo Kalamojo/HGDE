@@ -18,20 +18,23 @@ import argparse
 
 '''
     Description:
-        This file is design to run every set up benchmark with different arguments from the command line
-
-    Editing:
-        Add any benchmark using the given format and add any arguments. Just ensure that anything you add does not break
-        other unrelated things.
+        This file is design to run every benchmark from the command line with the given options and save the results.
+        description of the options are detailed in the main function
     
     Example Usage:
         python3 experiments/run_benchmarks.py --model contrastive --eval contrastive --lr 0.0001 --save_file results/benchmark_results/contrastive_run.json --rounds 20
 '''
 
+'''
+    makes the string to save in the file
+'''
 def make_string(metrics, best_metrics, best_iteration, history, args, description='"none"'):
     the_string = '{"test": ' + json.dumps(vars(args), default=str) + ',\n"description": ' + description + ',\n"final_metrics": ' + json.dumps(metrics) + ',\n"best_metrics": ' + json.dumps(best_metrics) + ',\n"best_iteration": ' + json.dumps(best_iteration) + ',\n"history": ' + json.dumps(history) + '}\n'
     return the_string
 
+'''
+    makes clusterer used in the benchmark
+'''
 def make_clusterer(args, k):
     # k = this benchmark's number of classes (None = not fixed). default: k-means when k is known, else HDBSCAN
     choice = args.clusterer or ('kmeans' if k else 'hdbscan')
@@ -41,6 +44,9 @@ def make_clusterer(args, k):
         raise SystemExit('--clusterer kmeans needs --k for this benchmark')
     return clusterings.KMeansClusterer(args.k or k, random_state=0)
 
+'''
+    makes the parts of the model based on the given arguments
+'''
 def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
     # a new eval and adapter (fresh model, optimizer and data loader), so no benchmark trains on an earlier one's state
     random.seed(args.seed)
@@ -65,7 +71,8 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
 
     if args.eval == 'contrastive':
         eval = evals.ContrastiveEval(batch_size=args.batch_size,
-                                     normalize_embeddings=args.normalize_embeddings)
+                                     normalize_embeddings=args.normalize_embeddings,
+                                     margin=args.margin)
     elif args.eval == 'triplet':
         eval = evals.TripletEval(batch_size=args.batch_size, 
                                  margin=args.margin,
@@ -73,11 +80,16 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
                                  triplets_per_round=args.triplets_per_round,
                                  normalize_embeddings=args.normalize_embeddings)
     elif args.eval == 'projection':
-        eval = evals.ContrastiveProjectionEval(batch_size=args.batch_size, l1_reg=args.l1_reg)
+        eval = evals.ContrastiveProjectionEval(batch_size=args.batch_size,
+                                               normalize_embeddings=args.normalize_embeddings,
+                                               margin=args.margin)
     else:
         raise SystemExit('unrecognized eval; choose contrastive, triplet, or projection')
     return eval, adapter
 
+'''
+    runs pokemon color related benchmarks
+'''
 def pokemon_color_benchmark(args, rounds, colors, vector):
     db_path = repo_root / "data" / "pokemon_db"
     benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,)
@@ -87,6 +99,9 @@ def pokemon_color_benchmark(args, rounds, colors, vector):
     save_visualization_bundle(args, benchmark)
     return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
 
+'''
+    runs pokemon color related benchmarks with multimodal vectors
+'''
 def pokemon_color_mixed_benchmark(args, rounds, colors, vector_list):
     db_path = repo_root / "data" / "pokemon_db"
     benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,'color',0.20,categories=colors,)
@@ -96,6 +111,9 @@ def pokemon_color_mixed_benchmark(args, rounds, colors, vector_list):
     save_visualization_bundle(args, benchmark)
     return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
 
+'''
+    runs pokemon non-color related benchmarks
+'''
 def pokemon_benchmark(args, rounds, labels, vector):
     db_path = repo_root / "data" / "pokemon_db"
     benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,)
@@ -105,6 +123,9 @@ def pokemon_benchmark(args, rounds, labels, vector):
     save_visualization_bundle(args, benchmark)
     return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metric
 
+'''
+    runs pokemon non-color related benchmarks with multimodal vectors
+'''
 def pokemon_mixed_benchmark(args, rounds, labels, vector_list):
     db_path = repo_root / "data" / "pokemon_db"
     benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,labels,0.20,)
@@ -114,6 +135,9 @@ def pokemon_mixed_benchmark(args, rounds, labels, vector_list):
     save_visualization_bundle(args, benchmark)
     return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metric
 
+'''
+    runs celeba benchmarks
+'''
 def celeba_benchmark(args, rounds, label):
     db_path = repo_root / "data" / "celeba_db"
     benchmark_data = benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,)
@@ -123,10 +147,16 @@ def celeba_benchmark(args, rounds, label):
     save_visualization_bundle(args, benchmark)
     return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
 
+'''
+    saves the string after each benchmark in case of crashes
+'''
 def save(save_file, the_string):
     # writes every benchmark finished so far (trailing , replaced by }), so stopping mid-run keeps them
     save_file.write_text(the_string[:-2] + '}', encoding='utf-8')
 
+'''
+    saves all the necessary data for the visualize_embeddings_using_pca.py if the folder was specified
+'''
 def save_visualization_bundle(args, benchmark):
     if args.visualization_dir is None:
         return
@@ -136,6 +166,9 @@ def save_visualization_bundle(args, benchmark):
     bundle = benchmark.save_visualization_data(output_dir, vars(args))
     print(f"Saved visualization data to {bundle}")
 
+'''
+    runs the benchmarks with the given arguments, description of each benchmark is provided
+'''
 def main(rounds, save_file, args):
     save_file = Path(save_file)
     if not save_file.is_absolute():
@@ -143,7 +176,6 @@ def main(rounds, save_file, args):
     save_file.parent.mkdir(parents=True, exist_ok=True)
 
     the_string = '{ '
-    # to add a benchmark, copy the next two lines and replace benchmark1 with your benchmark
     metrics, best_metrics, best_iteration, history = pokemon_color_benchmark(args, rounds, ['red','blue'], 'image_vector')
     the_string += '"benchmark1": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image vector clustering by red and blue"') + ',\n'
     save(save_file, the_string)
@@ -192,27 +224,29 @@ def main(rounds, save_file, args):
         metrics, best_metrics, best_iteration, history = pokemon_mixed_benchmark(args, rounds, 'is_baby', ['image_vector','text_vector'])
         the_string += '"benchmark15": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs image and text vector clustering by baby pokemon"') + ',\n'
         save(save_file, the_string)
-        #metrics, best_metrics, best_iteration, history = celeba_benchmark(args, rounds, 'Chubby')
-        #the_string += '"benchmark16": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs celeba dataset and clusters by chubby"') + ',\n'
-        #metrics, best_metrics, best_iteration, history = celeba_benchmark(args, rounds, 'Black_Hair')
-        #the_string += '"benchmark17": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs celeba dataset and clusters by black hair"') + ',\n'
+        metrics, best_metrics, best_iteration, history = celeba_benchmark(args, rounds, 'Chubby')
+        the_string += '"benchmark16": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs celeba dataset and clusters by chubby"') + ',\n'
+        save(save_file, the_string)
+        metrics, best_metrics, best_iteration, history = celeba_benchmark(args, rounds, 'Black_Hair')
+        the_string += '"benchmark17": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs celeba dataset and clusters by black hair"') + ',\n'
+        save(save_file, the_string)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True,
                         choices=["contrastive", "triplet", "projection", "classifier", "feedback_classifier"],
-                        help="classifier = supervised logistic regression; feedback_classifier = pairwise logistic regression")
+                        help="contrastive = user-weighted contrastive learning method; triplet = triplet learning method; projection = projection contrastive learning method; classifier = supervised NN baseline; feedback_classifier = pairwise NN baseline")
     parser.add_argument("--eval", required=True, choices=["contrastive", "triplet", "projection"],
                         help="feedback format: contrastive pairs, triplets, or projection pairs")
     parser.add_argument("--lr", type=float, default=0.003)
     parser.add_argument("--epochs", type=int, default=10)
-    parser.add_argument("--rounds", type=int, default=10)
+    parser.add_argument("--rounds", type=int, default=10, help="the number of user corrections before stopping")
     parser.add_argument("--hidden_size", type=int, default=128)
-    parser.add_argument("--dropout", type=float, default=0.1)
-    parser.add_argument("--scaling_factor", type=float, default=0.05)
+    parser.add_argument("--dropout", type=float, default=0.1, help="used only in contrastive and projection")
+    parser.add_argument("--scaling_factor", type=float, default=0.05, help="only used in triplet")
     parser.add_argument("--batch_size", type=int, default=32)
-    parser.add_argument("--l1_reg", type=float, default=0.0001)
-    parser.add_argument("--preservation_weight", type=float, default=0.5)
+    parser.add_argument("--l1_reg", type=float, default=0.0001, help="used only in contrastive and projection")
+    parser.add_argument("--preservation_weight", type=float, default=0.5, help="only used in triplet")
     parser.add_argument("--save_file", required=True, help="The output file to save")
     parser.add_argument("--visualization_dir", type=Path, default=None,
                         help="Optional directory for aligned baseline/final embeddings and assignments, one bundle per benchmark")
@@ -221,8 +255,7 @@ if __name__ == "__main__":
     parser.add_argument("--clusterer", choices=['hdbscan', 'kmeans'], default=None, help="default: kmeans for benchmarks with a fixed number of classes (e.g. red/blue: k=2), else hdbscan")
     parser.add_argument("--k", type=int, default=None, help="override k for kmeans (default: the benchmark's number of classes)")
     parser.add_argument("--verbose", action='store_true', help="prints epoch progress")
-    # Added
-    parser.add_argument("--margin", type=float, default=0.2)
+    parser.add_argument("--margin", type=float, default=0.2, help="the margin in the learning evals ")
     parser.add_argument("--triplets_per_round", type=int, default=64)
     parser.add_argument("--normalize_embeddings", action='store_true')
     parser.add_argument("--seed", type=int, default=42)

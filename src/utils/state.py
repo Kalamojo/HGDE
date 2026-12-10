@@ -10,6 +10,7 @@ from src.utils.adapters import EmbeddingAdapter
 from src.utils.data.benchmarks import Benchmark
 from src.utils.eval import ClusterEval
 from src.utils.metrics import all_metrics, sample_pairs
+import time
 
 
 class ClusterState:
@@ -134,7 +135,8 @@ class ClusterState:
                **all_metrics(embeddings, pred_labels, self.benchmark.true_labels,
                              getattr(self.benchmark, "test_mask", None), self.auc_pairs),
                "personalization": personalization,
-               "loss": float(losses[-1]) if losses else float("nan")}
+               "loss": float(losses[-1]) if losses else float("nan"),
+               "timestamp": time.perf_counter()}
         self.history.append(row)
         if self.verbose:
           print(f"Round {row['round']}: ARI {row['ari']:.3f} | test ARI {row['test_ari']:.3f} | "

@@ -224,23 +224,18 @@ class ContrastiveEval(ClusterEval):
 class ContrastiveProjectionEval(ContrastiveEval):
     def __init__(
             self, batch_size: int = 16, shuffle_data: bool = True,
-            margin: float = 2.0, l1_reg: float = 0.0001
+            margin: float = 2.0, normalize_embeddings: bool = True
         ):
-            super().__init__(batch_size, shuffle_data)
+            super().__init__(batch_size, shuffle_data, normalize_embeddings)
             self.margin = margin
-            self.l1_reg = l1_reg
     def loss(
                 self, batch: dict[str, torch.Tensor],
                 embed_call: Callable[[torch.Tensor], torch.Tensor],
-                goal_oriented: bool = True
         ) -> torch.Tensor:
             ind1, ind2, closer = batch["ind1"], batch["ind2"], batch["closer"]
             item1 = self.dataset.embeddings[ind1]
             item2 = self.dataset.embeddings[ind2]
-            label1 = self.dataset.pred_labels[ind1]
-            label2 = self.dataset.pred_labels[ind2]
             unconstrained = self.dataset.unconstrained
-            pred_labels = self.dataset.pred_labels
             item1_out, item2_out = embed_call(self.dataset.embeddings, ind1, ind2, closer)
     
             n = item1.shape[0]
