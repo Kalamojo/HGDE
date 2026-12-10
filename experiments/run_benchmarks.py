@@ -51,29 +51,29 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
         adapter = adapters.JohnAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, dropout=args.dropout, l1_reg=args.l1_reg, verbose=args.verbose)
     elif args.model == 'triplet':
         adapter = adapters.JayAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, scaling_factor=args.scaling_factor, verbose=args.verbose)
-    if args.model == 'projection':
+    elif args.model == 'projection':
         adapter = adapters.ProjectionAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, dropout=args.dropout, l1_reg=args.l1_reg, verbose=args.verbose)
     else:
         print('unrecognized model choose between contrastive or triplet')
 
     if args.eval == 'contrastive':
         eval = evals.ContrastiveEval(batch_size=args.batch_size,
-                                     normalize_embeddings=args.normalize_embeddings)
+                                     normalize_embeddings=args.normalize_embeddings, seed=args.seed)
     elif args.eval == 'triplet':
         eval = evals.TripletEval(batch_size=args.batch_size, 
                                  margin=args.margin,
                                  preservation_weight=args.preservation_weight,
                                  triplets_per_round=args.triplets_per_round,
-                                 normalize_embeddings=args.normalize_embeddings)
+                                 normalize_embeddings=args.normalize_embeddings, seed=args.seed)
     elif args.eval == 'projection':
-        eval = evals.ContrastiveProjectionEval(batch_size=args.batch_size, l1_reg=args.l1_reg)
+        eval = evals.ContrastiveProjectionEval(batch_size=args.batch_size, l1_reg=args.l1_reg, seed=args.seed)
     else:
         print('unrecognized eval choose between contrastive or triplet')
     return eval, adapter
 
 def pokemon_color_benchmark(args, rounds, colors, vector):
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,)
+    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,seed=args.seed)
     eval, adapter = make_parts(args, benchmark_data, len(colors) if colors else None)
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
@@ -82,7 +82,7 @@ def pokemon_color_benchmark(args, rounds, colors, vector):
 
 def pokemon_color_mixed_benchmark(args, rounds, colors, vector_list):
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,'color',0.20,categories=colors,)
+    benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,'color',0.20,categories=colors,seed=args.seed)
     eval, adapter = make_parts(args, benchmark_data, len(colors) if colors else None)
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
@@ -91,7 +91,7 @@ def pokemon_color_mixed_benchmark(args, rounds, colors, vector_list):
 
 def pokemon_benchmark(args, rounds, labels, vector):
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,)
+    benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,seed=args.seed)
     eval, adapter = make_parts(args, benchmark_data, len(benchmark_data.unique_labels))
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
@@ -100,7 +100,7 @@ def pokemon_benchmark(args, rounds, labels, vector):
 
 def pokemon_mixed_benchmark(args, rounds, labels, vector_list):
     db_path = repo_root / "data" / "pokemon_db"
-    benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,labels,0.20,)
+    benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,labels,0.20,seed=args.seed)
     eval, adapter = make_parts(args, benchmark_data, len(benchmark_data.unique_labels))
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
@@ -109,7 +109,7 @@ def pokemon_mixed_benchmark(args, rounds, labels, vector_list):
 
 def celeba_benchmark(args, rounds, label):
     db_path = repo_root / "data" / "celeba_db"
-    benchmark_data = benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,)
+    benchmark_data = benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,seed=args.seed)
     eval, adapter = make_parts(args, benchmark_data, 2)
     benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
     metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)

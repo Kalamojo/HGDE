@@ -191,10 +191,6 @@ The finished runs, charts and summary table, and what each run folder holds, are
 
 ## Known confounds
 
-=======
-## Known confounds
-
->>>>>>> main
 - **Recognition.** Ids are anonymous and names redacted, but a model may still recognize a Pokémon
   from its picture and recall its official colour: world knowledge our embedding models only partly have.
 - **The text arm is easy for color.** Descriptions often state the colour; for a matching model

@@ -31,7 +31,8 @@ class ClusterState:
     def full_recluster(self, rounds: int):
         self.eval.setup_data(self.benchmark)
         self.adapter.setup_predictions(self.benchmark)
-        self.baseline_embeddings = self.adapter.predictions.embeddings.copy()
+        embeddings = self.adapter.predictions.embeddings       # None for adapters without vectors (LLM)
+        self.baseline_embeddings = embeddings.copy() if embeddings is not None else None
         self.baseline_clusters = self.adapter.predictions.labels.copy()
 
         best_metrics = {'test_pairwise_f1': -1,
@@ -127,7 +128,7 @@ class ClusterState:
     def log_results(self, pred_labels: NDArray[np.int_], losses: Optional[list[float]], embeddings: Optional[NDArray[np.float64]], init_embeddings: Optional[NDArray[np.float64]]):
         # please feel more than welcome to add to this
         personalization = float("nan")
-        if embeddings.shape[-1] == init_embeddings.shape[-1]:
+        if embeddings is not None and init_embeddings is not None and embeddings.shape[-1] == init_embeddings.shape[-1]:
             personalization = float(np.mean(np.linalg.norm(embeddings - init_embeddings, axis=1)))
         
         row = {"round": len(self.history) + 1,
