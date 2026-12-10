@@ -30,6 +30,11 @@ class ClusterEval:
         pass;
     
     def setup_loader(self):
+        if self.dataset is None:
+            raise ValueError("Dataset must be initialized before setting up the data loader")
+        if len(self.dataset) == 0:
+            self.loader = None
+            return
         self.loader = DataLoader(self.dataset, self.batch_size, self.shuffle_data)
     
     def update(self, predictions: Predictions, benchmark: Benchmark):

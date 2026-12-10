@@ -79,20 +79,15 @@ class ClusterState:
         np.save(output_dir / "transformed_embeddings.npy", final_embeddings)
 
         fields = ["row_index", "item_id", "true_label", "cluster_before", "cluster_after", "is_test"]
-        for metadata_row in self.benchmark.metadata:
-            for key in ("name", "dex_num"):
-                if key in metadata_row and key not in fields:
-                    fields.append(key)
         with (output_dir / "assignments.csv").open("w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fields)
             writer.writeheader()
-            for i, metadata_row in enumerate(self.benchmark.metadata):
+            for i in range(self.benchmark.embeddings.shape[0]):
                 row = {"row_index": i, "item_id": self.benchmark.ids[i],
                        "true_label": self.benchmark.true_labels[i],
                        "cluster_before": self.baseline_clusters[i],
                        "cluster_after": final_clusters[i],
                        "is_test": bool(self.benchmark.test_mask[i])}
-                row.update({key: metadata_row.get(key, "") for key in fields if key in ("name", "dex_num")})
                 writer.writerow({key: str(value) for key, value in row.items()})
 
         manifest = {

@@ -57,6 +57,8 @@ class NNAdapter(EmbeddingAdapter):
 
     def learn(self, eval: ClusterEval) -> list[float]:
         if eval.loader is None:
+            if eval.dataset is not None and len(eval.dataset) == 0:
+                return []
             raise ValueError("Data loader has not yet been initialized. Perform eval update first")
         
         losses = []
