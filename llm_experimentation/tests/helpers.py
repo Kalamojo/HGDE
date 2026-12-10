@@ -1,7 +1,7 @@
 """Shared test helpers (conftest.py puts this folder on sys.path; tests use `import helpers`).
 
     make_toy_sel        a small synthetic Selection (no database): 30 items, 3 classes, a 20% test set
-    make_toy_benchmark  a src/utils Benchmark built from a label array, without the database
+    make_toy_benchmark  a src/utils TestBenchmark built from a label array, without the database
     ScriptedClient      a stand-in LLM that returns the replies a test gives it
     make_strategy       an LLM strategy on a toy Selection with text inputs and one worker
 
@@ -11,7 +11,6 @@ Importing it also puts llm_experimentation/ and the repo root on sys.path.
 from __future__ import annotations
 
 import json
-import random
 import sys
 from pathlib import Path
 
@@ -23,9 +22,9 @@ for p in (str(LLM_DIR), str(REPO_ROOT)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from llm_cluster.data import Item, Selection  # noqa: E402
+from llm_cluster.data import Item, Selection, make_feedback  # noqa: E402
 from llm_cluster.llm import MODELS, LLMSettings, UsageLog  # noqa: E402
-from src.utils.data.benchmarks import Benchmark  # noqa: E402
+from src.utils.data.benchmarks import TestBenchmark  # noqa: E402
 from src.utils.metrics import sample_pairs  # noqa: E402
 
 LABELS = ("red", "blue", "green")
@@ -48,15 +47,16 @@ def make_toy_sel(img_dir: Path, n_per_class: int = 10) -> Selection:
         items.append(Item(idx=i, anon_id=f"item_{perm[i]:03d}", dex_num=f"{i:04d}", name=f"Toymon{i}",
                           label=str(label), image_path=img, text=f"A small creature, number {i}."))
     auc_pairs = sample_pairs(np.flatnonzero(test_mask), 500, np.random.default_rng(2))
-    return Selection(items, y, test_mask, auc_pairs, benchmark, len(LABELS))
+    return Selection(items, y, test_mask, auc_pairs, benchmark, make_feedback(benchmark, 0), len(LABELS))
 
 
-def make_toy_benchmark(labels, test_fraction: float = 0.2, seed: int = 0) -> Benchmark:
-    """A src/utils Benchmark without a database: __init__ is skipped, so set what it would set."""
-    b = Benchmark.__new__(Benchmark)
-    b.true_labels = np.asarray(labels, dtype=object)
-    b.rng = random.Random(seed)
-    b.set_test_items(test_fraction, seed)
+def make_toy_benchmark(labels, test_fraction: float = 0.2, seed: int = 0) -> TestBenchmark:
+    """A src/utils TestBenchmark without a database: __init__ is skipped, so set what it would set,
+    then load_members picks the test split exactly as a real benchmark does."""
+    b = TestBenchmark.__new__(TestBenchmark)
+    b.test_fraction, b.seed, b.rng = test_fraction, seed, np.random.default_rng(seed)
+    labels = np.asarray(labels, dtype=object)
+    b.load_members(labels, np.arange(len(labels)), np.unique(labels))
     return b
 
 

@@ -2,14 +2,14 @@
 
 Both come from Kolade's src/utils framework, exactly as experiments/run_benchmarks.py uses them for the triplet
 learning and contrastive loss models: the items, labels and held-out test set are a PokemonBenchmark, the feedback is
-Benchmark.sample_triplets (what TripletEval calls), and the fixed AUC pairs are ClusterState's. So every
-LLM run is scored on the same terms as those models.
+TripletEval.sample_triplets (the triplet learning model's simulated user), and the fixed AUC pairs are ClusterState's.
+So every LLM run is scored on the same terms as those models.
 
 Nothing in this file talks to an LLM.
 
 Usage:
     sel = select_items("color", ["red", "blue"], seed=0, test_fraction=0.2)    # the 261 items of benchmark 1
-    anchor, target_cluster, triplets = next_feedback(sel.benchmark, predicted_clusters, 32)
+    anchor, target_cluster, triplets = next_feedback(sel, predicted_clusters, 32)
 """
 
 from __future__ import annotations
@@ -27,7 +27,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:          # so `src.utils` imports from anywhere
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.utils.data.benchmarks import Benchmark, PokemonBenchmark  # noqa: E402
+from src.utils.data.benchmarks import PokemonBenchmark, TestBenchmark  # noqa: E402
+from src.utils.eval import TripletEval  # noqa: E402
 from src.utils.state import ClusterState  # noqa: E402
 
 MANIFEST = REPO_ROOT / "data" / "pokemon_data" / "manifest.jsonl"   # dex_num -> image path + description
@@ -56,7 +57,8 @@ class Selection:
     y: np.ndarray                # true labels, one per item
     test_mask: np.ndarray        # True = held-out item: never in any hint, only used for test metrics
     auc_pairs: np.ndarray | None # fixed pairs of test items for test_pair_auc
-    benchmark: Benchmark         # gives the feedback (sample_triplets, drawing from benchmark.rng)
+    benchmark: TestBenchmark     # the items' labels and test split
+    feedback: TripletEval        # the simulated user (sample_triplets, drawing from feedback.rng)
     n_classes: int               # number of true classes: k for --clusters k
 
 
@@ -69,7 +71,9 @@ def select_items(column: str = "color", categories: list[str] | None = ("red", "
                                  categories=list(categories) if categories else None, seed=seed)
     y, test_mask = benchmark.true_labels.astype(str), benchmark.test_mask
     auc_pairs = ClusterState(benchmark, eval=None, adapter=None, verbose=False).auc_pairs        # the pairs the triplet learning runs use
-    metadata = benchmark.metadata
+    # dex number and name of each selected row (benchmark.ids = its rows in the table)
+    table = benchmark.load_df({"dex_num", "name"}).select(["dex_num", "name"]).to_dicts()
+    metadata = [table[i] for i in benchmark.ids]
 
     manifest = {row["dex_num"]: row for row in map(json.loads, MANIFEST.open(encoding="utf-8"))}
     redact = make_redactor()
@@ -86,7 +90,16 @@ def select_items(column: str = "color", categories: list[str] | None = ("red", "
             raise FileNotFoundError(image_path)
         items.append(Item(idx=i, anon_id=f"item_{perm[i]:03d}", dex_num=meta["dex_num"], name=meta["name"],
                           label=str(y[i]), image_path=image_path, text=redact(row["text"], row["name"])))
-    return Selection(items, y, test_mask, auc_pairs, benchmark, len(benchmark.unique_labels))
+    return Selection(items, y, test_mask, auc_pairs, benchmark, make_feedback(benchmark, seed),
+                     len(benchmark.unique_labels))
+
+
+def make_feedback(benchmark: TestBenchmark, seed: int) -> TripletEval:
+    """The simulated user: a TripletEval seeded like run_benchmarks.py's, told which items are held out
+    (its update() would set this, but the LLM harness only calls sample_triplets)."""
+    feedback = TripletEval(seed=seed)
+    feedback.test_items = benchmark.test_items
+    return feedback
 
 
 def make_redactor():
@@ -132,14 +145,15 @@ def load_png(path: Path, px: int, cache_dir: Path) -> bytes:
 
 # ---------- the simulated user ----------
 
-def next_feedback(benchmark: Benchmark, predicted: np.ndarray, triplets_per_round: int):
-    """One round of hints: Benchmark.sample_triplets, the call TripletEval makes for the triplet learning model.
+def next_feedback(sel: Selection, predicted: np.ndarray, triplets_per_round: int):
+    """One round of hints: TripletEval.sample_triplets, the feedback the triplet learning model gets.
 
     It picks one training item A that shares its true label with an item in another cluster, and returns
     (anchor, target_cluster, triplets): up to `triplets_per_round` (A, P, N) index triplets meaning "A should
     be closer to P than to N", with P from the cluster A should move to (target_cluster) and N from A's
     current cluster. Held-out test items never appear. None = nothing left to fix."""
-    triplets = benchmark.sample_triplets(predicted, triplets_per_round)
+    sel.feedback.triplets_per_round = triplets_per_round
+    triplets = sel.feedback.sample_triplets(predicted, sel.benchmark.true_labels)
     if not triplets:
         return None
     triplets = [tuple(int(i) for i in t) for t in triplets]

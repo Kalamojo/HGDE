@@ -1,7 +1,7 @@
 """LLM baseline for interactive clustering, built around a method-agnostic test harness.
 
 Read in this order:
-    data.py             the items and the simulated user (src/utils PokemonBenchmark and sample_triplets)
+    data.py             the items and the simulated user (src/utils PokemonBenchmark and TripletEval)
     harness.py          the loop every method runs in (the Strategy interface, metrics, saving, resume)
     llm.py              talking to the LLM, and what the three LLM strategies share
     schema_strategy.py  the LLM designs features; HDBSCAN or k-means clusters

@@ -56,9 +56,9 @@ Every method runs the same loop. A method is a `Strategy` with:
    Pokémon name is redacted from the descriptions.
 2. **Each round:** `V = embed(state)`, `pred = cluster(V)`, then `src/utils/metrics.all_metrics`
    (ARI, test ARI, test pair AUC, pairwise precision/recall/F1, per-class F1, homogeneity/completeness).
-3. **Feedback.** `Benchmark.sample_triplets`, the call `TripletEval` makes for the triplet learning model: one item to
+3. **Feedback.** `TripletEval.sample_triplets`, the triplet learning model's simulated user: one item to
    move, with up to 32 `(anchor, positive, negative)` triplets (positives from the cluster it should join,
-   negatives from its current one), never using held-out items, drawn from the benchmark's seeded rng.
+   negatives from its current one), never using held-out items, drawn from the eval's seeded rng.
    The LLM reads each as `item_A should be closer to item_P than to item_N`.
 4. **`update`**, then back to 2. Stops after `--rounds`, at `--goal-ari`, when nothing is left to fix,
    or when the strategy raises `StopRun` (e.g. `--max-usd`).
@@ -76,7 +76,7 @@ uses the same objects for everything but the learning step:
 | `src/utils` | here |
 |---|---|
 | `Benchmark` (items, labels, `test_mask`) | `data.Selection` wraps the same `PokemonBenchmark` |
-| `benchmark.sample_triplets(pred)` | `data.next_feedback` calls it |
+| `eval.sample_triplets(pred, labels)` (`TripletEval`) | `data.next_feedback` calls it |
 | `Clusterer.run(embeddings)` | `Strategy.cluster(V, clusterer)` calls it |
 | `ClusterEval.update` + `adapter.learn` | `Strategy.update(state, RoundInput)` |
 | `adapter.predict` / `model(embeddings)` | `Strategy.embed(state)` |

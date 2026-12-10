@@ -8,7 +8,7 @@ same across methods so their curves can be compared:
         V = strategy.embed(state)                 item vectors (n_items x d)
         pred = strategy.cluster(V, clusterer)     cluster labels (default: the src/utils Clusterer on V)
         metrics(V, pred)                          src/utils/metrics.all_metrics, incl. test ARI on held-out items
-        hints = benchmark.sample_triplets(pred)   the simulated user (data.next_feedback)
+        hints = feedback.sample_triplets(pred)    the simulated user, a TripletEval (data.next_feedback)
         state = strategy.update(state, hints)
     until --rounds, the goal ARI, no more hints, or a StopRun (e.g. out of budget).
 
@@ -18,7 +18,7 @@ clusterer and metrics are the same src/utils objects; only the learning step dif
     src/utils                                  here
     -----------------------------------------  -----------------------------------------------
     Benchmark (items, labels, test_mask)       data.Selection wraps the same PokemonBenchmark
-    benchmark.sample_triplets(pred)            data.next_feedback calls it
+    TripletEval.sample_triplets(pred, labels)  data.next_feedback calls it
     Clusterer.run(embeddings)                  Strategy.cluster(V, clusterer) calls it (direct: the LLM's groups)
     ClusterEval.update + adapter.learn         Strategy.update(state, RoundInput)
     adapter.predict / model(embeddings)        Strategy.embed(state)
@@ -185,7 +185,7 @@ class Harness:
             if float(self.history[-1]["ari"]) >= cfg.goal_ari:
                 stop_reason = "reached goal ARI"
                 break
-            fb = next_feedback(sel.benchmark, pred, cfg.triplets_per_round)
+            fb = next_feedback(sel, pred, cfg.triplets_per_round)
             if fb is None:
                 stop_reason = "no remaining label/cluster disagreement"
                 break
@@ -228,8 +228,8 @@ class Harness:
              "is_test": bool(self.sel.test_mask[it.idx]), "cluster_before": int(baseline[it.idx]),
              "cluster_after": int(pred[it.idx])} for it in self.items])
         (self.out / "edits.json").write_text(json.dumps(self.edits, indent=2, default=str), encoding="utf-8")
-        # the feedback rng (benchmark.rng): all --resume needs to continue the feedback exactly
-        (self.out / "feedback_state.json").write_text(json.dumps({"rng": self.sel.benchmark.rng.getstate()}),
+        # the feedback rng (feedback.rng): all --resume needs to continue the feedback exactly
+        (self.out / "feedback_state.json").write_text(json.dumps({"rng": self.sel.feedback.rng.getstate()}),
                                                       encoding="utf-8")
         if len(self.history) > 1:
             plot_history(self.out / "scores.png", self.history)
@@ -243,7 +243,7 @@ class Harness:
         self.edits = json.loads((self.out / "edits.json").read_text(encoding="utf-8"))
         self.all_triplets = [tuple(t) for t in np.load(self.out / "triplets.npy").tolist()]
         version, internal, gauss = json.loads((self.out / "feedback_state.json").read_text(encoding="utf-8"))["rng"]
-        self.sel.benchmark.rng.setstate((version, tuple(internal), gauss))     # JSON turned the tuples into lists
+        self.sel.feedback.rng.setstate((version, tuple(internal), gauss))     # JSON turned the tuples into lists
         with (self.out / "assignments.csv").open(encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         baseline = np.array([int(r["cluster_before"]) for r in rows])
