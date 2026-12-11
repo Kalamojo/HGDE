@@ -115,9 +115,4 @@ def test_pairwise_classifier_learns_from_triplet_feedback():
     assert labels[0] != labels[2]
 
 if __name__ == "__main__":
-    test_correct_predictions_do_not_create_an_empty_data_loader(ContrastiveEval)
-    test_correct_predictions_do_not_create_an_empty_data_loader(TripletEval)
-    test_supervised_classifier_trains_only_on_non_test_labels()
-    test_pairwise_classifier_learns_from_contrastive_feedback()
-    test_pairwise_classifier_learns_from_triplet_feedback()
-    print("All classification adapter tests passed.")
+    raise SystemExit(pytest.main([__file__, "-v"]))
