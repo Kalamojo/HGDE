@@ -7,6 +7,7 @@ import json
 import csv
 from pathlib import Path
 from statistics import mean
+from tqdm import tqdm
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK_SCRIPT = REPO_ROOT / "experiments" / "run_benchmarks.py"
@@ -21,7 +22,8 @@ BASELINE = {
     "batch_size": 32,
     "preservation_weight": 0.5,
     "margin": 0.2,
-    "triplets_per_round": 64
+    "triplets_per_round": 64,
+    "normalize_embeddings": False
 }
 
 # Hyperparameter values to experiment with
@@ -34,7 +36,8 @@ SWEEP = {
     "batch_size": [8, 16, 32],
     "preservation_weight": [0.1, 0.5, 1.0, 5.0, 10.0],
     "margin": [0.1, 0.2, 0.3, 0.5],
-    "triplets_per_round": [16, 32, 64]
+    "triplets_per_round": [16, 32, 64],
+    "normalize_embeddings": [True, False]
 }
 
 
@@ -53,6 +56,9 @@ def run_experiment(name, config, seed, output_dir):
     ]
 
     for parameter, value in config.items():
+        if isinstance(value, bool):         # on/off flags (--normalize_embeddings) take no value
+            command += [f"--{parameter}"] if value else []
+            continue
         command.extend([f"--{parameter}", str(value)])
 
     print(f"\nRunning {name}, seed={seed}", flush=True)
@@ -100,6 +106,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--parameter", choices=SWEEP.keys())
     parser.add_argument("--seeds", nargs="+", type=int, default=[42])
+    parser.add_argument("--verbose", type=bool, default=True)
     args = parser.parse_args()
 
     output_dir = (
@@ -128,7 +135,10 @@ def main():
     summary_file = output_dir / "summary.csv"
     rows = []
 
-    for name, config in experiments:
+    tqdm_loader = tqdm(
+        experiments, unit="experiment", disable=not args.seeds
+    )
+    for name, config in tqdm_loader:
         for seed in args.seeds:
             row = run_experiment(
                 name, config, seed, output_dir

@@ -10,10 +10,11 @@ from src.utils.adapters import EmbeddingAdapter
 from src.utils.data.benchmarks import Benchmark
 from src.utils.eval import ClusterEval
 from src.utils.metrics import all_metrics, sample_pairs
+import time
 
 
 class ClusterState:
-    def __init__(self, benchmark: Benchmark, eval: ClusterEval, adapter: EmbeddingAdapter, verbose: bool):
+    def __init__(self, benchmark: Benchmark, eval: ClusterEval, adapter: EmbeddingAdapter, verbose: bool = True):
         self.benchmark = benchmark
         self.eval = eval
         self.adapter = adapter
@@ -31,7 +32,8 @@ class ClusterState:
     def full_recluster(self, rounds: int):
         self.eval.setup_data(self.benchmark)
         self.adapter.setup_predictions(self.benchmark)
-        self.baseline_embeddings = self.adapter.predictions.embeddings.copy()
+        embeddings = self.adapter.predictions.embeddings       # None for adapters without vectors (LLM)
+        self.baseline_embeddings = embeddings.copy() if embeddings is not None else None
         self.baseline_clusters = self.adapter.predictions.labels.copy()
 
         best_metrics = {'test_pairwise_f1': -1,
@@ -77,20 +79,15 @@ class ClusterState:
         np.save(output_dir / "transformed_embeddings.npy", final_embeddings)
 
         fields = ["row_index", "item_id", "true_label", "cluster_before", "cluster_after", "is_test"]
-        for metadata_row in self.benchmark.metadata:
-            for key in ("name", "dex_num"):
-                if key in metadata_row and key not in fields:
-                    fields.append(key)
         with (output_dir / "assignments.csv").open("w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fields)
             writer.writeheader()
-            for i, metadata_row in enumerate(self.benchmark.metadata):
+            for i in range(self.benchmark.embeddings.shape[0]):
                 row = {"row_index": i, "item_id": self.benchmark.ids[i],
                        "true_label": self.benchmark.true_labels[i],
                        "cluster_before": self.baseline_clusters[i],
                        "cluster_after": final_clusters[i],
                        "is_test": bool(self.benchmark.test_mask[i])}
-                row.update({key: metadata_row.get(key, "") for key in fields if key in ("name", "dex_num")})
                 writer.writerow({key: str(value) for key, value in row.items()})
 
         manifest = {
@@ -126,11 +123,16 @@ class ClusterState:
 
     def log_results(self, pred_labels: NDArray[np.int_], losses: Optional[list[float]], embeddings: Optional[NDArray[np.float64]], init_embeddings: Optional[NDArray[np.float64]]):
         # please feel more than welcome to add to this
+        personalization = float("nan")
+        if embeddings is not None and init_embeddings is not None and embeddings.shape[-1] == init_embeddings.shape[-1]:
+            personalization = float(np.mean(np.linalg.norm(embeddings - init_embeddings, axis=1)))
+        
         row = {"round": len(self.history) + 1,
                **all_metrics(embeddings, pred_labels, self.benchmark.true_labels,
                              getattr(self.benchmark, "test_mask", None), self.auc_pairs),
-               "personalization": float(np.mean(np.linalg.norm(embeddings - init_embeddings, axis=1))),
-               "loss": float(losses[-1]) if losses else float("nan")}
+               "personalization": personalization,
+               "loss": float(losses[-1]) if losses else float("nan"),
+               "timestamp": time.perf_counter()}
         self.history.append(row)
         if self.verbose:
           print(f"Round {row['round']}: ARI {row['ari']:.3f} | test ARI {row['test_ari']:.3f} | "

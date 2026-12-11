@@ -1,0 +1,27 @@
+{
+  "approach": "Classify Pokémon into two groups: Group A (Grass, Rock, Ground, Dragon/Fairy legendary nature types) vs Group B (Water, Bug, Flying-only, Steel, Ghost-non-grass, Fighting, Normal, Electric, Poison, Psychic, Ice, Dark types). Item_170 is Golem (Rock/Ground) and should be in Group A with Grass types.",
+  "instructions": "Examine the Pokémon image carefully. Score on these dimensions: (1) Is this Grass-type or plant-based (plants, trees, grass, leaves, nature)? Score 10 if yes, 0 if no. (2) Is this Rock or Ground type (rocky, stony, earthy, made of rock/ground, turtle with rocky shell like Golem)? Score 10 if yes, 0 if no. (3) Is this a Dragon-type legendary or majestic deer-like creature? Score 5 if yes, 0 if no. (4) Is this Water-type (fish, frog, aquatic mammal)? Score 10 if yes, 0 if no. (5) Is this Bug-type insect (clear insect body)? Score 10 if yes, 0 if no. (6) Is this a Flying/Normal/Steel/Ghost/Fighting/Electric/Poison/Psychic/Ice/Fairy/Dark type with NO Grass/Rock/Ground traits? Score 10 if yes, 0 if no.",
+  "outputs": [
+    "10 if Grass-type or plant-based, 0 if not",
+    "10 if Rock or Ground type, 0 if not",
+    "5 if Dragon-type or legendary deer, 0 if not",
+    "10 if Water-type aquatic, 0 if not",
+    "10 if Bug-type insect, 0 if not",
+    "10 if Flying/Normal/Steel/Ghost/Fighting/Electric/Poison/Psychic/Ice/Fairy/Dark with no Grass/Rock, 0 if not"
+  ],
+  "reference_items": [
+    "item_346",
+    "item_344",
+    "item_209",
+    "item_477",
+    "item_384",
+    "item_253",
+    "item_308",
+    "item_311",
+    "item_167",
+    "item_196",
+    "item_350",
+    "item_084"
+  ],
+  "notes": "item_170 (Golem) is Rock/Ground and groups with Grass types. The two main groups are Grass+Rock+Ground vs Water+Bug+Flying+Steel+Ghost+etc."
+}

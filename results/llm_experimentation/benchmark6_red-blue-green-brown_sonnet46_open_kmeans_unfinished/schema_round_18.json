@@ -1,0 +1,10 @@
+{
+  "approach": "Score Pokémon on two dimensions: pure blue (navy, royal blue, light blue, blue-black, blue-gray, blue-purple) vs teal-green (green-blue, cyan-green, olive, pure teal leaning green, yellow-green). Items in the blue group should cluster together, items in the teal-green group should cluster separately.",
+  "instructions": "Examine the item image carefully. Assign BlueScore: +10 if primarily dark navy/dark blue or blue-black; +10 if primarily vivid royal blue or bright blue; +9 if primarily light blue or baby blue; +9 if primarily blue-gray or steel-blue; +8 if primarily blue-purple or indigo; +7 if primarily ice-blue or pale blue-white; +6 if approximately half blue with other non-green colors (yellow, orange, red, white); +3 if has blue but another non-green color dominates; +1 if has some blue mixed with green. Assign GreenTealScore: +10 if primarily vivid green; +9 if primarily teal-green (leaning green); +8 if primarily cyan (blue-green balanced); +7 if primarily olive or yellow-green; +6 if primarily pure teal (balanced blue-green, could go either way lean toward this if body is teal); +5 if primarily gray-green or sage; +4 if primarily brown-green; +3 if green accents dominate alongside other colors; +1 if has slight greenish tint.",
+  "outputs": [
+    "BlueScore (pure blue, navy, royal blue, blue-gray, blue-purple dominance)",
+    "GreenTealScore (teal, cyan, green, olive dominance)"
+  ],
+  "reference_items": [],
+  "notes": "Testing blue vs teal-green classification based on round 18 hints"
+}

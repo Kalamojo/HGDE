@@ -1,3 +1,5 @@
+# Local files the LLM baseline makes that never belong in git.
+# cache/: resized Pokémon images, rebuilt on demand by llm_cluster/data.load_png; .env: API keys.
 cache/
 .env
 __pycache__/

@@ -1,0 +1,26 @@
+{
+  "approach": "Classify Pokémon by their visual 'archetype': fierce/cool/powerful (dragons, legendaries, dark types, ground types that look tough) vs cute/gentle/plant/round. Use a scoring system based on visual appearance and type.",
+  "instructions": "Look at the Pokémon image. For each reference item, identify which group it belongs to: Group FIERCE (item_372=Latios, item_474=Hippopotas, item_472=Gible, item_248=Uxie, item_017=Zweilous, item_109=Cosmoem) or Group CUTE (item_331=Rowlet, item_477=Comfey, item_498=Spinda, item_379=Eldegoss, item_255=Komala, item_206=Polteageist). Score the item: output 1 if it looks like the FIERCE group (dragon-like, powerful, legendary, dark, ground, intimidating), 0 if it looks like the CUTE group (round, fluffy, plant-based, friendly, fairy, normal type cute). Also output secondary features.",
+  "outputs": [
+    "1 if fierce/powerful/dragon/legendary/dark appearance, 0 if cute/gentle/plant/fairy/normal",
+    "1 if has wings or is airborne creature",
+    "1 if quadrupedal or serpentine body",
+    "1 if primarily blue/steel/dark colored",
+    "1 if primarily warm/pink/green/white colored"
+  ],
+  "reference_items": [
+    "item_372",
+    "item_474",
+    "item_472",
+    "item_248",
+    "item_017",
+    "item_109",
+    "item_331",
+    "item_477",
+    "item_498",
+    "item_379",
+    "item_255",
+    "item_206"
+  ],
+  "notes": "Testing fierce vs cute grouping"
+}

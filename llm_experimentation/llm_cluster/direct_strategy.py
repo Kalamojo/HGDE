@@ -13,6 +13,8 @@ group and N doesn't (distances are 0 or sqrt 2, against the margin 0.2).
 
 Fairness: hinted items can be placed exactly, so ARI on all items includes memorization. Compare direct
 runs by test ARI.
+
+Usage:  python llm_experimentation/run_experiment.py --strategy direct [--clusters k]
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ class Grouping(BaseModel):
 
 
 class ReviseReply(BaseModel):
+    """One draft-loop step: test or commit a full grouping, or commit an earlier tested draft."""
     action: str = Field(pattern=r"^(test|commit|commit_draft)$")
     approach: str = ""
     groups: dict[str, list[str]] | None = None      # for test / commit
@@ -77,6 +80,8 @@ def rules(k: int | None) -> str:
 
 def revise_prompt(s: DirectStrategy, g: Grouping, inp: RoundInput, current: dict, past: list[str],
                   items_shown: list, drafts_text: list[str], step: int) -> list:
+    """The prompt for one draft-loop step: goal, rules, all hints, the current grouping's score, earlier rounds,
+    drafts tested so far, and every item."""
     violated = hint_lines(current["violated"][:MAX_VIOLATED_SHOWN], s.items)
     if len(current["violated"]) > len(violated):
         violated.append(f"... and {len(current['violated']) - len(violated)} more")
@@ -147,12 +152,14 @@ def contact_sheet(items: list[Item], cache_dir) -> bytes:
 # ---------- the strategy ----------
 
 class DirectStrategy(LLMStrategy):
+    """The LLM puts every item into groups itself; the groups are the clusters."""
     state_cls = Grouping
     name = "direct"
 
     def __init__(self, sel, client, cfg, out_dir, cache_dir):
         super().__init__(sel, client, cfg, out_dir, cache_dir)
         self.ids = [it.anon_id for it in self.items]
+        # this round's changes, kept by update() for log_columns(), which the harness calls with the state only
         self.last_changes = {}
 
     def all_items_parts(self, blocks: list[tuple[str, list[Item]]]) -> list:
@@ -171,6 +178,7 @@ class DirectStrategy(LLMStrategy):
         return parts
 
     def check_groups(self, groups) -> str | None:
+        """Why a proposed grouping is invalid, or None (see validate_grouping)."""
         return validate_grouping(groups or {}, self.ids, self.k)
 
     def one_hot(self, g: Grouping) -> np.ndarray:
@@ -182,6 +190,7 @@ class DirectStrategy(LLMStrategy):
         return V
 
     def start(self) -> Grouping:
+        """Round 0: the LLM sees every item and makes its first grouping."""
         parts = [Text(f"{GOAL}\n\n{rules(self.k)}\nBelow are all {self.n} items. There are no hints yet: they start "
                       "after your first clustering. Reply with only the clustering JSON.\n\nThe items:")]
         parts += self.all_items_parts([("all items", list(self.items))])
@@ -192,6 +201,7 @@ class DirectStrategy(LLMStrategy):
         return reply
 
     def embed(self, g: Grouping) -> np.ndarray:
+        """The grouping as one-hot vectors (one column per group)."""
         return self.one_hot(g)
 
     def cluster(self, V: np.ndarray, clusterer=None) -> np.ndarray:
@@ -200,6 +210,7 @@ class DirectStrategy(LLMStrategy):
         return V.argmax(axis=1)
 
     def update(self, g: Grouping, inp: RoundInput):
+        """Show the LLM the hints and every item by its current group; run the draft loop and keep what it commits."""
         new = inp.new_triplets
         all_triplets = inp.earlier_triplets + new
         current = score_against_hints(self.one_hot(g), all_triplets, new)
@@ -209,7 +220,10 @@ class DirectStrategy(LLMStrategy):
                                             for name, ids in g.groups.items()])
 
         def ask_step(step, drafts):
+            """One draft-loop step: ask the LLM, then return (action, grouping or draft number), or None if it
+            failed twice."""
             def check(reply):
+                """Why the reply can't be used, or None."""
                 if reply.action == "commit_draft":
                     return self.step_error(reply, len(drafts))
                 return self.check_groups(reply.groups)
@@ -235,6 +249,7 @@ class DirectStrategy(LLMStrategy):
         return chosen, self.last_changes
 
     def draft_text(self, d: dict) -> str:
+        """How a tested draft and its result are shown to the LLM at later steps."""
         groups = "\n".join(f"  {name} ({len(ids)}): {', '.join(ids)}" for name, ids in d["version"].groups.items())
         shown = hint_lines(d["violated"][:MAX_VIOLATED_SHOWN], self.items)
         return (f"Draft {d['draft']}: approach: {d['version'].approach}\n{groups}\nResult: satisfies {d['sat_new']:.0%} "
@@ -242,9 +257,11 @@ class DirectStrategy(LLMStrategy):
                 f"({len(d['violated'])}):\n" + ("\n".join(shown) or "  (none)"))
 
     def log_columns(self, g: Grouping) -> dict:
+        """Extra history.csv columns: group sizes, drafts tested, LLM usage."""
         return {"group_sizes": "/".join(str(len(ids)) for ids in g.groups.values()),
                 "drafts_tested": self.last_changes.get("drafts_tested", 0), **self.usage_columns()}
 
     def summary(self, g: Grouping, changes: dict) -> str:
+        """One-line progress summary printed after each round."""
         return (f"{changes.get('drafts_tested', 0)} tested, committed {changes.get('committed')}, groups "
                 f"{'/'.join(str(len(ids)) for ids in g.groups.values())}: {g.approach[:60]}, {self.spent()}")

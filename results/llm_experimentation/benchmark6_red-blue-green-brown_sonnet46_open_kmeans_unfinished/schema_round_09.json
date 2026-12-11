@@ -1,0 +1,29 @@
+{
+  "approach": "Classify Pokémon by dominant color: Group A = green or brown/earthy colored Pokémon. Group B = other colors (red, blue, yellow, purple, pink, white, black, orange). The key insight is that item_436 (green bird Natu) groups with Rock/Ground/Grass types which tend to be green/brown, while other types are colorful.",
+  "instructions": "Look at the Pokémon image. Score based on dominant body color. Output 1: 10 if the Pokémon is primarily GREEN (any shade of green dominates the body), 0 if not. Output 2: 10 if the Pokémon is primarily BROWN or EARTHY/GRAY-BROWN (tan, beige, dark brown, mud-colored), 0 if not. Output 3: 10 if the Pokémon is primarily GRAY or ROCKY-colored (stone gray, blue-gray, slate), 0 if not. Output 4: 10 if the Pokémon is primarily RED, ORANGE, or YELLOW (warm bright colors), 0 if not. Output 5: 10 if the Pokémon is primarily BLUE (any shade of blue dominates), 0 if not. Output 6: 10 if the Pokémon is primarily PURPLE, PINK, or MAGENTA, 0 if not. Output 7: 10 if the Pokémon is primarily BLACK or DARK-colored, 0 if not. Output 8: 10 if the Pokémon is primarily WHITE or very light colored, 0 if not.",
+  "outputs": [
+    "10 if primarily GREEN",
+    "10 if primarily BROWN/EARTHY/TAN",
+    "10 if primarily GRAY/ROCKY",
+    "10 if primarily RED/ORANGE/YELLOW",
+    "10 if primarily BLUE",
+    "10 if primarily PURPLE/PINK/MAGENTA",
+    "10 if primarily BLACK/DARK",
+    "10 if primarily WHITE/LIGHT"
+  ],
+  "reference_items": [
+    "item_436",
+    "item_241",
+    "item_187",
+    "item_095",
+    "item_019",
+    "item_353",
+    "item_116",
+    "item_154",
+    "item_098",
+    "item_531",
+    "item_077",
+    "item_229"
+  ],
+  "notes": "Testing color-based grouping hypothesis"
+}

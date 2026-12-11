@@ -1,0 +1,155 @@
+{
+  "features": [
+    {
+      "id": "primary_color_red",
+      "definition": "Dominant color of the body is red or orange-red. 0=not red at all, 1=strongly red/orange-red dominant.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "primary_color_blue",
+      "definition": "Dominant color of the body is blue or blue-grey. 0=not blue, 1=strongly blue dominant.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "primary_color_green",
+      "definition": "Dominant color of the body is green. 0=not green, 1=strongly green dominant.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "primary_color_brown",
+      "definition": "Dominant color of the body is brown, tan, or earthy tones. 0=not brown, 1=strongly brown dominant.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "primary_color_dark",
+      "definition": "Dominant color is dark grey, black, or very dark navy. 0=not dark, 1=predominantly dark/black.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "bipedal_humanoid",
+      "definition": "Pokémon stands upright on two legs in a humanoid posture. 1=clearly bipedal humanoid, 0=not.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "quadruped",
+      "definition": "Pokémon has four legs and walks/stands on all fours like an animal. 1=clearly quadrupedal, 0=not.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "aquatic_serpentine",
+      "definition": "Pokémon has a serpentine, fish-like, or aquatic body form (no prominent legs, eel/snake/fish shape). 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "plant_based",
+      "definition": "Pokémon design is primarily plant-based (flowers, leaves, vines, bulbs as main body features). 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "has_wings",
+      "definition": "Pokémon has visible wings (feathered, membranous, or insect wings). 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "bird_avian",
+      "definition": "Pokémon is bird-like or avian in design (feathers, beak, bird body). 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "insect_bug",
+      "definition": "Pokémon has insect or bug-like features (exoskeleton, antenna, compound eyes, insect limbs). 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "has_shell_armor",
+      "definition": "Pokémon has a prominent shell, hard carapace, or heavy armor as a key design feature. 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "fire_element_visible",
+      "definition": "Pokémon visibly displays fire or flame as part of its design. 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "multiple_heads_bodies",
+      "definition": "Pokémon has two or more distinct heads or body segments that appear as separate entities. 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "size_large",
+      "definition": "Pokémon appears large/imposing relative to typical Pokémon. 0=very small/tiny, 1=very large/imposing.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "cute_friendly",
+      "definition": "Pokémon has a cute, friendly, or non-threatening appearance (round shapes, big eyes, soft colors). 0=scary/aggressive, 1=very cute/friendly.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "humanoid_fighter",
+      "definition": "Pokémon resembles a human fighter, martial artist, or athlete (wearing clothing/gear, fighting stance). 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "amorphous_blob",
+      "definition": "Pokémon has an amorphous, blob-like, or tangled/shapeless body form. 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "reptile_dinosaur",
+      "definition": "Pokémon is reptilian or dinosaur-like in design. 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "mammal_furry",
+      "definition": "Pokémon resembles a furry mammal (dog, cat, bear, etc.) with visible fur texture. 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "mechanical_artificial",
+      "definition": "Pokémon appears mechanical, robotic, or made of artificial/inanimate objects. 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "dark_spooky",
+      "definition": "Pokémon has a dark, ghostly, sinister, or spooky aesthetic. 1=yes, 0=no.",
+      "kind": "binary",
+      "weight": 1.0
+    },
+    {
+      "id": "legendary_powerful",
+      "definition": "Pokémon appears legendary or exceptionally powerful in design (majestic, large, elaborate). 0=common/basic, 1=clearly legendary-tier.",
+      "kind": "scale",
+      "weight": 1.0
+    },
+    {
+      "id": "body_complexity",
+      "definition": "Visual complexity of the Pokémon design. 0=very simple/minimal design, 1=very complex/detailed design.",
+      "kind": "scale",
+      "weight": 1.0
+    }
+  ],
+  "notes": "These are all Pokémon sprites. Key grouping dimensions: body color/hue, body shape (bipedal humanoid vs quadruped vs serpentine/aquatic vs plant-like vs blob/amorphous), presence of wings/flight, plant-based design, water/aquatic theme, fire elements, insect/bug features, size/complexity, number of heads/bodies, whether it looks cute/small vs imposing/large, presence of a shell or hard armor, humanoid fighting stance, dark/spooky aesthetic."
+}

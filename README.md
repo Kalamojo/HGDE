@@ -34,6 +34,15 @@ Deep Q Network
 Baseline Frontier Models:
 Sonnet 4.6
 Opus 4.6
+
+The benchmark runner also provides classical logistic-regression baselines. `--model classifier` trains on
+non-test benchmark labels, while `--model feedback_classifier` learns pair similarity from contrastive or
+triplet feedback and uses agglomerative clustering to produce item labels. For example:
+
+```bash
+python experiments/run_benchmarks.py --model classifier --eval contrastive --benchmark1_only --save_file results/classifier.json
+python experiments/run_benchmarks.py --model feedback_classifier --eval triplet --benchmark1_only --save_file results/feedback_classifier.json
+```
 ## Compute
 The only model we will be training is our embedding transformation model, which should also require minimal training examples (as a requirement for the effectiveness of this framework). We estimate standard CPU use, and no more than a 6 GB GPU, is necessary for these purposes (which we currently have).
 We may need a more capable GPU (like an AWS instance or a good local graphics card) to process our initial dataset through ImageBind. We already have access to an AWS account with compute credits for these purposes

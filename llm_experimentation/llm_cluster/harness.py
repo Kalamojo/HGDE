@@ -8,7 +8,7 @@ same across methods so their curves can be compared:
         V = strategy.embed(state)                 item vectors (n_items x d)
         pred = strategy.cluster(V, clusterer)     cluster labels (default: the src/utils Clusterer on V)
         metrics(V, pred)                          src/utils/metrics.all_metrics, incl. test ARI on held-out items
-        hints = benchmark.sample_triplets(pred)   the simulated user (data.next_feedback)
+        hints = feedback.sample_triplets(pred)    the simulated user, a TripletEval (data.next_feedback)
         state = strategy.update(state, hints)
     until --rounds, the goal ARI, no more hints, or a StopRun (e.g. out of budget).
 
@@ -18,11 +18,14 @@ clusterer and metrics are the same src/utils objects; only the learning step dif
     src/utils                                  here
     -----------------------------------------  -----------------------------------------------
     Benchmark (items, labels, test_mask)       data.Selection wraps the same PokemonBenchmark
-    benchmark.sample_triplets(pred)            data.next_feedback calls it
+    TripletEval.sample_triplets(pred, labels)  data.next_feedback calls it
     Clusterer.run(embeddings)                  Strategy.cluster(V, clusterer) calls it (direct: the LLM's groups)
     ClusterEval.update + adapter.learn         Strategy.update(state, RoundInput)
     adapter.predict / model(embeddings)        Strategy.embed(state)
     ClusterState.log_results / all_metrics     Harness.metrics / all_metrics (the same function)
+
+Usage (a new method only has to subclass Strategy; see "Plugging in another method" in the README):
+    Harness(sel, strategy, HarnessConfig(rounds=20), out_dir, KMeansClusterer(2)).run()
 """
 
 from __future__ import annotations
@@ -41,7 +44,9 @@ from .data import Selection, next_feedback
 from src.utils.clusterings import Clusterer  # noqa: E402  (repo root is on sys.path via .data)
 from src.utils.metrics import all_metrics  # noqa: E402
 
-MARGIN = 0.2        # a hint counts as satisfied when d(A, P) + MARGIN <= d(A, N)
+# a hint counts as satisfied when d(A, P) + MARGIN <= d(A, N). llm.py has the same rule and value (it is
+# kept separate because this file must not import LLM code); 0.2 is the triplet learning model's margin.
+MARGIN = 0.2
 
 
 @dataclass
@@ -140,6 +145,7 @@ class Strategy:
 
 
 class Harness:
+    """Runs one method for up to cfg.rounds rounds of feedback, scoring and saving every round."""
     def __init__(self, sel: Selection, strategy: Strategy, cfg: HarnessConfig, out_dir: Path, clusterer: Clusterer):
         self.sel, self.strategy, self.cfg, self.out, self.clusterer = sel, strategy, cfg, out_dir, clusterer
         self.items = sel.items
@@ -148,6 +154,7 @@ class Harness:
         self.all_triplets: list = []        # -> triplets.npy
 
     def metrics(self, E, pred) -> dict:
+        """All src/utils metrics for vectors E and clusters pred (test ARI and AUC on the held-out items)."""
         s = self.sel
         return all_metrics(E, pred, s.y, s.test_mask if s.test_mask.any() else None, s.auc_pairs)
 
@@ -157,6 +164,7 @@ class Harness:
         return V, normalize(V), self.strategy.cluster(V, self.clusterer)
 
     def run(self):
+        """Round 0, then one round per batch of feedback until the rounds, the goal ARI or the feedback run out."""
         cfg, sel, strat = self.cfg, self.sel, self.strategy
         print(f"Items={len(self.items)}, classes={sel.n_classes}, test items={int(sel.test_mask.sum())}, strategy={strat.name}")
         stop_reason = "completed all rounds"
@@ -179,7 +187,7 @@ class Harness:
             if float(self.history[-1]["ari"]) >= cfg.goal_ari:
                 stop_reason = "reached goal ARI"
                 break
-            fb = next_feedback(sel.benchmark, pred, cfg.triplets_per_round)
+            fb = next_feedback(sel, pred, cfg.triplets_per_round)
             if fb is None:
                 stop_reason = "no remaining label/cluster disagreement"
                 break
@@ -207,6 +215,7 @@ class Harness:
         (self.out / "stop_reason.txt").write_text(stop_reason, encoding="utf-8")
 
     def report(self, row: dict, extra: str = ""):
+        """Print one round's headline metrics."""
         print(f"Round {row['round']}: ARI={row['ari']:.4f}, test ARI={row['test_ari']:.4f}, "
               f"test pair AUC={row['test_pair_auc']:.3f}" + (f" | {extra}" if extra else ""))
 
@@ -221,8 +230,8 @@ class Harness:
              "is_test": bool(self.sel.test_mask[it.idx]), "cluster_before": int(baseline[it.idx]),
              "cluster_after": int(pred[it.idx])} for it in self.items])
         (self.out / "edits.json").write_text(json.dumps(self.edits, indent=2, default=str), encoding="utf-8")
-        # the feedback rng (benchmark.rng): all --resume needs to continue the feedback exactly
-        (self.out / "feedback_state.json").write_text(json.dumps({"rng": self.sel.benchmark.rng.getstate()}),
+        # the feedback rng (feedback.rng): all --resume needs to continue the feedback exactly
+        (self.out / "feedback_state.json").write_text(json.dumps({"rng": self.sel.feedback.rng.getstate()}),
                                                       encoding="utf-8")
         if len(self.history) > 1:
             plot_history(self.out / "scores.png", self.history)
@@ -236,7 +245,7 @@ class Harness:
         self.edits = json.loads((self.out / "edits.json").read_text(encoding="utf-8"))
         self.all_triplets = [tuple(t) for t in np.load(self.out / "triplets.npy").tolist()]
         version, internal, gauss = json.loads((self.out / "feedback_state.json").read_text(encoding="utf-8"))["rng"]
-        self.sel.benchmark.rng.setstate((version, tuple(internal), gauss))     # JSON turned the tuples into lists
+        self.sel.feedback.rng.setstate((version, tuple(internal), gauss))     # JSON turned the tuples into lists
         with (self.out / "assignments.csv").open(encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         baseline = np.array([int(r["cluster_before"]) for r in rows])

@@ -1,0 +1,25 @@
+{
+  "approach": "Classify Pokémon by type group. Group A: Normal, Fighting, Rock, Ground, Dark, Ghost, Poison, Steel, Psychic, Electric, Bug types. Group B: Water, Grass, Fire, Ice, Dragon, Flying types. Score each Pokémon on these type features using visual appearance.",
+  "instructions": "Look at the Pokémon carefully. Based on its visual appearance and type, assign scores: (1) Does it appear to be a Normal, Fighting, Rock, Ground, Dark, Ghost, Poison, Steel, Psychic, Electric, or Bug type? Score 10 if clearly yes, 5 if possibly, 0 if no. (2) Does it appear to be a Water, Grass, Fire, Ice, Dragon, or Flying type? Score 0 if clearly yes (these go in group B), 10 if no. (3) Does it look like it lives on land and is not plant/aquatic/fire-based? Score 10 if yes, 0 if no. (4) Is it fish-like, aquatic, plant-based, or fire/flame-themed? Score 0 if yes, 10 if no. Use reference items: item_346 (Mankey=Fighting/GroupA), item_344 (Bidoof=Normal/GroupA), item_167 (Skrelp=Water-Poison, tricky), item_209 (Hitmonchan=Fighting/GroupA), item_253 (Serperior=Grass/GroupB), item_308 (Wailord=Water/GroupB), item_311 (Blaziken=Fire-Fighting, GroupB), item_477 (Solosis=Psychic/GroupA), item_384 (Feebas=Water/GroupB - but hints say close to 209...). Actually score by: terrestrial/humanoid appearance vs aquatic/plant/winged.",
+  "outputs": [
+    "10 if Fighting/Normal/Rock/Ground/Dark/Ghost/Poison/Steel/Psychic/Electric/Bug type appearance, 0 if Water/Grass/Fire/Ice/Dragon/Flying",
+    "10 if terrestrial and humanoid or mammal-like, 0 if aquatic or plant or aerial",
+    "10 if has limbs and walks upright or runs on ground, 0 if swims or flies primarily or is plant-rooted",
+    "10 if earthy/rocky/shadowy color scheme, 0 if blue/green/red fire themed"
+  ],
+  "reference_items": [
+    "item_346",
+    "item_344",
+    "item_209",
+    "item_477",
+    "item_384",
+    "item_253",
+    "item_308",
+    "item_311",
+    "item_167",
+    "item_196",
+    "item_350",
+    "item_084"
+  ],
+  "notes": "Trying type-based grouping with terrestrial vs aquatic/plant/fire distinction"
+}

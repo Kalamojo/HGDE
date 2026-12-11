@@ -23,6 +23,7 @@ TEST_IMAGE = REPO_ROOT / "data" / "pokemon_data" / "images" / "0025_Pikachu.png"
 
 
 def ping(spec, region: str, dry_run: bool) -> str:
+    """Send one tiny call to this model; return 'OK <reply>' or 'FAIL <error>' (never raises)."""
     client = FakeClient(spec) if dry_run else make_client(spec, region, None, None)
     parts = [Text("Reply with one word: the main colour of the creature in this image.")]
     if spec.supports_images:
@@ -34,6 +35,7 @@ def ping(spec, region: str, dry_run: bool) -> str:
 
 
 def main(argv=None):
+    """Ping every real model in MODELS and print one line each."""
     p = argparse.ArgumentParser(description="Check Bedrock access and model ids")
     p.add_argument("--region", default="us-east-2")
     p.add_argument("--dry-run", action="store_true", help="no network: test this script's plumbing only")
