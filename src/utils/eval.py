@@ -121,9 +121,10 @@ class ContrastiveEval(ClusterEval):
         print(f"\ngoal achieved: {goal}\ngot closer: {got_closer}\n")'''
         return final_loss
 
-# JayEval
 
+# Collect triplet feedback across rounds and compute the training loss
 class TripletEval(ClusterEval):
+    # Initialization parameters
     def __init__(
         self, batch_size: int = 16, shuffle_data: bool = True,
         margin: float = 0.2, preservation_weight: float = 0.05, 
@@ -141,7 +142,8 @@ class TripletEval(ClusterEval):
         super().update(predictions, benchmark)
         if predictions.labels is None:
             raise ValueError("Prediction labels and embeddings must be initialized to call eval update")
-        
+
+        # Use the current cluster assignments to sample new feedback triplets and keep earlier triplets available for training in later rounds.
         sampled_moves = benchmark.sample_triplets(predictions.labels, count=self.triplets_per_round)
         self.dataset.append_data(sampled_moves)
         
@@ -151,10 +153,14 @@ class TripletEval(ClusterEval):
     def loss(
             self, batch: dict[str, torch.Tensor], model: nn.Module
     ) -> torch.Tensor:
+        # Combine triplet margin loss with a penalty for changing embeddings.
         anchor, positive, negative = batch["anchor"], batch["positive"], batch["negative"]
         a_out, p_out, n_out = model(anchor), model(positive), model(negative)
-        
+
+        # This loss function (triplet loss) encourages the anchor to be closer to the positive than to the negative by at least the margin using Euclidean distance
         triplet_loss = self.triplet_loss_fn(a_out, p_out, n_out)
+
+        # Penalize changes from the original embedding directions and Normalize the original embeddings so they are on the same scale as JayNet's outputs
         originals = torch.cat((anchor, positive, negative), dim=0)
         transformed = torch.cat((a_out, p_out, n_out), dim=0)
         preservation_loss = F.mse_loss(transformed, F.normalize(originals, p=2, dim=1))

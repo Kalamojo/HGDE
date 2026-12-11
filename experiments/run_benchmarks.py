@@ -168,6 +168,7 @@ def main(rounds, save_file, args):
         #metrics, best_metrics, best_iteration, history = celeba_benchmark(args, rounds, 'Black_Hair')
         #the_string += '"benchmark17": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs celeba dataset and clusters by black hair"') + ',\n'
 
+# Default values of hyperparameters were chosen based off the results from multiple sweep tests from JayNet (results are in results/triplet_hyperparameters and results/triplet_sweep)
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True, help="contrastive = JohnNet, triplet = JayNet")
