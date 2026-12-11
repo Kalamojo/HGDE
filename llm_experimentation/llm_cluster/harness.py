@@ -44,7 +44,9 @@ from .data import Selection, next_feedback
 from src.utils.clusterings import Clusterer  # noqa: E402  (repo root is on sys.path via .data)
 from src.utils.metrics import all_metrics  # noqa: E402
 
-MARGIN = 0.2        # a hint counts as satisfied when d(A, P) + MARGIN <= d(A, N)
+# a hint counts as satisfied when d(A, P) + MARGIN <= d(A, N). llm.py has the same rule and value (it is
+# kept separate because this file must not import LLM code); 0.2 is the triplet learning model's margin.
+MARGIN = 0.2
 
 
 @dataclass

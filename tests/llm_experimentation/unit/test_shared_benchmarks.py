@@ -1,7 +1,7 @@
 """Unit tests for src/utils/data/benchmarks.py's held-out test split (TestBenchmark): its size, that the same
 seed gives the same split, and that build_clusters leaves test items out. Uses a toy benchmark, no database.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_benchmarks.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_shared_benchmarks.py
 """
 
 import numpy as np

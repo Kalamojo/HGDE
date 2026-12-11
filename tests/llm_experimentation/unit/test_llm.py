@@ -1,7 +1,7 @@
 """Unit tests for llm_cluster/llm.py: parsing JSON replies, the JsonlCache, the hint margin, ask()'s single
 retry with the error, the draft loop's actions, and the --max-usd budget stop. LLM replies are scripted.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_llm.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_llm.py
 """
 
 import numpy as np

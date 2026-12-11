@@ -12,8 +12,11 @@ Examples (from the repo root, PowerShell):
     python llm_experimentation/run_experiment.py --model sonnet --categories red blue green brown --clusters k
 
 The items, held-out test set, feedback, clusterer and metrics are the src/utils objects
-experiments/run_benchmarks.py uses for the triplet learning and contrastive loss models. The defaults match its benchmark1
-(color, red + blue, 20% held-out, seed 0, HDBSCAN), with 30 rounds of up to 32 triplets.
+experiments/run_benchmarks.py uses for the triplet learning and contrastive loss models. The defaults give its
+benchmark1 items (color, red + blue, 20% held-out) with seed 0, HDBSCAN and 30 rounds of up to 32 triplets: the
+settings of the runs in results/llm_experimentation/. run_benchmarks.py's own defaults differ (seed 42, k-means for
+benchmark1, 10 rounds of 64 triplets), so pass --seed / --clusters / --rounds / --triplets-per-round to match a
+particular run_benchmarks.py run.
 """
 
 from __future__ import annotations
@@ -51,8 +54,8 @@ def parse_args(argv=None):
     p.add_argument("--seed", type=int, default=0, help="test split, feedback, k-means and the LLM's sampling")
     p.add_argument("--test-fraction", type=float, default=0.2)
     p.add_argument("--clusters", choices=("auto", "k"), default="auto",
-                   help="auto = the method decides how many clusters (schema / open: HDBSCAN, as the triplet learning model is "
-                        "run; direct: the LLM picks); k = exactly k = the number of categories (schema / open: "
+                   help="auto = the method decides how many clusters (schema / open: HDBSCAN; "
+                        "direct: the LLM picks); k = exactly k = the number of categories (schema / open: "
                         "k-means; direct: the LLM makes k groups)")
     # LLM-specific
     p.add_argument("--inputs", choices=("image", "image+text", "text"), default="image")

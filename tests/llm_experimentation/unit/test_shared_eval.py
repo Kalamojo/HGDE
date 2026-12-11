@@ -2,7 +2,7 @@
 and ContrastiveEval.sample_pair never use held-out items, the same seed gives the same feedback, and a perfect
 clustering gets none. Uses a toy benchmark, no database.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_eval.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_shared_eval.py
 """
 
 import numpy as np

@@ -2,7 +2,7 @@
 Pokémon names are redacted from descriptions, and next_feedback never uses test items and stops once the
 clustering is right.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_data.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_data.py
 """
 
 import numpy as np

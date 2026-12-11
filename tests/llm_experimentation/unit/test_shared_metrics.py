@@ -2,7 +2,7 @@
 contingency table, pairwise precision/recall (= listing every pair), sample_pairs, pair AUC (= comparing
 every pair), compute_metrics, and test ARI in all_metrics.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_metrics.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_shared_metrics.py
 """
 
 import itertools

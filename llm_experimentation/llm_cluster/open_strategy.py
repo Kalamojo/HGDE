@@ -178,7 +178,8 @@ class OpenStrategy(LLMStrategy):
     def __init__(self, sel, client, cfg, out_dir, cache_dir):
         super().__init__(sel, client, cfg, out_dir, cache_dir)
         self.vectors = JsonlCache(out_dir / "vectors.jsonl", "vector")
-        self.last_changes = {}              # for this round's history.csv row
+        # this round's changes, kept by update() for log_columns(), which the harness calls with the state only
+        self.last_changes = {}
 
     def check_method(self, m: Method) -> str | None:
         """Reference items must be real, distinct item ids."""
@@ -247,6 +248,7 @@ class OpenStrategy(LLMStrategy):
                 """Why the reply can't be used, or None."""
                 if reply.action != "commit_draft" and reply.method is None:
                     return "a method is required for test / commit"
+                # first error found wins: a bad draft number, then a bad method (commit_draft has no method)
                 return self.step_error(reply, len(drafts)) or (reply.method and self.check_method(reply.method))
 
             prompt = revise_prompt(self, m, inp, involved, current, sat, past, [self.draft_text(d) for d in drafts], step)

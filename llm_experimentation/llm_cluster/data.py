@@ -79,6 +79,7 @@ def select_items(column: str = "color", categories: list[str] | None = ("red", "
     redact = make_redactor()
     # Anonymous ids come from a seeded random permutation. Numbering in dex order would leak
     # evolution families (neighbouring numbers are usually the same family, often the same colour).
+    # [seed, 3]: a random stream of its own, separate from the test split's and the feedback's.
     perm = np.random.default_rng([seed, 3]).permutation(len(y))
     items = []
     for i, meta in enumerate(metadata):

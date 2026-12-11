@@ -1,7 +1,7 @@
 """Unit tests for summarize_methods.py: the percentage helper and the round-by-round printout, on a tiny
 hand-made open run folder (no LLM, no data).
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_summarize_methods.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_summarize_methods.py
 """
 
 import csv

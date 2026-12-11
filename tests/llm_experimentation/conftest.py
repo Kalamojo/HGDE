@@ -1,4 +1,4 @@
-"""Fixtures shared by tests/unit and tests/integration, found automatically by pytest:
+"""Fixtures shared by unit/ and integration/ (in tests/llm_experimentation/), found automatically by pytest:
 
     toy_sel          a fresh 30-item synthetic Selection (helpers.make_toy_sel), no database needed
     needs_real_data  skips a test when the Pokémon data folder is missing

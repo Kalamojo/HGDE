@@ -1,7 +1,7 @@
 """Unit tests for llm_cluster/open_strategy.py: check_method, bad executor rows filled with zeros for that
 item only, and that the prompt names the run's clusterer (HDBSCAN or k-means). LLM replies are scripted.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_open_strategy.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_open_strategy.py
 """
 
 import helpers

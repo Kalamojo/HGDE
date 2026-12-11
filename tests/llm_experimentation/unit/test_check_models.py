@@ -1,7 +1,7 @@
 """Unit tests for check_models.py: ping reports OK with the reply, or FAIL with the error, never raising.
 Uses the offline fake client, so no Bedrock calls.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_check_models.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_check_models.py
 """
 
 from dataclasses import replace

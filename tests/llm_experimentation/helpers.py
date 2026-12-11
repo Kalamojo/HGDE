@@ -16,8 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
-LLM_DIR = Path(__file__).resolve().parents[1]          # llm_experimentation/
-REPO_ROOT = LLM_DIR.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]        # this file is tests/llm_experimentation/helpers.py
+LLM_DIR = REPO_ROOT / "llm_experimentation"
 for p in (str(LLM_DIR), str(REPO_ROOT)):
     if p not in sys.path:
         sys.path.insert(0, p)

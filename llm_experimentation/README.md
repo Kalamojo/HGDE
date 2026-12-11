@@ -33,7 +33,7 @@ llm_cluster/             read in this order:
   schema_strategy.py     each strategy file holds its state, prompts and update
   open_strategy.py
   direct_strategy.py
-tests/                   offline tests (see tests/README.md)
+(offline tests are in the repo-level tests/llm_experimentation/, see its README.md)
 (run output goes to the repo-level results/llm_experimentation/, one folder per run)
 ```
 
@@ -152,7 +152,7 @@ Cost: roughly $10–25 for 30 Sonnet rounds.
 pip install -r llm_experimentation/requirements.txt
 $env:AWS_BEARER_TOKEN_BEDROCK = "<bedrock api key>"     # never commit this
 
-python -m pytest llm_experimentation/tests                # free offline tests (fake LLM)
+python -m pytest tests/llm_experimentation                # free offline tests (fake LLM), see tests/llm_experimentation/README.md
 python llm_experimentation/check_models.py                # confirm the model ids (about $0.01)
 
 # a cheap smoke run (2 rounds), then full runs and the comparison plot against the triplet learning model

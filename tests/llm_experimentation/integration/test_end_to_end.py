@@ -3,7 +3,7 @@ fake LLM on the real 261 red + blue items (no Bedrock calls), then summarize_met
 on the output. Checks that --resume continues exactly like an uninterrupted run, that no held-out item is
 ever in the feedback, and that no Pokémon name reaches any prompt. Skipped without the Pokémon data.
 
-Run:  python -m pytest llm_experimentation/tests/integration      (about 30 s)
+Run:  python -m pytest tests/llm_experimentation/integration      (about 30 s)
 """
 
 import json
