@@ -1,6 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch_geometric.nn import SAGEConv
 
 
 # Architecture of the model (can change)
@@ -105,3 +106,16 @@ class SparseAutoencoder(nn.Module):
         # key_features = encoded[:, :self.key_features_size]
         # adaptation = self.key_adapter(key_features)
         return encoded, decoded
+
+
+class GraphNeuralNet(torch.nn.Module):
+    def __init__(self, dimensions: int, hidden_size: int = 128):
+        super().__init__()
+        self.conv1 = SAGEConv(dimensions, hidden_size)
+        self.conv2 = SAGEConv(hidden_size, dimensions)
+
+    def forward(self, x, edge_index):
+        x = self.conv1(x, edge_index).relu()
+        return torch.nn.functional.normalize(
+            self.conv2(x, edge_index), dim=-1
+        )

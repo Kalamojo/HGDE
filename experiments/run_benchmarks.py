@@ -16,6 +16,8 @@ import src.utils.adapters as adapters
 import json
 import argparse
 
+from src.utils.graphs import build_knn_graph
+
 '''
     Description:
         This file is design to run every set up benchmark with different arguments from the command line
@@ -51,10 +53,14 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
         adapter = adapters.JohnAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, dropout=args.dropout, l1_reg=args.l1_reg, verbose=args.verbose)
     elif args.model == 'triplet':
         adapter = adapters.JayAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, scaling_factor=args.scaling_factor, verbose=args.verbose)
-    if args.model == 'projection':
+    elif args.model == 'projection':
         adapter = adapters.ProjectionAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, dropout=args.dropout, l1_reg=args.l1_reg, verbose=args.verbose)
+    elif args.model == 'gnn':
+        # Build the k-NN graph from the embeddings
+        knn_graph = build_knn_graph(benchmark_data.embeddings, k=args.graph_k)
+        adapter = adapters.GNNAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, edge_index=knn_graph.edge_index, verbose=args.verbose)
     else:
-        print('unrecognized model choose between contrastive or triplet')
+        print('unrecognized model choose between contrastive or triplet or gnn')
 
     if args.eval == 'contrastive':
         eval = evals.ContrastiveEval(batch_size=args.batch_size,
@@ -216,5 +222,7 @@ if __name__ == "__main__":
     parser.add_argument("--triplets_per_round", type=int, default=64)
     parser.add_argument("--normalize_embeddings", action='store_true')
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--graph_k", type=int, default=10,
+                    help="number of nearest neighbors used to build the GNN graph")
     args = parser.parse_args()
     main(args.rounds, args.save_file, args)

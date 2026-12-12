@@ -11,12 +11,12 @@ import io
 from tqdm import tqdm
 from pydantic import BaseModel
 from typing import Optional
-from src.utils.models.neural_nets import JohnNet, JayNet, SparseAutoencoder
+from src.utils.models.neural_nets import JohnNet, JayNet, SparseAutoencoder, GraphNeuralNet
 from src.utils.models.llm import ModelSpec, BedrockClient, Image, Text, Item, Grouping
 from src.utils.modality import Modality
 from src.utils.clusterings import Clusterer
 from src.utils.data.benchmarks import Benchmark, EmbeddingBenchmark, ModalityBenchmark
-from src.utils.eval import ClusterEval
+from src.utils.eval import ClusterEval, TripletEval
 from src.utils.predictions import Predictions
 
 
@@ -281,6 +281,131 @@ class SAEAdapter(NNAdapter):
         self.predictions.update_embeddings(new_embeddings)
 
         return new_pred_labels
+
+class GNNAdapter(NNAdapter):
+    def __init__(
+            self, clusterer: Clusterer, epochs: int, learning_rate: float,
+            embeddings: NDArray[np.float64], edge_index: NDArray[np.int64] | torch.Tensor,
+            verbose: bool = True
+    ):
+        if embeddings is None:
+            raise ValueError("Embeddings must be provided to initialize the GNN adapter")
+
+        self.embeddings = torch.as_tensor(embeddings, dtype=torch.float32)
+        self.edge_index = torch.as_tensor(edge_index, dtype=torch.long)
+        if self.edge_index.ndim != 2 or self.edge_index.shape[0] != 2:
+            raise ValueError(
+                f"edge_index must have shape (2, num_edges), got {tuple(self.edge_index.shape)}"
+            )
+        if self.edge_index.numel() and (
+            self.edge_index.min().item() < 0
+            or self.edge_index.max().item() >= self.embeddings.shape[0]
+        ):
+            raise ValueError("edge_index contains node indices outside the embeddings array")
+
+        model = GraphNeuralNet(embeddings.shape[1], hidden_size = 128)
+        optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+
+        super().__init__(clusterer, epochs, model, optimizer, verbose)
+
+    def learn(self, eval: TripletEval) -> list[float]:
+        if not isinstance(eval, TripletEval):
+            raise TypeError(
+                f"GNNAdapter.learn requires TripletEval, got {type(eval).__name__}"
+            )
+        if eval.loader is None:
+            raise ValueError("TripletEval loader has not been initialized")
+
+        x = eval.dataset.embeddings
+        if x is None:
+            raise ValueError("TripletEval embeddings have not been initialized")
+
+        edge_index = self.edge_index
+        losses = []
+
+        for epoch in range(self.epochs):
+            self.model.train()
+            total_loss = 0.0
+            batch_count = 0
+
+            tqdm_loader = tqdm(
+                enumerate(eval.loader),
+                total=len(eval.loader),
+                desc=f"Epoch {epoch + 1}",
+                unit="batch",
+                disable=not self.verbose,
+            )
+
+            for _, batch in tqdm_loader:
+                anchor_ind = batch["anchor_ind"]
+                positive_ind = batch["positive_ind"]
+                negative_ind = batch["negative_ind"]
+
+                self.optimizer.zero_grad()
+
+                # Transform all nodes using the full graph.
+                all_outputs = self.model(x, edge_index)
+
+                # Select transformed vectors for each triplet.
+                anchor = all_outputs[anchor_ind]
+                positive = all_outputs[positive_ind]
+                negative = all_outputs[negative_ind]
+
+                loss = eval.triplet_loss_fn(anchor, positive, negative)
+
+                if eval.preservation_weight > 0:
+                    originals = torch.cat([
+                        x[anchor_ind],
+                        x[positive_ind],
+                        x[negative_ind],
+                    ])
+                    transformed = torch.cat([anchor, positive, negative])
+
+                    preservation_loss = F.mse_loss(
+                        transformed,
+                        F.normalize(originals, p=2, dim=1),
+                    )
+                    loss = loss + eval.preservation_weight * preservation_loss
+
+                loss.backward()
+                self.optimizer.step()
+
+                loss_value = loss.item()
+                total_loss += loss_value
+                batch_count += 1
+                tqdm_loader.set_postfix(loss=loss_value)
+
+            losses.append(total_loss / batch_count if batch_count else 0.0)
+
+        return losses
+
+    def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
+        if benchmark.embeddings is None:
+            raise ValueError("Benchmark embeddings must be initialized to predict")
+
+        if len(benchmark.embeddings) != self.embeddings.shape[0]:
+            raise ValueError(
+                "Benchmark embeddings must have the same nodes and row order "
+                "as the graph used to initialize GNNAdapter"
+            )
+
+        original_embeddings = torch.as_tensor(
+            benchmark.embeddings,
+            dtype=torch.float32,
+        )
+
+        self.model.eval()
+        with torch.no_grad():
+            transformed = self.model(original_embeddings, self.edge_index)
+
+        new_embeddings = transformed.numpy()
+        new_pred_labels = self.clusterer.run(new_embeddings)
+
+        self.predictions.update_labels(new_pred_labels)
+        self.predictions.update_embeddings(new_embeddings)
+
+        return new_pred_labels
+    
 
 class LLMAdapter(EmbeddingAdapter):
     def __init__(
