@@ -159,6 +159,7 @@ class DirectStrategy(LLMStrategy):
     def __init__(self, sel, client, cfg, out_dir, cache_dir):
         super().__init__(sel, client, cfg, out_dir, cache_dir)
         self.ids = [it.anon_id for it in self.items]
+        # this round's changes, kept by update() for log_columns(), which the harness calls with the state only
         self.last_changes = {}
 
     def all_items_parts(self, blocks: list[tuple[str, list[Item]]]) -> list:

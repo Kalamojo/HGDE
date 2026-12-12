@@ -75,7 +75,8 @@ class TestBenchmark(Benchmark):
         self.test_mask = np.zeros(n, dtype=bool)
         n_test = int(round(self.test_fraction * n))
         if n_test:
-            self.test_mask[self.rng.choice(n, n_test, replace=False)] = True
+            # its own rng, so every benchmark class picks the same test items for the same seed
+            self.test_mask[np.random.default_rng(self.seed).choice(n, n_test, replace=False)] = True
         self.test_items = set(np.flatnonzero(self.test_mask).tolist())
 
     def load_members(self, labels: NDArray[np.object_], ids: NDArray[np.uint32], unique_labels: NDArray[np.object_]):
@@ -127,15 +128,15 @@ class MixedEmbeddingBenchmark(TestBenchmark):
         label_col: str, test_fraction: float = 0.0,
         categories: Optional[list[str]] = None, seed: Optional[int] = None
     ):
-        self.vector_columns = vector_columns
+        self.vector_col = vector_columns
         super().__init__(db_path, table_name, label_col, test_fraction, categories,  seed)
 
     def load_data(self):
-        required_columns = set(self.vector_columns) | {self.label_col, self.id_col}
+        required_columns = set(self.vector_col) | {self.label_col, self.id_col}
         df = self.load_df(required_columns)
 
         column_embeddings = []
-        for column in self.vector_columns:
+        for column in self.vector_col:
             values = np.asarray(df[column].to_list())
             if values.ndim == 1:
                 values = values.reshape(-1, 1)

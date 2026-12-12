@@ -46,7 +46,7 @@ class ContrastiveDataset(Dataset):
         
         return {'ind1': ind1_tensor, 'ind2':  ind2_tensor, 'closer': closer_tensor}
 
-# Organizes the embeddings and triplet indices into a format that PyTorch can use during training
+# Store embeddings once and represent each triplet by three row indices
 class TripletDataset(Dataset):
     def __init__(self, benchmark: Benchmark, normalize_embeddings: bool):
         self.embeddings: Optional[torch.Tensor] = None
@@ -68,9 +68,11 @@ class TripletDataset(Dataset):
         )
 
     def append_data(self, triplets: list[tuple[int, int, int]]):
+        # Add this round's feedback to the triplets collected so far
         self.triplets += triplets
 
     def __getitem__(self, idx) -> dict[str, torch.Tensor]:
+        # Look up the three embedding vectors for the triplet at index idx
         a, p, n = self.triplets[idx]
         a_tensor = torch.tensor(a)
         p_tensor = torch.tensor(p)

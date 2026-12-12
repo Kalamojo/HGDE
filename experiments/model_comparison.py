@@ -1,3 +1,5 @@
+# This script does comparisons of the different models and creates visualizations for our final paper. The purpose is to compare the performance and results of each model.
+
 import argparse
 import csv
 import json

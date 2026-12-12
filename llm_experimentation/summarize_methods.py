@@ -43,6 +43,8 @@ def main(argv=None):
 
     print(f"{cfg['model_id']} | strategy={cfg['strategy']} | inputs={cfg['inputs']} | drafts/round={cfg['drafts']}")
     print(f"\nRound 0: test ARI {float(hist[0]['test_ari']):.3f}\n  approach: {state(0)['approach']}")
+    # one block per round. "all/new" = share of all hints so far / of this round's hints satisfied;
+    # runs saved before the move to src/utils feedback have feedback_type instead of target_cluster
     for e in edits:
         r, ch = e["round"], e["changes"]
         drafts = ", ".join(f"d{x['draft']} {pct(x['sat_all'])}/{pct(x['sat_new'])}" for x in ch.get("drafts", [])) or "none"

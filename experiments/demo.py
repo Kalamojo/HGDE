@@ -1,4 +1,4 @@
-# Demo for presentation
+# This script runs a demo for our final presentation that creates an interactive HTML report of some of the key benchmarks and results
 
 from __future__ import annotations
 
@@ -19,38 +19,42 @@ from sklearn.decomposition import PCA
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-
+# Just for the demo, we identify the clusters with their true labels which would not be available in a real-world scenario, but this is just for demonstration purposes
 def cluster_names(benchmark, predictions):
-    """Align arbitrary cluster IDs with class names using feedback-pool labels only.
-    This is for displaying results, not training or assigning clusters.
-    """
+    # Align arbitrary cluster IDs with class names using feedback-pool labels only
+    # This is for displaying results, not training or assigning clusters
     classes = np.unique(benchmark.true_labels)
     clusters = np.unique(predictions)
     pool = ~benchmark.test_mask
+    # Build an overlap table with one row per predicted cluster and one column per true color. Count only items in the feedback pool
     counts = np.array([
         [np.count_nonzero(pool & (predictions == k) & (benchmark.true_labels == c))
          for c in classes] for k in clusters
     ])
+    # Minimize negative overlap to find the one-to-one match with the most agreements
     rows, cols = linear_sum_assignment(-counts)
     return {int(clusters[r]): str(classes[c]) for r, c in zip(rows, cols)}
 
 
 def distances(vectors, triplet, margin):
+    # Measure anchor-to-positive and anchor-to-negative Euclidean distances
     a, p, n = triplet
     ap = float(np.linalg.norm(vectors[a] - vectors[p]))
     an = float(np.linalg.norm(vectors[a] - vectors[n]))
+    # The example triplet loss is zero once the distance gap reaches the margin
     return {"ap": ap, "an": an, "gap": an - ap,
             "triplet_loss": max(0.0, ap - an + margin)}
 
 
 def finite_json(obj):
-    """Convert non-finite metrics to null for standards-compliant JSON/HTML."""
+    # Convert non-finite metrics to null for standards-compliant JSON/HTML
     if isinstance(obj, dict):
         return {k: finite_json(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
         return [finite_json(v) for v in obj]
     if isinstance(obj, (float, np.floating)):
         return float(obj) if np.isfinite(obj) else None
+    # Convert NumPy scalar values to types the standard JSON encoder accepts
     if isinstance(obj, np.integer):
         return int(obj)
     if isinstance(obj, np.bool_):
@@ -59,6 +63,8 @@ def finite_json(obj):
 
 
 def snapshot(benchmark, labels, metrics, round_num, added=0, total=0, feedback=None):
+    # Save the metrics, displayed memberships, and example feedback for one round
+    # Memberships follow the same item order as the report metadata and PCA points
     mapping = cluster_names(benchmark, labels)
     return {"round": round_num, "metrics": metrics, "new_triplets": added,
             "total_triplets": total, "feedback": feedback,
@@ -67,10 +73,10 @@ def snapshot(benchmark, labels, metrics, round_num, added=0, total=0, feedback=N
 
 
 def shared_pca(embedding_history):
-    """Fit one 3D projection on all recorded rounds, then use it for every plot.
+    # Fit one 3D projection on all recorded rounds, then use it for every plot.
+    # PCA is visualization-only and is computed after training has finished.
 
-    PCA is visualization-only and is computed after training has finished.
-    """
+    # Stack all rounds for one PCA fit, then restore the round and item axes
     n = len(embedding_history[0])
     combined = np.concatenate(embedding_history, axis=0)
     pca = PCA(n_components=3, svd_solver='randomized', random_state=0)
@@ -78,6 +84,7 @@ def shared_pca(embedding_history):
     # A single origin and scale for both plots, including during rotation.
     flat = coordinates.reshape(-1, 3)
     center = (flat.min(axis=0) + flat.max(axis=0)) / 2
+    # Use a positive radius even if all points have identical coordinates
     radius = max(float(np.linalg.norm(flat - center, axis=1).max()), 1e-9)
     return {'coordinates': coordinates.round(6).tolist(),
             'center': center.tolist(), 'radius': radius,
@@ -85,6 +92,8 @@ def shared_pca(embedding_history):
 
 
 def write_report(output, payload):
+    # Embed the recorded run in the HYML so the browser can replay it locally
+    # Escape "<" so a value containing a script end tag cannot close the data block
     data = json.dumps(finite_json(payload), ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     page = r'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>HGDE | Triplet learning demo</title>
@@ -209,6 +218,7 @@ def main():
     parser.add_argument('--no_pca', action='store_true', help='Skip round-linked and repository PCA visualizations')
     parser.add_argument('--verbose', action='store_true', help='Show epoch progress')
     args = parser.parse_args()
+    # Check for invalid hyperparameter values before running any benchmarks
     if args.rounds < 1 or args.epochs < 1:
         parser.error('rounds and epochs must be positive')
     if min(args.hidden_size, args.batch_size, args.triplets_per_round) < 1:
@@ -218,6 +228,7 @@ def main():
     if args.lr <= 0 or args.scaling_factor < 0 or args.preservation_weight < 0 or not 0 < args.margin <= 2:
         parser.error('require lr > 0, scaling_factor >= 0, preservation_weight >= 0, and 0 < margin <= 2')
 
+    # Run the selected benchmarks and generate HTML reports
     output = args.output_dir.resolve()
     reports = {}
     selected = {'both': [1, 6], 'all': [1, 3, 6, 10]}.get(args.benchmark)
@@ -225,14 +236,14 @@ def main():
         selected = [int(args.benchmark)]
     directories = {1: output, 3: output / 'benchmark3', 6: output / 'benchmark6', 10: output / 'benchmark10'}
     paths = {i: folder / 'demo.html' for i, folder in directories.items()}
+    # Run the selected image-only or mixed-modality benchmarks with 2 or 4 colors
     for i in selected:
         categories = ['red', 'blue'] if i in (1, 3) else ['red', 'blue', 'green', 'brown']
         reports[i] = run_benchmark(args, i, categories, directories[i])
 
-    # Link available reports in newly generated pages; leave earlier reports untouched.
+    # Add links to other reports in each HTML file, so the user can open them all from any one page
     for i, payload in reports.items():
-        links = [{'id': j, 'href': Path(os.path.relpath(path, paths[i].parent)).as_posix()}
-                 for j, path in paths.items() if j != i and path.is_file()]
+        links = [{'id': j, 'href': Path(os.path.relpath(path, paths[i].parent)).as_posix()} for j, path in paths.items() if j != i and path.is_file()]
         if links:
             write_report(paths[i], dict(payload, report_links=links))
     print('\nGenerated reports:')
@@ -240,6 +251,7 @@ def main():
         print(f'  Benchmark {i}: {paths[i]}')
 
 def run_benchmark(args, benchmark_id, categories, output):
+    # Load the repo components needed to train and evaluate one benchmark
     from src.utils.data.benchmarks import PokemonBenchmark
     from src.utils.clusterings import KMeansClusterer
     from src.utils.adapters import JayAdapter
@@ -247,6 +259,7 @@ def run_benchmark(args, benchmark_id, categories, output):
     from src.utils.state import ClusterState
     from src.utils.metrics import all_metrics
 
+    # Set the random seeds for reproducibility and prepare the output directory
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -258,14 +271,11 @@ def run_benchmark(args, benchmark_id, categories, output):
                 'margin': margin, 'triplets_per_round': args.triplets_per_round,
                 'model': 'triplet', 'eval': 'triplet', 'clusterer': 'kmeans',
                 'benchmark_id': benchmark_id, 'categories': categories, 'k': len(categories)}
-    # Match the original benchmark runner exactly: benchmarks 3 and 10 select one
-    # image/text vector per row; benchmarks 1 and 6 use image vectors only.
+    # Match the original benchmark runner exactly: benchmarks 3 and 10 select one image/text vector per row; benchmarks 1 and 6 use image vectors only.
     vector = ['image_vector', 'text_vector'] if benchmark_id in (3, 10) else 'image_vector'
     settings['vector_col'] = vector
-    benchmark = PokemonBenchmark(args.db_path, vector, 'color', 0.20,
-                                 categories=categories, seed=0)
-    # The current loader calls with_row_index() BEFORE filtering and uses
-    # default_rng(seed).integers(0, 2, size=len(df)) to choose each modality.
+    benchmark = PokemonBenchmark(args.db_path, vector, 'color', 0.20, categories=categories, seed=0)
+    # The current loader calls with_row_index() BEFORE filtering and uses default_rng(seed).integers(0, 2, size=len(df)) to choose each modality.
     # Reproduce the prefix using the original row indices for display only.
     # This does not modify the embeddings or consume the feedback RNG.
     if benchmark_id in (3, 10):
@@ -274,22 +284,25 @@ def run_benchmark(args, benchmark_id, categories, output):
         modalities = ['image' if selected_columns[i] == 0 else 'text' for i in ids]
     else:
         modalities = ['image'] * len(benchmark.ids)
+    # Use the same KMeans clusterer and adapter as the original benchmark runner, with the same hyperparameters
     adapter = JayAdapter(KMeansClusterer(len(categories), random_state=0), epochs=args.epochs,
                          learning_rate=args.lr, dimensions=benchmark.embeddings.shape[1],
                          hidden_size=args.hidden_size, scaling_factor=args.scaling_factor, verbose=args.verbose)
     evaluator = TripletEval(batch_size=args.batch_size, margin=margin, preservation_weight=args.preservation_weight,
                             triplets_per_round=args.triplets_per_round)
     state = ClusterState(benchmark, evaluator, adapter, verbose=False)
+    # Initialize the feedback dataset and cluster the original embeddings
     evaluator.setup_data(benchmark)
     adapter.setup_predictions(benchmark)
     state.baseline_embeddings = adapter.predictions.embeddings.copy()
     state.baseline_clusters = adapter.predictions.labels.copy()
+    # Prepare display metadata in embedding row order for the browser
     items = [{'index': i, 'name': str(m.get('name') or f'Item {benchmark.ids[i]}'),
               'label': str(benchmark.true_labels[i]), 'test': bool(benchmark.test_mask[i]),
               'modality': modalities[i]}
              for i, m in enumerate(benchmark.metadata)]
-    baseline = all_metrics(state.baseline_embeddings, state.baseline_clusters,
-                           benchmark.true_labels, benchmark.test_mask, state.auc_pairs)
+    # Record round zero before training so later rounds share the same reference
+    baseline = all_metrics(state.baseline_embeddings, state.baseline_clusters, benchmark.true_labels, benchmark.test_mask, state.auc_pairs)
     snapshots = [snapshot(benchmark, state.baseline_clusters, baseline, 0)]
     embedding_history = [] if args.no_pca else [state.baseline_embeddings.copy()]
     print(f'\nHGDE DEMO | Benchmark {benchmark_id} | {categories}', flush=True)
@@ -299,8 +312,8 @@ def run_benchmark(args, benchmark_id, categories, output):
     print(f'Round 0: Test ARI={baseline["test_ari"]:.4f}, pairwise F1={baseline["test_pairwise_f1"]:.4f}', flush=True)
 
     for round_num in range(1, args.rounds + 1):
-        # Exactly the same sampling/accumulation as TripletEval.update().
-        # Kept explicit here to display the feedback and handle an empty dataset safely.
+        # Exactly the same sampling/accumulation as TripletEval.update()
+        # Kept explicit here to display the feedback and handle an empty dataset safely
         new = benchmark.sample_triplets(adapter.predictions.labels, count=evaluator.triplets_per_round)
         evaluator.dataset.append_data(new)
         total = len(evaluator.dataset)
@@ -318,6 +331,7 @@ def run_benchmark(args, benchmark_id, categories, output):
             with torch.no_grad():
                 pre = adapter.model(torch.as_tensor(benchmark.embeddings)).cpu().numpy()
             feedback = {'indices': [a, p, n], 'before': distances(pre, (a, p, n), margin)}
+        # Train only when at least one triplet has accumulated. Earlier triplets still supply training data in rounds without new feedback
         if total:
             if evaluator.loader is None:
                 evaluator.setup_loader()
@@ -326,18 +340,19 @@ def run_benchmark(args, benchmark_id, categories, output):
         else:
             losses = None
             print('  No valid training triplets yet; keeping initial clusters.')
+        # Measure the same example triplet again using the updated embeddings
         if feedback:
             feedback['after'] = distances(adapter.predictions.embeddings, feedback['indices'], margin)
             for key, label in [('ap','Anchor-positive distance'), ('an','Anchor-negative distance'), ('triplet_loss','Example triplet loss')]:
                 print(f'  {label}: {feedback["before"][key]:.4f} -> {feedback["after"][key]:.4f}')
-        metrics = state.log_results(adapter.predictions.labels, losses,
-                                    adapter.predictions.embeddings, benchmark.embeddings)
-        snapshots.append(snapshot(benchmark, adapter.predictions.labels, metrics, round_num,
-                                  len(new), total, feedback))
+        # Log post-round metrics and save the state needed for browser playback
+        metrics = state.log_results(adapter.predictions.labels, losses, adapter.predictions.embeddings, benchmark.embeddings)
+        snapshots.append(snapshot(benchmark, adapter.predictions.labels, metrics, round_num, len(new), total, feedback))
         if not args.no_pca:
             embedding_history.append(adapter.predictions.embeddings.copy())
         print(f'  Test ARI={metrics["test_ari"]:.4f} | Test pairwise F1={metrics["test_pairwise_f1"]:.4f}', flush=True)
 
+    # Export the visualization bundle, report payload, and per-round metrics CSV
     bundle = state.save_visualization_data(output / 'embeddings', settings)
     data = {'benchmark_id': benchmark_id, 'categories': categories, 'settings': settings, 'dim': benchmark.embeddings.shape[1], 'margin': margin,
             'items': items, 'snapshots': snapshots}
@@ -355,11 +370,13 @@ def run_benchmark(args, benchmark_id, categories, output):
         write_report(output / 'demo.html', data)
     save_report()
     if not args.no_pca:
+        # Fit the shared PCA basis after training and add it to the saved report
         try:
             data['round_pca'] = shared_pca(embedding_history)
             save_report()
         except Exception as exc:
             print(f'Round-linked PCA failed: {exc}; core report was still saved.')
+        # Optionally run the repo viewer for a separate baseline vs. final plot
         viewer = ROOT / 'visualization' / 'visualize_embeddings_using_pca.py'
         pca_dir = output / 'pca'
         if viewer.is_file():
@@ -377,6 +394,7 @@ def run_benchmark(args, benchmark_id, categories, output):
                 print(f'PCA failed ({exc.returncode}); the core demo report was still saved.')
         else:
             print(f'PCA viewer not found: {viewer}; core demo saved.')
+    # Summarize test performance and show examples that changed to the aligned label
     initial, final = snapshots[0], snapshots[-1]
     fixed = [i for i, x in enumerate(items) if x['test'] and initial['clusters'][i] != x['label'] and final['clusters'][i] == x['label']]
     print('\nOUTPUT: personalized embeddings and updated clusters')
@@ -386,7 +404,6 @@ def run_benchmark(args, benchmark_id, categories, output):
         print(f'  {items[i]["name"]}: {initial["clusters"][i]} -> {final["clusters"][i]} (held out)')
     print(f'\nOpen this report in your browser: {output / "demo.html"}')
     return data
-
 
 if __name__ == '__main__':
     main()

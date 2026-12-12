@@ -33,7 +33,7 @@ llm_cluster/             read in this order:
   schema_strategy.py     each strategy file holds its state, prompts and update
   open_strategy.py
   direct_strategy.py
-tests/                   offline tests (see tests/README.md)
+(offline tests are in the repo-level tests/llm_experimentation/, see its README.md)
 (run output goes to the repo-level results/llm_experimentation/, one folder per run)
 ```
 
@@ -56,9 +56,9 @@ Every method runs the same loop. A method is a `Strategy` with:
    Pokémon name is redacted from the descriptions.
 2. **Each round:** `V = embed(state)`, `pred = cluster(V)`, then `src/utils/metrics.all_metrics`
    (ARI, test ARI, test pair AUC, pairwise precision/recall/F1, per-class F1, homogeneity/completeness).
-3. **Feedback.** `Benchmark.sample_triplets`, the call `TripletEval` makes for the triplet learning model: one item to
+3. **Feedback.** `TripletEval.sample_triplets`, the triplet learning model's simulated user: one item to
    move, with up to 32 `(anchor, positive, negative)` triplets (positives from the cluster it should join,
-   negatives from its current one), never using held-out items, drawn from the benchmark's seeded rng.
+   negatives from its current one), never using held-out items, drawn from the eval's seeded rng.
    The LLM reads each as `item_A should be closer to item_P than to item_N`.
 4. **`update`**, then back to 2. Stops after `--rounds`, at `--goal-ari`, when nothing is left to fix,
    or when the strategy raises `StopRun` (e.g. `--max-usd`).
@@ -76,7 +76,7 @@ uses the same objects for everything but the learning step:
 | `src/utils` | here |
 |---|---|
 | `Benchmark` (items, labels, `test_mask`) | `data.Selection` wraps the same `PokemonBenchmark` |
-| `benchmark.sample_triplets(pred)` | `data.next_feedback` calls it |
+| `eval.sample_triplets(pred, labels)` (`TripletEval`) | `data.next_feedback` calls it |
 | `Clusterer.run(embeddings)` | `Strategy.cluster(V, clusterer)` calls it |
 | `ClusterEval.update` + `adapter.learn` | `Strategy.update(state, RoundInput)` |
 | `adapter.predict` / `model(embeddings)` | `Strategy.embed(state)` |
@@ -152,7 +152,7 @@ Cost: roughly $10–25 for 30 Sonnet rounds.
 pip install -r llm_experimentation/requirements.txt
 $env:AWS_BEARER_TOKEN_BEDROCK = "<bedrock api key>"     # never commit this
 
-python -m pytest llm_experimentation/tests                # free offline tests (fake LLM)
+python -m pytest tests/llm_experimentation                # free offline tests (fake LLM), see tests/llm_experimentation/README.md
 python llm_experimentation/check_models.py                # confirm the model ids (about $0.01)
 
 # a cheap smoke run (2 rounds), then full runs and the comparison plot against the triplet learning model
@@ -191,10 +191,6 @@ The finished runs, charts and summary table, and what each run folder holds, are
 
 ## Known confounds
 
-=======
-## Known confounds
-
->>>>>>> main
 - **Recognition.** Ids are anonymous and names redacted, but a model may still recognize a Pokémon
   from its picture and recall its official colour: world knowledge our embedding models only partly have.
 - **The text arm is easy for color.** Descriptions often state the colour; for a matching model

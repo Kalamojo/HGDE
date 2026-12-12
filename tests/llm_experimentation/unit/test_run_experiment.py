@@ -1,7 +1,7 @@
 """Unit tests for run_experiment.py: the flags, the default output folder, the --resume check, and the
 guard against writing over an earlier run. None of them load data or call an LLM.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_run_experiment.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_run_experiment.py
 """
 
 import json

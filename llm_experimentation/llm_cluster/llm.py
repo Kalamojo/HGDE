@@ -313,6 +313,7 @@ class LLMStrategy(Strategy):
 
     def design_sample(self, size: int = 40) -> list[Item]:
         """The fixed random items shown when designing the round-0 state."""
+        # [seed, 2]: a random stream of its own, so the sample doesn't depend on any other seeded draw
         idx = np.random.default_rng([self.seed, 2]).choice(self.n, min(size, self.n), replace=False)
         return [self.items[i] for i in sorted(idx)]
 
@@ -378,4 +379,4 @@ class LLMStrategy(Strategy):
     def spent(self) -> str:
         """Spend so far, for progress lines (tokens when the price is unknown)."""
         usd = self.client.log.usd
-        return f"spent ${usd:.2f}" if usd == usd else f"{self.client.log.input_tokens} input tokens"
+        return f"spent ${usd:.2f}" if usd == usd else f"{self.client.log.input_tokens} input tokens"   # usd == usd is False only for NaN

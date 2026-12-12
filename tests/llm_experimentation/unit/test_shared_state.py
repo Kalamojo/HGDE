@@ -1,7 +1,7 @@
 """Unit tests for src/utils/state.py: ClusterState's fixed AUC pairs come from test items only, and
 log_results' row (round, loss, test ARI, test pair AUC, personalization).
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_state.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_shared_state.py
 """
 
 from types import SimpleNamespace

@@ -1,7 +1,7 @@
 """Unit tests for compare_results.py: dataset names, clustering labels, reading reference-model files,
 finding run folders, and the chart + summary table it writes. All on small hand-made files in tmp_path.
 
-Run:  python -m pytest llm_experimentation/tests/unit/test_compare_results.py
+Run:  python -m pytest tests/llm_experimentation/unit/test_compare_results.py
 """
 
 import csv

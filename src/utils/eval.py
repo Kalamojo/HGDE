@@ -24,14 +24,21 @@ class ClusterEval:
         self.shuffle_data = shuffle_data
         self.seed = seed
         self.rng = random.Random(self.seed)      # all feedback sampling draws from this, so runs are reproducible
+        self.test_items: set[int] = set()        # held-out items: never used in feedback
 
     def setup_data(self, benchmark: Benchmark):
         pass;
     
     def setup_loader(self):
+        if self.dataset is None:
+            raise ValueError("Dataset must be initialized before setting up the data loader")
+        if len(self.dataset) == 0:
+            self.loader = None
+            return
         self.loader = DataLoader(self.dataset, self.batch_size, self.shuffle_data)
     
     def update(self, predictions: Predictions, benchmark: Benchmark):
+        self.test_items = benchmark.test_items or set()
         if self.dataset is None:
             self.setup_data(benchmark)
 
@@ -76,11 +83,13 @@ class ClusterEval:
 
         return must_not_link
 
-    @staticmethod
-    def build_clusters(labels: NDArray[np.object_ | np.int_]) -> dict[np.object_ | np.int_, set[int]]:
+    def build_clusters(self, labels: NDArray[np.object_ | np.int_]) -> dict[np.object_ | np.int_, set[int]]:
+        """label -> set of item indices, leaving out held-out test items so they never appear in feedback."""
         clusters = defaultdict(set)
 
         for i in range(len(labels)):
+            if i in self.test_items:
+                continue
             clusters[labels[i]].add(i)
 
         return clusters
@@ -224,23 +233,19 @@ class ContrastiveEval(ClusterEval):
 class ContrastiveProjectionEval(ContrastiveEval):
     def __init__(
             self, batch_size: int = 16, shuffle_data: bool = True,
-            margin: float = 2.0, l1_reg: float = 0.0001
+            margin: float = 2.0, normalize_embeddings: bool = True,
+            seed: Optional[int] = None
         ):
-            super().__init__(batch_size, shuffle_data)
+            super().__init__(batch_size, shuffle_data, normalize_embeddings, seed=seed)
             self.margin = margin
-            self.l1_reg = l1_reg
     def loss(
                 self, batch: dict[str, torch.Tensor],
                 embed_call: Callable[[torch.Tensor], torch.Tensor],
-                goal_oriented: bool = True
         ) -> torch.Tensor:
             ind1, ind2, closer = batch["ind1"], batch["ind2"], batch["closer"]
             item1 = self.dataset.embeddings[ind1]
             item2 = self.dataset.embeddings[ind2]
-            label1 = self.dataset.pred_labels[ind1]
-            label2 = self.dataset.pred_labels[ind2]
             unconstrained = self.dataset.unconstrained
-            pred_labels = self.dataset.pred_labels
             item1_out, item2_out = embed_call(self.dataset.embeddings, ind1, ind2, closer)
     
             n = item1.shape[0]
