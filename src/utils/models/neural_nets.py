@@ -76,17 +76,17 @@ class SparseAutoencoder(nn.Module):
             nn.init.xavier_uniform_(self.decoder[0].weight)
             nn.init.constant_(self.decoder[0].bias, 0)
         
-        # """
-        # Purely for mapping the small key features back into the input dimensions
-        # """
-        # self.key_adapter = nn.Sequential(
-        #     nn.Linear(self.key_features_size, self.dimensions),
-        #     nn.Tanh()
-        # )
+        """
+        Purely for mapping encoding into the few key features
+        """
+        self.key_adapter = nn.Sequential(
+            nn.Linear(self.key_features_size, self.dimensions),
+            nn.Tanh()
+        )
 
-        # if self.xavier_norm_init:
-        #     nn.init.xavier_uniform_(self.key_adapter[0].weight)
-        #     nn.init.constant_(self.key_adapter[0].bias, 0)
+        if self.xavier_norm_init:
+            nn.init.xavier_uniform_(self.key_adapter[0].weight)
+            nn.init.constant_(self.key_adapter[0].bias, 0)
 
     """
     We pass the original signal through the encoder. Then we pass
@@ -95,6 +95,6 @@ class SparseAutoencoder(nn.Module):
     def forward(self, x) -> tuple[torch.Tensor, torch.Tensor]:
         encoded = self.encoder(x)
         decoded = self.decoder(encoded)
-        # key_features = encoded[:, :self.key_features_size]
-        # adaptation = self.key_adapter(key_features)
-        return encoded, decoded
+        key_features = encoded[:, :self.key_features_size]
+        adaptation = self.key_adapter(key_features)
+        return encoded, adaptation, decoded
