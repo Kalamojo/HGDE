@@ -36,7 +36,7 @@ class ContrastiveDataset(Dataset):
     
     def update_stuff(self, unconstrained: Optional[NDArray[np.float64]], pred_labels: NDArray[np.int_]):
         if unconstrained is not None:
-            self.unconstrained = torch.tensor(unconstrained)
+            self.unconstrained = torch.tensor(unconstrained, device=self.device)
         self.pred_labels = torch.tensor(pred_labels)
 
     def __getitem__(self, idx) -> dict[str, torch.Tensor]:
