@@ -1,3 +1,4 @@
+from archive.imagebind.embed_test import device
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -96,7 +97,7 @@ class NNAdapter(EmbeddingAdapter):
         return None
     
     def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
-        original_embeddings = torch.from_numpy(benchmark.embeddings)
+        original_embeddings = torch.from_numpy(benchmark.embeddings).to(self.device)
         self.model.eval()
         new_embeddings = self.model(original_embeddings).detach().numpy()
         new_pred_labels = self.clusterer.run(new_embeddings)
@@ -204,7 +205,7 @@ class ProjectionAdapter(NNAdapter):
         return self.l1_reg * l1_norm
 
     def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
-        original_embeddings = torch.from_numpy(benchmark.embeddings)
+        original_embeddings = torch.from_numpy(benchmark.embeddings).to(self.device)
         if self.projection_matrix is None:
             embeddings = original_embeddings
         else:
@@ -248,8 +249,8 @@ class SAEAdapter(NNAdapter):
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
         self.sparsity_lambda = sparsity_lambda
         self.sparsity_target = sparsity_target
-        self.cumulative_penalty = torch.tensor(0, dtype=torch.float32)
         super().__init__(clusterer, epochs, model, optimizer, verbose)
+        self.cumulative_penalty = torch.tensor(0, dtype=torch.float32, device=self.device)
     
     def embed_call(self, embeddings: torch.Tensor) -> torch.Tensor:
         #encoded, decoded, adaptation = self.model(embeddings)
