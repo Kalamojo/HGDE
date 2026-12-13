@@ -72,7 +72,7 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
         clusterer = make_clusterer(args, k)
         # Build the k-NN graph from the embeddings
         knn_graph = build_knn_graph(benchmark_data.embeddings, k=args.graph_k)
-        adapter = adapters.GNNAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, edge_index=knn_graph.edge_index, hidden_size=args.hidden_size, verbose=args.verbose)
+        adapter = adapters.GNNAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, edge_index=knn_graph.edge_index, hidden_size=args.hidden_size, scaling_factor=args.scaling_factor, verbose=args.verbose)
     else:
         raise SystemExit('unrecognized model; choose contrastive, triplet, projection, classifier, or feedback_classifier or gnn')
 
@@ -251,7 +251,7 @@ if __name__ == "__main__":
     parser.add_argument("--rounds", type=int, default=10, help="the number of user corrections before stopping")
     parser.add_argument("--hidden_size", type=int, default=128)
     parser.add_argument("--dropout", type=float, default=0.1, help="used only in contrastive and projection")
-    parser.add_argument("--scaling_factor", type=float, default=0.05, help="only used in triplet")
+    parser.add_argument("--scaling_factor", type=float, default=0.05, help="scales the residual update for triplet and GNN models")
     parser.add_argument("--batch_size", type=int, default=32)
     parser.add_argument("--l1_reg", type=float, default=0.0001, help="used only in contrastive and projection")
     parser.add_argument("--preservation_weight", type=float, default=0.5, help="only used in triplet")

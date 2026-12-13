@@ -483,7 +483,8 @@ class GNNAdapter(NNAdapter):
     def __init__(
             self, clusterer: Clusterer, epochs: int, learning_rate: float,
             embeddings: NDArray[np.float64], edge_index: NDArray[np.int64] | torch.Tensor,
-            hidden_size: int = 128, verbose: bool = True
+            hidden_size: int = 128, scaling_factor: float = 0.05,
+            verbose: bool = True
     ):
         if embeddings is None:
             raise ValueError("Embeddings must be provided to initialize the GNN adapter")
@@ -499,8 +500,11 @@ class GNNAdapter(NNAdapter):
             or self.edge_index.max().item() >= self.embeddings.shape[0]
         ):
             raise ValueError("edge_index contains node indices outside the embeddings array")
-
-        model = GraphNeuralNet(embeddings.shape[1], hidden_size=hidden_size)
+        model = GraphNeuralNet(
+            embeddings.shape[1],
+            hidden_size=hidden_size,
+            scaling_factor=scaling_factor,
+        )
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
 
         super().__init__(clusterer, epochs, model, optimizer, verbose)
