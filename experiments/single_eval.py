@@ -44,8 +44,8 @@ if __name__ == "__main__":
     #adapter = JayAdapter(clusterer, epochs, learning_rate, benchmark.embeddings)
     #adapter = DirectLLMAdapter(spec, benchmark.unique_labels.shape[0], log_path=log_path)
     adapter = SAEAdapter(clusterer, epochs, learning_rate, benchmark.embeddings)
-    eval = ContrastiveEval(batch_size, seed=seed, normalize_embeddings=normalize_embeddings, unconstrained_weight=penalty_weight)
-    #eval = TripletEval(batch_size, seed=seed, normalize_embeddings=normalize_embeddings, preservation_weight=penalty_weight)
+    #eval = ContrastiveEval(batch_size, seed=seed, normalize_embeddings=normalize_embeddings, unconstrained_weight=penalty_weight)
+    eval = TripletEval(batch_size, seed=seed, normalize_embeddings=normalize_embeddings, preservation_weight=penalty_weight)
     
     
     cluster_state = ClusterState(benchmark, eval, adapter)
