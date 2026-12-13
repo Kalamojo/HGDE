@@ -1,4 +1,3 @@
-from archive.imagebind.embed_test import device
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -317,7 +316,7 @@ class SupervisedClassifierAdapter(EmbeddingAdapter):
         if np.unique(labels[train_mask]).size < 2:
             raise ValueError("At least two classes must be represented among non-test items")
 
-        train_embeddings = torch.as_tensor(benchmark.embeddings[train_mask], dtype=torch.float32)
+        train_embeddings = torch.as_tensor(benchmark.embeddings[train_mask], dtype=torch.float32, device=self.device)
         train_labels = torch.as_tensor(labels[train_mask], dtype=torch.long)
         n_classes = len(benchmark.unique_labels)
         input_size = benchmark.embeddings.shape[1]
