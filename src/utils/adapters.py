@@ -491,8 +491,8 @@ class GNNAdapter(NNAdapter):
     def __init__(
             self, clusterer: Clusterer, epochs: int, learning_rate: float,
             embeddings: NDArray[np.float64], edge_index: NDArray[np.int64] | torch.Tensor,
-            hidden_size: int = 128, scaling_factor: float = 0.05,
-            verbose: bool = True
+            hidden_size: int = 128, scaling_factor: float = 0.2,
+            verbose: bool = True,
     ):
         if embeddings is None:
             raise ValueError("Embeddings must be provided to initialize the GNN adapter")
