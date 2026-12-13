@@ -1,15 +1,20 @@
-"""Plot LLM runs against a model run through experiments/run_benchmarks.py, and write a summary table.
+"""Plot the LLM runs on one dataset (optionally against models run through experiments/run_benchmarks.py),
+and write a summary table.
 
-    python llm_experimentation/compare_results.py                    # red + blue runs (color_red-blue)
-    python llm_experimentation/compare_results.py --per-method --reference results/benchmark_results/jay_kmeans.json
-        results/benchmark_results/john_kmeans.json                   # with the triplet learning and contrastive loss models, + one chart per method
+    # the charts in results/llm_experimentation/: benchmark 1 (red + blue), all LLM strategies, + one chart per strategy
+    python llm_experimentation/compare_results.py --config color_red-blue --name benchmark1_red-blue_sonnet46 --per-strategy
     python llm_experimentation/compare_results.py --list              # show every run found
 
+Outputs, in results/llm_experimentation/ (<name> = --name, default --config):
+    <name>_strategy_comparison.png        every run on one chart (ARI on all items, and test ARI)
+    <name>_summary.csv                    per run: start / final / best ARI and test ARI, test pair AUC, cost
+    llm_strategy_charts/<name>_<strategy>.png   with --per-strategy: one chart per LLM strategy
+
 Runs are found by their run_config.json anywhere under results/llm_experimentation/. --config picks the
-dataset, named <column>_<categories joined by -|all>. --reference takes one
-or more run_benchmarks.py JSON files; the per-round "history" of each one's --benchmark entry is drawn.
-Colour = method (triplet learning, contrastive loss, each LLM strategy), line style = clustering (solid: fixed k; dotted: HDBSCAN or
-the LLM picks the number of groups), marker = LLM strategy; x = feedback round.
+dataset, named <column>_<categories joined by -|all>. --reference (optional) takes one or more
+run_benchmarks.py JSON files; the per-round "history" of each one's --benchmark entry is drawn as well.
+Colour = method (each LLM strategy, any reference model), line style = clustering (solid: fixed k; dotted:
+HDBSCAN or the LLM picks the number of groups), marker = LLM strategy; x = feedback round.
 """
 
 from __future__ import annotations
@@ -26,7 +31,7 @@ RESULTS = REPO_ROOT / "results" / "llm_experimentation"   # every LLM run folder
 METHOD_COLORS = {"Triplet learning model": "#2a78d6", "Contrastive loss model": "#eb6834",    # combined chart
                  "schema": "#1baf7a", "open": "#eda100", "direct": "#e87ba4"}
 STRATEGY_MARKERS = {"schema": "o", "open": "P", "direct": "X"}     # anything else (old runs): square
-AUTO_COLOR, FIXED_K_COLOR = "#2a78d6", "#eb6834"    # per-method charts: HDBSCAN / LLM-chosen groups vs fixed k
+AUTO_COLOR, FIXED_K_COLOR = "#2a78d6", "#eb6834"    # per-strategy charts: HDBSCAN / LLM-chosen groups vs fixed k
 
 
 def read_history(path: Path) -> list[dict]:
@@ -81,6 +86,7 @@ def find_runs() -> list[dict]:
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
         strategy = cfg.get("strategy") or "schema"           # the earliest runs predate --strategy
         r = {"dir": d.name, "dataset": dataset_name(cfg), "model": cfg["model"], "arm": cfg["inputs"],
+             "model_id": cfg.get("model_id", cfg["model"]), "seed": cfg.get("seed", "?"),
              "strategy": strategy, "dry_run": cfg.get("dry_run", False), "rows": read_history(d / "history.csv"),
              "clusters": cfg.get("clusters", "auto"), "k": len(cfg.get("categories") or []) or "k"}
         r["label"] = f"{strategy} strategy, {llm_setting(r)} ({d.name})"
@@ -88,21 +94,29 @@ def find_runs() -> list[dict]:
     return runs
 
 
-def plot_per_method(refs: list[dict], runs: list[dict], config: str, plt):
-    """One chart per method (triplet learning, contrastive loss, each LLM strategy): ARI and test ARI, auto
-    clustering vs a fixed k."""
+def conditions(runs: list[dict]) -> str:
+    """The settings the runs share, for chart titles, e.g. 'image inputs, <model id>, seed 0, 20 rounds'
+    (a setting that differs between runs is listed as 'a / b')."""
+    def values(key):
+        """The distinct values of `key` across the runs, joined by ' / '."""
+        return " / ".join(str(v) for v in dict.fromkeys(r[key] for r in runs))
+    rounds = " / ".join(str(n) for n in dict.fromkeys(len(r["rows"]) - 1 for r in runs))
+    return f"{values('arm')} inputs, {values('model_id')}, seed {values('seed')}, {rounds} rounds"
+
+
+def plot_per_strategy(runs: list[dict], name: str, plt):
+    """One chart per LLM strategy: ARI and test ARI, auto clustering vs a fixed k."""
     groups: dict[str, list] = {}
-    for ref in refs:
-        groups.setdefault(ref["method"], []).append((ref["setting"], ref["fixed_k"], ref["rows"]))
     for r in runs:
-        groups.setdefault(f"LLM, {r['strategy']} strategy", []).append((llm_setting(r), r["clusters"] == "k", r["rows"]))
-    out_dir = RESULTS / "per_method"
+        groups.setdefault(r["strategy"], []).append(r)
+    out_dir = RESULTS / "llm_strategy_charts"
     out_dir.mkdir(exist_ok=True)
-    for method, lines in groups.items():
+    for strategy, lines in groups.items():
         fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
         for ax, metric, title in zip(axes, ("ari", "test_ari"), ("ARI (all items)", "Test ARI (held-out 20%)")):
-            for setting, fixed_k, rows in sorted(lines, key=lambda line: not line[1]):    # fixed k first, then auto
-                ax.plot([as_float(r["round"]) for r in rows], [as_float(r[metric]) for r in rows], label=setting,
+            for run in sorted(lines, key=lambda run: run["clusters"] != "k"):    # fixed k first, then auto
+                rows, fixed_k = run["rows"], run["clusters"] == "k"
+                ax.plot([as_float(r["round"]) for r in rows], [as_float(r[metric]) for r in rows], label=llm_setting(run),
                         color=FIXED_K_COLOR if fixed_k else AUTO_COLOR, lw=2, marker="o", ms=4)
             ax.set(title=title, xlabel="Feedback round", ylim=(-0.1, 1.05))
             ax.xaxis.get_major_locator().set_params(integer=True)
@@ -111,25 +125,28 @@ def plot_per_method(refs: list[dict], runs: list[dict], config: str, plt):
         axes[0].set_ylabel("Adjusted Rand Index")
         handles, labels = axes[0].get_legend_handles_labels()
         fig.legend(handles, labels, loc="lower center", ncol=len(labels), frameon=False)
-        fig.suptitle(f"{method}: {config}")
+        fig.suptitle(f"LLM {strategy} strategy, {name}\n{conditions(lines)}", fontsize=11)
         fig.tight_layout(rect=(0, 0.07, 1, 1))
-        path = out_dir / f"{method.replace(chr(39), '').replace(',', '').replace(' ', '_')}_{config}.png"
+        path = out_dir / f"{name}_{strategy}.png"
         fig.savefig(path, dpi=150)
         plt.close(fig)
         print(f"Saved {path}")
 
 
 def main(argv=None):
-    """Find the runs for --config, draw the comparison chart (+ per-method charts) and write the summary csv."""
+    """Find the runs for --config, draw the comparison chart (+ per-strategy charts) and write the summary csv."""
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="color_red-blue", help="dataset to plot, e.g. color_red-blue (see --list)")
     p.add_argument("--reference", type=Path, nargs="+", default=[], help="run_benchmarks.py JSON files to draw as references")
     p.add_argument("--benchmark", default="benchmark1", help="which entry of each --reference (benchmark1 = image, red + blue)")
     p.add_argument("--include-dry-runs", action="store_true", help="also plot fake-LLM dry runs")
     p.add_argument("--list", action="store_true", help="print every run found and exit")
-    p.add_argument("--per-method", action="store_true",
-                   help="also draw one chart per method (each reference model, each LLM strategy) in per_method/")
+    p.add_argument("--name", default=None, help="prefix of the output files (default: --config), "
+                                                "e.g. benchmark1_red-blue_sonnet46")
+    p.add_argument("--per-strategy", action="store_true",
+                   help="also draw one chart per LLM strategy in llm_strategy_charts/")
     args = p.parse_args(argv)
+    name = args.name or args.config
 
     all_runs = find_runs()
     if args.list:
@@ -163,16 +180,18 @@ def main(argv=None):
         for label, rows, style in series:
             ax.plot([as_float(r["round"]) for r in rows], [as_float(r[metric]) for r in rows], label=label, **style)
         ax.set(title=title, xlabel="Feedback round")
+        ax.xaxis.get_major_locator().set_params(integer=True)
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("Adjusted Rand Index")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8, handlelength=5)   # long enough to show the dashes
-    fig.suptitle(f"LLM baselines vs. reference model: {args.config}")
+    title = f"LLM strategies{' vs. reference models' if refs else ''}, {name}"
+    fig.suptitle(title + (f"\n{conditions(runs)}" if runs else ""), fontsize=11)
     fig.tight_layout(rect=(0, 0.05 + 0.03 * (len(labels) // 2), 1, 0.95))
-    out_png = RESULTS / f"comparison_{args.config}.png"
+    out_png = RESULTS / f"{name}_strategy_comparison.png"
     fig.savefig(out_png, dpi=150)
-    if args.per_method:
-        plot_per_method(refs, runs, args.config, plt)
+    if args.per_strategy:
+        plot_per_strategy(runs, name, plt)
 
     summary = []
     for label, rows, _ in series:
@@ -186,7 +205,7 @@ def main(argv=None):
                         "test_pair_auc_final": as_float(rows[-1].get("test_pair_auc")),
                         "usd_total": rows[-1].get("usd_total", "")})
         print(f"{label:<60} ARI {ari[0]:.3f} -> {ari[-1]:.3f} | test ARI {test[0]:.3f} -> {test[-1]:.3f}")
-    out_csv = RESULTS / f"summary_{args.config}.csv"
+    out_csv = RESULTS / f"{name}_summary.csv"
     with out_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(summary[0]))
         w.writeheader()

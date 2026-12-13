@@ -9,7 +9,7 @@ Nothing in this file talks to an LLM.
 
 Usage:
     sel = select_items("color", ["red", "blue"], seed=0, test_fraction=0.2)    # the 261 items of benchmark 1
-    anchor, target_cluster, triplets = next_feedback(sel, predicted_clusters, 32)
+    anchor, triplets = next_feedback(sel, predicted_clusters, 32)
 """
 
 from __future__ import annotations
@@ -149,17 +149,17 @@ def load_png(path: Path, px: int, cache_dir: Path) -> bytes:
 def next_feedback(sel: Selection, predicted: np.ndarray, triplets_per_round: int):
     """One round of hints: TripletEval.sample_triplets, the feedback the triplet learning model gets.
 
-    It picks one training item A that shares its true label with an item in another cluster, and returns
-    (anchor, target_cluster, triplets): up to `triplets_per_round` (A, P, N) index triplets meaning "A should
-    be closer to P than to N", with P from the cluster A should move to (target_cluster) and N from A's
-    current cluster. Held-out test items never appear. None = nothing left to fix."""
+    It picks one training item A that is clustered together with an item of a different true class, and
+    returns (anchor, triplets): up to `triplets_per_round` (A, P, N) index triplets meaning "A should be
+    closer to P than to N", with P another item of A's own true class and N an item of that other class.
+    P and N are picked by true class, not by cluster. Held-out test items never appear.
+    None = nothing left to fix."""
     sel.feedback.triplets_per_round = triplets_per_round
     triplets = sel.feedback.sample_triplets(predicted, sel.benchmark.true_labels)
     if not triplets:
         return None
     triplets = [tuple(int(i) for i in t) for t in triplets]
-    anchor, positive = triplets[0][0], triplets[0][1]
-    return anchor, int(predicted[positive]), triplets
+    return triplets[0][0], triplets
 
 
 def render_triplets(triplets, items: list[Item]) -> list[str]:

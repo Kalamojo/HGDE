@@ -29,7 +29,7 @@ Each test checks one unit (a function, or one behaviour of a class) on small han
 | `unit/test_open_strategy.py` | `llm_cluster/open_strategy.py` | `check_method`, bad executor rows filled, the prompt names the run's clusterer (HDBSCAN or k-means) |
 | `unit/test_direct_strategy.py` | `llm_cluster/direct_strategy.py` | `validate_grouping` (auto and k), groups ↔ vectors, an invalid reply keeps the grouping, auto vs k prompts |
 | `unit/test_run_experiment.py` | `run_experiment.py` | flag defaults, the default output folder, the `--resume` checks, no overwriting an earlier run |
-| `unit/test_compare_results.py` | `compare_results.py` | dataset names, clustering labels, reading reference files, finding runs, the chart + summary (k-means first) |
+| `unit/test_compare_results.py` | `compare_results.py` | dataset names, clustering labels, reading reference files, finding runs, the chart + summary (k-means first), `--name` and the per-strategy charts |
 | `unit/test_summarize_methods.py` | `summarize_methods.py` | `pct`, refuses schema runs, the round-by-round printout |
 | `unit/test_check_models.py` | `check_models.py` | `ping` reports OK or FAIL without raising |
 | `unit/test_shared_metrics.py` | `src/utils/metrics.py` | contingency table, pairwise P/R (= listing every pair), `sample_pairs`, `pair_auc` (= comparing every pair), `compute_metrics`, test ARI in `all_metrics` |

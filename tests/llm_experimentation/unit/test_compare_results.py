@@ -81,8 +81,16 @@ def test_main_writes_chart_and_summary_kmeans_first(tmp_path, monkeypatch):
     refs = [write_reference(tmp_path / "h.json", clusterer="hdbscan"), write_reference(tmp_path / "k.json")]
     monkeypatch.setattr(cr, "RESULTS", tmp_path)
     cr.main(["--include-dry-runs", "--reference", *map(str, refs)])
-    with (tmp_path / "summary_color_red-blue.csv").open(encoding="utf-8") as f:
+    with (tmp_path / "color_red-blue_summary.csv").open(encoding="utf-8") as f:
         series = [r["series"] for r in csv.DictReader(f)]
     assert series == ["Triplet learning model, k-means, k=2", "Triplet learning model, HDBSCAN",
                       "LLM schema strategy, k-means, k=2 (s_k)", "LLM schema strategy, HDBSCAN (s_auto)"]
-    assert (tmp_path / "comparison_color_red-blue.png").exists()
+    assert (tmp_path / "color_red-blue_strategy_comparison.png").exists()
+
+
+def test_main_name_and_per_strategy_charts(tmp_path, monkeypatch):
+    write_run(tmp_path / "o_k", "open", "k")
+    monkeypatch.setattr(cr, "RESULTS", tmp_path)
+    cr.main(["--include-dry-runs", "--name", "bench1", "--per-strategy"])
+    assert (tmp_path / "bench1_strategy_comparison.png").exists() and (tmp_path / "bench1_summary.csv").exists()
+    assert [p.name for p in (tmp_path / "llm_strategy_charts").iterdir()] == ["bench1_open.png"]

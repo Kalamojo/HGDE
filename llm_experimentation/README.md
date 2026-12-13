@@ -24,7 +24,7 @@ generalization. In `direct` it places every item itself, so compare `direct` by 
 ```
 run_experiment.py        one run: flags -> strategy -> harness; writes run_config.json
 summarize_methods.py     what an open / direct run decided, round by round
-compare_results.py       plots all runs on one item set against a run_benchmarks.py model (--reference)
+compare_results.py       plots all runs on one item set (one chart + one per strategy) and writes a summary table
 check_models.py          one tiny call per Bedrock model id
 llm_cluster/             read in this order:
   data.py                the items (a src/utils PokemonBenchmark, anonymous ids, redacted names) and its feedback
@@ -57,8 +57,11 @@ Every method runs the same loop. A method is a `Strategy` with:
 2. **Each round:** `V = embed(state)`, `pred = cluster(V)`, then `src/utils/metrics.all_metrics`
    (ARI, test ARI, test pair AUC, pairwise precision/recall/F1, per-class F1, homogeneity/completeness).
 3. **Feedback.** `TripletEval.sample_triplets`, the triplet learning model's simulated user: one item to
-   move, with up to 32 `(anchor, positive, negative)` triplets (positives from the cluster it should join,
-   negatives from its current one), never using held-out items, drawn from the eval's seeded rng.
+   move (an item clustered with an item of another true class), with up to 32 `(anchor, positive, negative)`
+   triplets: positives from its own true class, negatives from that other class (picked by true class, not by
+   cluster). Never uses held-out items; drawn from the eval's seeded rng. The runs in results/ were made
+   before src/utils switched to this rule, when positives came from the cluster the item should join and
+   negatives from its current cluster (their edits.json also has `target_cluster`).
    The LLM reads each as `item_A should be closer to item_P than to item_N`.
 4. **`update`**, then back to 2. Stops after `--rounds`, at `--goal-ari`, when nothing is left to fix,
    or when the strategy raises `StopRun` (e.g. `--max-usd`).
@@ -155,13 +158,11 @@ $env:AWS_BEARER_TOKEN_BEDROCK = "<bedrock api key>"     # never commit this
 python -m pytest tests/llm_experimentation                # free offline tests (fake LLM), see tests/llm_experimentation/README.md
 python llm_experimentation/check_models.py                # confirm the model ids (about $0.01)
 
-# a cheap smoke run (2 rounds), then full runs and the comparison plot against the triplet learning model
+# a cheap smoke run (2 rounds), then full runs and the charts comparing the strategies
 python llm_experimentation/run_experiment.py --model sonnet --rounds 2 --strategy open
 python llm_experimentation/run_experiment.py --model sonnet --rounds 20 --strategy open --clusters k   # repeat per strategy, --clusters auto|k
-# The triplet learning and contrastive loss models with each clusterer; repeat with --clusterer hdbscan and *_hdbscan.json
-python experiments/run_benchmarks.py --model triplet --eval triplet --benchmark1_only --clusterer kmeans --rounds 20 --epochs 20 --save_file results/benchmark_results/jay_kmeans.json
-python experiments/run_benchmarks.py --model contrastive --eval contrastive --benchmark1_only --clusterer kmeans --rounds 20 --epochs 20 --save_file results/benchmark_results/john_kmeans.json
-python llm_experimentation/compare_results.py --per-method --reference results/benchmark_results/jay_hdbscan.json results/benchmark_results/jay_kmeans.json results/benchmark_results/john_hdbscan.json results/benchmark_results/john_kmeans.json
+python llm_experimentation/compare_results.py --config color_red-blue --name benchmark1_red-blue_sonnet46 --per-strategy
+# optional: add --reference <run_benchmarks.py JSON files> to draw other models on the same chart
 ```
 
 Main flags: `--strategy`, `--model` (ids and prices are in `MODELS` in `llm.py`), `--inputs image |
@@ -182,7 +183,7 @@ The finished runs, charts and summary table, and what each run folder holds, are
 |---|---|
 | `run_config.json` | every setting of the run |
 | `history.csv` | per round: the `all_metrics` columns, hint satisfaction, strategy columns, tokens and $ |
-| `edits.json` | per round: the anchor, the cluster it should join, and what the LLM changed / tested / committed |
+| `edits.json` | per round: the anchor, its true class, and what the LLM changed / tested / committed |
 | `schema_round_XX.json`, `V_round_XX.npy` | the state (Schema / Method / Grouping) and the vectors clustered |
 | `assignments.csv` | each item's name, anonymous id, label, test flag, clusters before and after |
 | `triplets.npy`, `feedback_state.json` | every feedback triplet; the feedback rng state (for `--resume`) |

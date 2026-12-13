@@ -33,8 +33,9 @@ def test_redaction(needs_real_data):
 
 def test_feedback_never_uses_test_items(toy_sel):
     pred = np.random.default_rng(0).integers(0, 3, 30)
-    anchor, target, triplets = next_feedback(toy_sel, pred, 8)
-    assert 0 < len(triplets) <= 8 and all(a == anchor and pred[p] == target != pred[n] for a, p, n in triplets)
+    anchor, triplets = next_feedback(toy_sel, pred, 8)
+    y = toy_sel.y          # P is from A's own true class, N from another class
+    assert 0 < len(triplets) <= 8 and all(a == anchor and y[a] == y[p] != y[n] for a, p, n in triplets)
     assert not toy_sel.test_mask[np.array(triplets)].any()
 
 

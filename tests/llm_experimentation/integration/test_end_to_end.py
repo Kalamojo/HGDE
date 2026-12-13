@@ -43,6 +43,6 @@ def test_dry_run_and_resume(strategy, tmp_path, needs_real_data, monkeypatch):
 
     # the charts and summary table are drawn from the run folders (here: full and split)
     monkeypatch.setattr(compare_results, "RESULTS", tmp_path)
-    compare_results.main(["--include-dry-runs", "--per-method"])
-    summary = (tmp_path / "summary_color_red-blue.csv").read_text(encoding="utf-8")
-    assert "(full)" in summary and "(split)" in summary and (tmp_path / "comparison_color_red-blue.png").exists()
+    compare_results.main(["--include-dry-runs", "--per-strategy"])
+    summary = (tmp_path / "color_red-blue_summary.csv").read_text(encoding="utf-8")
+    assert "(full)" in summary and "(split)" in summary and (tmp_path / "color_red-blue_strategy_comparison.png").exists()
