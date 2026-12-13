@@ -13,8 +13,9 @@ class ContrastiveDataset(Dataset):
     def __init__(self, benchmark: Benchmark, normalize_embeddings: bool):
         self.embeddings: Optional[torch.Tensor] = None
         self.items = benchmark.items
+        self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
         if benchmark.embeddings is not None:
-            self.embeddings = torch.as_tensor(benchmark.embeddings, dtype=torch.float32)
+            self.embeddings = torch.as_tensor(benchmark.embeddings, dtype=torch.float32, device=self.device)
             if normalize_embeddings:
                 self.embeddings = self.normalize(self.embeddings)
         self.pairs: list[tuple[int, int, bool]] = []
@@ -51,8 +52,9 @@ class TripletDataset(Dataset):
     def __init__(self, benchmark: Benchmark, normalize_embeddings: bool):
         self.embeddings: Optional[torch.Tensor] = None
         self.items = benchmark.items
+        self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
         if benchmark.embeddings is not None:
-            self.embeddings = torch.as_tensor(benchmark.embeddings, dtype=torch.float32)
+            self.embeddings = torch.as_tensor(benchmark.embeddings, dtype=torch.float32, device=self.device)
             if normalize_embeddings:
                 self.embeddings = self.normalize(self.embeddings)
 

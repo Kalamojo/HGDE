@@ -45,6 +45,8 @@ class NNAdapter(EmbeddingAdapter):
         self.epochs = epochs
         self.model = model
         self.optimizer = optimizer
+        self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
+        self.model.to(self.device)
     
     def setup_predictions(self, benchmark: EmbeddingBenchmark):
         if benchmark.embeddings is None:
