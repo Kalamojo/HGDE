@@ -41,9 +41,9 @@ class ContrastiveDataset(Dataset):
 
     def __getitem__(self, idx) -> dict[str, torch.Tensor]:
         ind1, ind2, closer = self.pairs[idx]
-        ind1_tensor = torch.tensor(ind1)
-        ind2_tensor = torch.tensor(ind2)
-        closer_tensor = torch.tensor(closer)
+        ind1_tensor = torch.tensor(ind1, device=self.device)
+        ind2_tensor = torch.tensor(ind2, device=self.device)
+        closer_tensor = torch.tensor(closer, device=self.device)
         
         return {'ind1': ind1_tensor, 'ind2':  ind2_tensor, 'closer': closer_tensor}
 
@@ -76,8 +76,8 @@ class TripletDataset(Dataset):
     def __getitem__(self, idx) -> dict[str, torch.Tensor]:
         # Look up the three embedding vectors for the triplet at index idx
         a, p, n = self.triplets[idx]
-        a_tensor = torch.tensor(a)
-        p_tensor = torch.tensor(p)
-        n_tensor = torch.tensor(n)
+        a_tensor = torch.tensor(a, device=self.device)
+        p_tensor = torch.tensor(p, device=self.device)
+        n_tensor = torch.tensor(n, device=self.device)
 
         return {'anchor_ind': a_tensor, 'positive_ind': p_tensor, 'negative_ind': n_tensor}
