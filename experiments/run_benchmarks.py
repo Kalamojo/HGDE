@@ -69,9 +69,10 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
         clusterer = make_clusterer(args, k)
         adapter = adapters.PairwiseClassifierAdapter(clusterer, verbose=args.verbose)
     elif args.model == 'gnn':
+        clusterer = make_clusterer(args, k)
         # Build the k-NN graph from the embeddings
         knn_graph = build_knn_graph(benchmark_data.embeddings, k=args.graph_k)
-        adapter = adapters.GNNAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, edge_index=knn_graph.edge_index, verbose=args.verbose)
+        adapter = adapters.GNNAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, edge_index=knn_graph.edge_index, hidden_size=args.hidden_size, verbose=args.verbose)
     else:
         raise SystemExit('unrecognized model; choose contrastive, triplet, projection, classifier, or feedback_classifier or gnn')
 
@@ -241,7 +242,7 @@ def main(rounds, save_file, args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True,
-                        choices=["contrastive", "triplet", "projection", "classifier", "feedback_classifier"],
+                        choices=["contrastive", "triplet", "projection", "classifier", "feedback_classifier", "gnn"],
                         help="contrastive = user-weighted contrastive learning method; triplet = triplet learning method; projection = projection contrastive learning method; classifier = supervised NN baseline; feedback_classifier = pairwise NN baseline")
     parser.add_argument("--eval", required=True, choices=["contrastive", "triplet", "projection"],
                         help="feedback format: contrastive pairs, triplets, or projection pairs")
