@@ -333,19 +333,19 @@ class TripletEval(ClusterEval):
         self, pred_labels: NDArray[np.int_], true_labels: NDArray[np.int_]
     ) -> list[tuple[int, int, int]]:
         """Up to `count` (anchor, positive, negative) triplets for one item to move; [] when nothing is left to fix."""
-        must_links = self.fetch_must_links(pred_labels, true_labels)
-        pred_clusters = self.build_clusters(pred_labels)
+        must_not_links = self.fetch_must_not_links(pred_labels, true_labels)
+        true_clusters = self.build_clusters(true_labels)
 
         all_moves_dict: dict[tuple[int, np.int_], tuple[int, set[int], set[int]]] = {}
-        for item_1, item_2 in must_links:
-            from_cluster_label = pred_labels[item_1]
-            to_cluster_label = pred_labels[item_2]
+        for item_1, item_2 in must_not_links:
+            from_cluster_label = true_labels[item_2]
+            to_cluster_label = true_labels[item_1]
             move = (item_1, to_cluster_label)
             if move in all_moves_dict:
                 continue;
             
-            positives = pred_clusters[to_cluster_label]
-            negatives = pred_clusters[from_cluster_label].difference({item_1})
+            positives = true_clusters[to_cluster_label].difference({item_1})
+            negatives = true_clusters[from_cluster_label]
             all_moves_dict[move] = (item_1, positives, negatives)
 
         all_moves = [

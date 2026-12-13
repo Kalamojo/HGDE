@@ -1,7 +1,7 @@
 import numpy as np
 from numpy.typing import NDArray
 from sklearn.base import ClusterMixin
-from sklearn.cluster import HDBSCAN, KMeans
+from sklearn.cluster import HDBSCAN, KMeans, SpectralClustering
 from typing import Optional
 
 
@@ -21,4 +21,9 @@ class HDBSCANClusterer(Clusterer):
 class KMeansClusterer(Clusterer):
     def __init__(self, n_clusters: int, random_state: Optional[int] = None):
         method = KMeans(n_clusters=n_clusters, random_state=random_state)
+        super().__init__(method)
+
+class SpectralClusterer(Clusterer):
+    def __init__(self, n_clusters: int, random_state: Optional[int] = None, assign_labels: str = 'discretize'):
+        method = SpectralClustering(n_clusters=n_clusters, random_state=random_state, assign_labels=assign_labels)
         super().__init__(method)

@@ -76,6 +76,7 @@ class NNAdapter(EmbeddingAdapter):
                 loss = eval.loss(batch, self.embed_call)
                 penalty = self.penalty()
                 if penalty is not None:
+                    #print(loss, penalty)
                     loss += penalty
                 loss.backward()
                 self.optimizer.step()
@@ -233,29 +234,36 @@ class JayAdapter(NNAdapter):
 class SAEAdapter(NNAdapter):
     def __init__(
             self, clusterer: Clusterer, epochs: int, learning_rate: float,
-            embeddings: NDArray[np.float64], hidden_size: int = 2048,
-            key_features_size: int = 4, xavier_norm_init=True,
-            sparsity_lambda: float = 1e-4, sparsity_target: float = 0.05,
+            embeddings: NDArray[np.float64], hidden_size: int = 3072,
+            key_features_size: int = 128, xavier_norm_init: bool = True,
+            sparsity_lambda: float = 5e-5, sparsity_target: float = 0.05,
             verbose: bool = True
     ):
         if embeddings is None:
             raise ValueError("Embedding dimensions must be known to create Adapter")
-        
+
         self.key_features_size = key_features_size
         model = SparseAutoencoder(embeddings.shape[1], hidden_size, self.key_features_size, xavier_norm_init)
+        # encoder and deoder should learn faster than adapter
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
         self.sparsity_lambda = sparsity_lambda
+        self.sparsity_lambda_key = self.sparsity_lambda ** 0.5
         self.sparsity_target = sparsity_target
         self.cumulative_penalty = torch.tensor(0, dtype=torch.float32)
         super().__init__(clusterer, epochs, model, optimizer, verbose)
     
     def embed_call(self, embeddings: torch.Tensor) -> torch.Tensor:
         #encoded, decoded, adaptation = self.model(embeddings)
-        encoded, decoded = self.model(embeddings)
-        call_penalty = self.reconstruction_penalty(decoded, embeddings) + self.sparsity_penalty(encoded)
+        encoded, adaptation, decoded = self.model(embeddings)
+        call_penalty = (
+            self.reconstruction_penalty(decoded, embeddings) * self.sparsity_lambda_key +
+            self.sparsity_penalty(encoded[:, :self.key_features_size], self.sparsity_lambda_key) +
+            self.sparsity_penalty(encoded[:, self.key_features_size:], self.sparsity_target)
+        )
         self.cumulative_penalty += call_penalty
 
-        return encoded[:, :self.key_features_size]
+        #print(encoded[:, :self.key_features_size], self.cumulative_penalty)
+        return adaptation
     
     def penalty(self) -> torch.Tensor:
         penalty = self.cumulative_penalty
@@ -266,9 +274,8 @@ class SAEAdapter(NNAdapter):
     def reconstruction_penalty(x_hat: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
         return F.mse_loss(x_hat, x)
     
-    def sparsity_penalty(self, encoded: torch.Tensor, epsilon: float = 1e-8) -> torch.Tensor:
+    def sparsity_penalty(self, encoded: torch.Tensor, rho: float, epsilon: float = 1e-8) -> torch.Tensor:
         rho_hat = torch.mean(encoded, dim=0)
-        rho = self.sparsity_target
         rho_hat = torch.clamp(rho_hat, min=epsilon, max=1 - epsilon)
         kl_divergence = rho * torch.log(rho / rho_hat) + (1 - rho) * torch.log((1 - rho) / (1 - rho_hat))
         sparsity_penalty = torch.sum(kl_divergence)
@@ -278,8 +285,9 @@ class SAEAdapter(NNAdapter):
         original_embeddings = torch.from_numpy(benchmark.embeddings)
         self.model.eval()
         #_, _, adaptation = self.model(original_embeddings)
-        encoded, _ = self.model(original_embeddings)
-        new_embeddings = encoded[:, :self.key_features_size].detach().numpy()
+        _, adaptation, _ = self.model(original_embeddings)
+        #new_embeddings = encoded[:, :self.key_features_size].detach().numpy()
+        new_embeddings = adaptation.detach().numpy()
         new_pred_labels = self.clusterer.run(new_embeddings)
         self.predictions.update_labels(new_pred_labels)
         self.predictions.update_embeddings(new_embeddings)
