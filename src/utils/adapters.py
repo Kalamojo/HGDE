@@ -98,7 +98,7 @@ class NNAdapter(EmbeddingAdapter):
     def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
         original_embeddings = torch.from_numpy(benchmark.embeddings).to(self.device)
         self.model.eval()
-        new_embeddings = self.model(original_embeddings).detach().numpy()
+        new_embeddings = self.model(original_embeddings).detach().cpu().numpy()
         new_pred_labels = self.clusterer.run(new_embeddings)
         self.predictions.update_labels(new_pred_labels)
         self.predictions.update_embeddings(new_embeddings)
@@ -212,7 +212,7 @@ class ProjectionAdapter(NNAdapter):
             embeddings = self.normalize(original_embeddings @ matrix.T)
 
         self.model.eval()
-        embeddings = self.model(embeddings).detach().numpy()
+        embeddings = self.model(embeddings).detach().cpu().numpy()
         new_pred_labels = self.clusterer.run(embeddings)
         self.predictions.update_labels(new_pred_labels)
         self.predictions.update_embeddings(embeddings)
@@ -281,7 +281,7 @@ class SAEAdapter(NNAdapter):
         self.model.eval()
         #_, _, adaptation = self.model(original_embeddings)
         encoded, _ = self.model(original_embeddings)
-        new_embeddings = encoded[:, :self.key_features_size].detach().numpy()
+        new_embeddings = encoded[:, :self.key_features_size].detach().cpu().numpy()
         new_pred_labels = self.clusterer.run(new_embeddings)
         self.predictions.update_labels(new_pred_labels)
         self.predictions.update_embeddings(new_embeddings)
