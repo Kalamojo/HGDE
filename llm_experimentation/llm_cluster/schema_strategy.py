@@ -51,6 +51,7 @@ class Schema(BaseModel):
     @field_validator("features")
     @classmethod
     def _unique_ids(cls, v):
+        """Reject a feature set in which two features share an id (weights and drops refer to features by id)."""
         if len({f.id for f in v}) != len(v):
             raise ValueError("feature ids must be unique")
         return v

@@ -31,7 +31,9 @@ def test_test_items_never_in_feedback():
 def test_triplets_move_one_item():
     triplets = make_eval(TripletEval, triplets_per_round=8).sample_triplets(PRED, LABELS)
     a = triplets[0][0]
-    assert 0 < len(triplets) <= 8 and all(t[0] == a and PRED[t[1]] != PRED[a] == PRED[t[2]] for t in triplets)
+    # one anchor A, clustered with an item of N's class; P is from A's true class, N from that other class
+    assert 0 < len(triplets) <= 8 and all(t[0] == a and LABELS[t[1]] == LABELS[a] != LABELS[t[2]] for t in triplets)
+    assert {LABELS[t[2]] for t in triplets} <= set(LABELS[PRED == PRED[a]])
 
 
 def test_same_seed_same_feedback():

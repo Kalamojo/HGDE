@@ -23,7 +23,7 @@ def make_run(d, strategy="open"):
         w.writeheader()
         w.writerows([{"round": 0, "test_ari": 0.1, "all_triplets_satisfied": "", "new_triplets_after": ""},
                      {"round": 1, "test_ari": 0.9, "all_triplets_satisfied": 0.75, "new_triplets_after": 1.0}])
-    edits = [{"round": 1, "name": "item_007", "target_cluster": 1, "changes": {
+    edits = [{"round": 1, "name": "item_007", "target_label": "red", "changes": {
         "drafts": [{"draft": 1, "sat_all": 0.5, "sat_new": 0.25}], "satisfied_before": {"all": 0.1, "new": 0.0},
         "committed": "draft 1", "approach": "group by main colour"}}]
     (d / "edits.json").write_text(json.dumps(edits), encoding="utf-8")
@@ -45,5 +45,5 @@ def test_prints_each_round(tmp_path, capsys):
     sm.main([str(make_run(tmp_path / "run"))])
     out = capsys.readouterr().out
     assert "Round 0: test ARI 0.100" in out and "approach: first guess" in out
-    assert "Round 1: anchor item_007 (to cluster 1) | test ARI 0.900" in out
+    assert "Round 1: anchor item_007 (red) | test ARI 0.900" in out
     assert "before 10%/0%, after 75%/100%" in out and "d1 50%/25% | committed: draft 1" in out

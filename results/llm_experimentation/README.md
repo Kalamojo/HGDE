@@ -20,13 +20,14 @@ in feedback), and up to 32 feedback triplets per round. Folder names read
 
 Direct never uses a clustering algorithm: the LLM's groups are the clusters.
 
-Charts and table made from these six runs plus the triplet learning and contrastive loss models:
+Charts and table made from these six runs (LLM strategies only):
 
-- `comparison_color_red-blue.png`: every method on one chart (ARI on all items, and test ARI).
-  Colour = method; solid line = a fixed number of groups (k-means / exactly 2), dotted = HDBSCAN or the
+- `benchmark1_red-blue_sonnet46_strategy_comparison.png`: all six runs on one chart (ARI on all items, and
+  test ARI). Colour = strategy; solid line = a fixed number of groups (k-means / exactly 2), dotted = HDBSCAN or the
   LLM picks the number.
-- `per_method/`: one chart per method, k-means vs HDBSCAN.
-- `summary_color_red-blue.csv`: per run, start and final ARI and test ARI, the best test ARI and its round,
+- `llm_strategy_charts/`: one chart per LLM strategy (`benchmark1_red-blue_sonnet46_<strategy>.png`), its
+  fixed-number-of-groups run vs its HDBSCAN / LLM-picks run.
+- `benchmark1_red-blue_sonnet46_summary.csv`: per run, start and final ARI and test ARI, the best test ARI and its round,
   the first round reaching ARI 0.95, the final test pair AUC and the total cost.
 
 ## Benchmark 6: red, blue, green and brown (533 Pokémon), not all finished
@@ -59,7 +60,7 @@ and `llm_calls.jsonl` (every prompt and reply). The full table is in
 From the repo root:
 
 ```
-python llm_experimentation/compare_results.py --config color_red-blue --per-method --reference results/benchmark_results/jay_hdbscan.json results/benchmark_results/jay_kmeans.json results/benchmark_results/john_hdbscan.json results/benchmark_results/john_kmeans.json
+python llm_experimentation/compare_results.py --config color_red-blue --name benchmark1_red-blue_sonnet46 --per-strategy
 ```
 
 A round-by-round account of what the LLM decided in an open or direct run:
