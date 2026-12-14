@@ -90,8 +90,9 @@ def gnn_case():
     )
     return benchmark, graph, adapter
 
-
-# Verify that prediction passes the graph to the model and clusters the model's output.
+'''
+ Verify that prediction passes the graph to the model and clusters the model's output.
+'''
 def test_gnn_predict_clusters_model_output(gnn_case, monkeypatch):
     benchmark, graph, adapter = gnn_case
     transformed = torch.arange(12, dtype=torch.float32).reshape(4, 3)
@@ -113,7 +114,9 @@ def test_gnn_predict_clusters_model_output(gnn_case, monkeypatch):
     assert adapter.predictions.labels is labels
 
 
-# Verify that the adapter gives the triplet loss the requested rows from the model output.
+'''
+ Verify that the adapter gives the triplet loss the requested rows from the model output.
+'''
 def test_gnn_learn_passes_the_selected_triplet_rows_to_the_loss(gnn_case, monkeypatch):
     benchmark, _, adapter = gnn_case
     transformed = torch.arange(12, dtype=torch.float32).reshape(4, 3).requires_grad_()
@@ -133,8 +136,9 @@ def test_gnn_learn_passes_the_selected_triplet_rows_to_the_loss(gnn_case, monkey
     torch.testing.assert_close(positive, transformed[0:1])
     torch.testing.assert_close(negative, transformed[3:4])
 
-
-# Verify that an initialized round with zero feedback skips the optimizer step.
+'''
+    Verify that an initialized round with zero feedback skips the optimizer step.
+'''
 def test_gnn_learn_skips_an_empty_feedback_round(gnn_case, monkeypatch):
     benchmark, _, adapter = gnn_case
     benchmark.true_labels = np.array([0, 0, 1, 1])
