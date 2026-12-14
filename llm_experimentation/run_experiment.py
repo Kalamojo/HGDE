@@ -13,8 +13,9 @@ Examples (from the repo root, PowerShell):
 
 The items, held-out test set, feedback, clusterer and metrics are the src/utils objects
 experiments/run_benchmarks.py uses for the triplet learning and contrastive loss models. The defaults give its
-benchmark1 items (color, red + blue, 20% held-out) with seed 0, HDBSCAN and 30 rounds of up to 32 triplets: the
-settings of the runs in results/llm_experimentation/. run_benchmarks.py's own defaults differ (seed 42, k-means for
+benchmark1 items (color, red + blue, 20% held-out) with seed 0, HDBSCAN and 30 rounds of up to 32 triplets. The
+benchmark1 runs in results/llm_experimentation/ used these defaults with --rounds 20, each strategy once with
+--clusters auto and once with --clusters k. run_benchmarks.py's own defaults differ (seed 42, k-means for
 benchmark1, 10 rounds of 64 triplets), so pass --seed / --clusters / --rounds / --triplets-per-round to match a
 particular run_benchmarks.py run.
 """

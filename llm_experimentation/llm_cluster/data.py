@@ -153,7 +153,8 @@ def next_feedback(sel: Selection, predicted: np.ndarray, triplets_per_round: int
     returns (anchor, triplets): up to `triplets_per_round` (A, P, N) index triplets meaning "A should be
     closer to P than to N", with P another item of A's own true class and N an item of that other class.
     P and N are picked by true class, not by cluster. Held-out test items never appear.
-    None = nothing left to fix."""
+    None = nothing left to fix. (The runs in results/llm_experimentation/ were made with an earlier, also
+    label-correct version of this sampler; see "Feedback" in the README.)"""
     sel.feedback.triplets_per_round = triplets_per_round
     triplets = sel.feedback.sample_triplets(predicted, sel.benchmark.true_labels)
     if not triplets:
