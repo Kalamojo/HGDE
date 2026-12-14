@@ -496,12 +496,15 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
         self.predictions.update_embeddings(benchmark.embeddings)
         return pred_labels
 
+'''
+Graph Neural Network Adapter
+'''
 class GNNAdapter(NNAdapter):
     def __init__(
             self, clusterer: Clusterer, epochs: int, learning_rate: float,
             embeddings: NDArray[np.float64], edge_index: NDArray[np.int64] | torch.Tensor,
-            hidden_size: int = 128, scaling_factor: float = 0.05,
-            verbose: bool = True
+            hidden_size: int = 128, scaling_factor: float = 0.2,
+            verbose: bool = True,
     ):
         if embeddings is None:
             raise ValueError("Embeddings must be provided to initialize the GNN adapter")
@@ -526,12 +529,17 @@ class GNNAdapter(NNAdapter):
 
         super().__init__(clusterer, epochs, model, optimizer, verbose)
 
+    '''
+    GNN runs one forward pass on the entire graph, then selects the transformed embeddings for each triplet.
+    '''
     def learn(self, eval: TripletEval) -> list[float]:
         if not isinstance(eval, TripletEval):
             raise TypeError(
                 f"GNNAdapter.learn requires TripletEval, got {type(eval).__name__}"
             )
         if eval.loader is None:
+            if eval.dataset is not None and len(eval.dataset) == 0:
+                return []
             raise ValueError("TripletEval loader has not been initialized")
 
         x = eval.dataset.embeddings

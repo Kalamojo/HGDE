@@ -72,7 +72,16 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
         clusterer = make_clusterer(args, k)
         # Build the k-NN graph from the embeddings
         knn_graph = build_knn_graph(benchmark_data.embeddings, k=args.graph_k)
-        adapter = adapters.GNNAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, edge_index=knn_graph.edge_index, hidden_size=args.hidden_size, scaling_factor=args.scaling_factor, verbose=args.verbose)
+        adapter = adapters.GNNAdapter(
+            clusterer,
+            epochs=args.epochs,
+            learning_rate=args.lr,
+            embeddings=benchmark_data.embeddings,
+            edge_index=knn_graph.edge_index,
+            hidden_size=args.hidden_size,
+            scaling_factor=args.scaling_factor,
+            verbose=args.verbose,
+        )
     elif args.model == 'sae':
         clusterer = make_clusterer(args, k)
         adapter = adapters.SAEAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, key_features_size=args.key_features_size, verbose=args.verbose)
@@ -97,17 +106,22 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
         raise SystemExit('unrecognized eval; choose contrastive, triplet, or projection')
     return eval, adapter
 
+
+def run_clustering_benchmark(args, rounds, benchmark_data, k):
+    evaluator, adapter = make_parts(args, benchmark_data, k)
+    state = states.ClusterState(benchmark_data, evaluator, adapter, args.verbose)
+    metrics, best_metrics, best_iteration = state.full_recluster(rounds)
+    save_visualization_bundle(args, state)
+    return metrics, best_metrics, best_iteration, state.history
+
+
 '''
     runs pokemon color related benchmarks
 '''
 def pokemon_color_benchmark(args, rounds, colors, vector):
     db_path = repo_root / "data" / "pokemon_db"
     benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,'color',0.20,categories=colors,seed=args.seed)
-    eval, adapter = make_parts(args, benchmark_data, len(colors) if colors else None)
-    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
-    metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
-    save_visualization_bundle(args, benchmark)
-    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
+    return run_clustering_benchmark(args, rounds, benchmark_data, len(colors) if colors else None)
 
 '''
     runs pokemon color related benchmarks with multimodal vectors
@@ -115,11 +129,7 @@ def pokemon_color_benchmark(args, rounds, colors, vector):
 def pokemon_color_mixed_benchmark(args, rounds, colors, vector_list):
     db_path = repo_root / "data" / "pokemon_db"
     benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,'color',0.20,categories=colors,seed=args.seed)
-    eval, adapter = make_parts(args, benchmark_data, len(colors) if colors else None)
-    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
-    metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
-    save_visualization_bundle(args, benchmark)
-    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
+    return run_clustering_benchmark(args, rounds, benchmark_data, len(colors) if colors else None)
 
 '''
     runs pokemon non-color related benchmarks
@@ -127,11 +137,7 @@ def pokemon_color_mixed_benchmark(args, rounds, colors, vector_list):
 def pokemon_benchmark(args, rounds, labels, vector):
     db_path = repo_root / "data" / "pokemon_db"
     benchmark_data = benchmarks.PokemonBenchmark(db_path,vector,labels,0.20,seed=args.seed)
-    eval, adapter = make_parts(args, benchmark_data, len(benchmark_data.unique_labels))
-    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
-    metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
-    save_visualization_bundle(args, benchmark)
-    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metric
+    return run_clustering_benchmark(args, rounds, benchmark_data, len(benchmark_data.unique_labels))
 
 '''
     runs pokemon non-color related benchmarks with multimodal vectors
@@ -139,11 +145,7 @@ def pokemon_benchmark(args, rounds, labels, vector):
 def pokemon_mixed_benchmark(args, rounds, labels, vector_list):
     db_path = repo_root / "data" / "pokemon_db"
     benchmark_data = benchmarks.PokemonMixedBenchmark(db_path,vector_list,labels,0.20,seed=args.seed)
-    eval, adapter = make_parts(args, benchmark_data, len(benchmark_data.unique_labels))
-    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
-    metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
-    save_visualization_bundle(args, benchmark)
-    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metric
+    return run_clustering_benchmark(args, rounds, benchmark_data, len(benchmark_data.unique_labels))
 
 '''
     runs celeba benchmarks
@@ -151,11 +153,7 @@ def pokemon_mixed_benchmark(args, rounds, labels, vector_list):
 def celeba_benchmark(args, rounds, label):
     db_path = repo_root / "data" / "celeba_db"
     benchmark_data = benchmarks.CelebaBenchmark(db_path,'vector',label,0.20,seed=args.seed)
-    eval, adapter = make_parts(args, benchmark_data, 2)
-    benchmark = states.ClusterState(benchmark_data,eval,adapter,args.verbose)
-    metrics, best_metrics, best_iteration = benchmark.full_recluster(rounds)
-    save_visualization_bundle(args, benchmark)
-    return metrics, best_metrics, best_iteration, benchmark.history   # history: every round's metrics
+    return run_clustering_benchmark(args, rounds, benchmark_data, 2)
 
 '''
     saves the string after each benchmark in case of crashes
@@ -241,23 +239,22 @@ def main(rounds, save_file, args):
         the_string += '"benchmark17": ' + make_string(metrics, best_metrics, best_iteration, history, args, description='"runs celeba dataset and clusters by black hair"') + ',\n'
         save(save_file, the_string)
 
-# Default values of hyperparameters were chosen based off the results from multiple sweep tests from JayNet (results are in results/triplet_hyperparameters and results/triplet_sweep)
-if __name__ == "__main__":
+def parse_args(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True,
                         choices=["contrastive", "triplet", "projection", "classifier", "feedback_classifier", "gnn", "sae"],
-                        help="contrastive = user-weighted contrastive learning method; triplet = triplet learning method; projection = projection contrastive learning method; classifier = supervised NN baseline; feedback_classifier = pairwise NN baseline")
+                        help="contrastive = user-weighted contrastive learning method; triplet = triplet learning method; gnn = graph neural network; sae = sparse autoencoder; projection = projection contrastive learning method; classifier = supervised NN baseline; feedback_classifier = pairwise NN baseline")
     parser.add_argument("--eval", required=True, choices=["contrastive", "triplet", "projection"],
                         help="feedback format: contrastive pairs, triplets, or projection pairs")
-    parser.add_argument("--lr", type=float, default=0.003)
-    parser.add_argument("--epochs", type=int, default=10)
+    parser.add_argument("--lr", type=float)
+    parser.add_argument("--epochs", type=int)
     parser.add_argument("--rounds", type=int, default=10, help="the number of user corrections before stopping")
     parser.add_argument("--hidden_size", type=int, default=128)
     parser.add_argument("--dropout", type=float, default=0.1, help="used only in contrastive and projection")
-    parser.add_argument("--scaling_factor", type=float, default=0.05, help="scales the residual update for triplet and GNN models")
-    parser.add_argument("--batch_size", type=int, default=32)
+    parser.add_argument("--scaling_factor", type=float, help="scales the residual update for triplet and GNN models")
+    parser.add_argument("--batch_size", type=int)
     parser.add_argument("--l1_reg", type=float, default=0.0001, help="used only in contrastive and projection")
-    parser.add_argument("--preservation_weight", type=float, default=0.5, help="only used in triplet")
+    parser.add_argument("--preservation_weight", type=float, help="embedding preservation weight for triplet feedback")
     parser.add_argument("--save_file", required=True, help="The output file to save")
     parser.add_argument("--visualization_dir", type=Path, default=None,
                         help="Optional directory for aligned baseline/final embeddings and assignments, one bundle per benchmark")
@@ -266,11 +263,26 @@ if __name__ == "__main__":
     parser.add_argument("--clusterer", choices=['hdbscan', 'kmeans'], default=None, help="default: kmeans for benchmarks with a fixed number of classes (e.g. red/blue: k=2), else hdbscan")
     parser.add_argument("--k", type=int, default=None, help="override k for kmeans (default: the benchmark's number of classes)")
     parser.add_argument("--verbose", action='store_true', help="prints epoch progress")
-    parser.add_argument("--margin", type=float, default=0.2, help="the margin in the learning evals ")
+    parser.add_argument("--margin", type=float, help="the margin in the learning evals")
     parser.add_argument("--triplets_per_round", type=int, default=64)
     parser.add_argument("--normalize_embeddings", action='store_true')
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--graph_k", type=int, default=10, help="number of nearest neighbors used to build the GNN graph")
+    parser.add_argument("--graph_k", type=int, help="number of nearest neighbors used to build the GNN graph")
     parser.add_argument("--key_features_size", type=int, default=128, help="dimension size of key features encoding for the SAE method")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    if args.model == "gnn":
+        defaults = dict(graph_k=5, lr=0.0008, margin=0.25, preservation_weight=0.15,
+                        scaling_factor=0.2, batch_size=64, epochs=12)
+    else:
+        defaults = dict(graph_k=10, lr=0.003, margin=0.2, preservation_weight=0.5,
+                        scaling_factor=0.05, batch_size=32, epochs=10)
+    for name, value in defaults.items():
+        if getattr(args, name) is None:
+            setattr(args, name, value)
+    return args
+
+
+if __name__ == "__main__":
+    args = parse_args()
     main(args.rounds, args.save_file, args)

@@ -12,6 +12,7 @@ import torch
 
 from src.utils.clusterings import Clusterer, HDBSCANClusterer, KMeansClusterer
 from src.utils.data.datasets import ContrastiveDataset, TripletDataset
+from src.utils.graphs import build_knn_graph
 from src.utils.models.neural_nets import JayNet, JohnNet, SparseAutoencoder
 
 '''
@@ -51,6 +52,20 @@ def test_triplet_dataset_appends_examples_and_normalizes_embeddings():
     assert len(dataset) == 1
     assert torch.allclose(dataset.embeddings[0], torch.tensor([0.6, 0.8]))
     assert [item[key].item() for key in ("anchor_ind", "positive_ind", "negative_ind")] == [0, 1, 2]
+'''
+Tests that union keeps one-way neighbor choices and mutual keeps reciprocal choices.
+'''
+@pytest.mark.parametrize("symmetrize, expected_edges", [
+    ("union", [(0, 1), (1, 0), (1, 2), (2, 1)]),
+    ("mutual", [(0, 1), (1, 0)]),
+])
+def test_build_knn_graph_symmetrizes_neighbor_choices(symmetrize, expected_edges):
+    embeddings = np.array([[1.0, 0.0], [1.0, 0.1], [0.0, 1.0]])
+    graph = build_knn_graph(embeddings, k=1, symmetrize=symmetrize)
+
+    assert graph.num_nodes == 3
+    assert sorted(map(tuple, graph.edge_index.T)) == expected_edges
+
 
 '''
     tests to see that the output shapes are the expected shapes (same as input)
