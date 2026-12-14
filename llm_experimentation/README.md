@@ -60,8 +60,9 @@ Every method runs the same loop. A method is a `Strategy` with:
    move (an item clustered with an item of another true class), with up to 32 `(anchor, positive, negative)`
    triplets: positives from its own true class, negatives from that other class (picked by true class, not by
    cluster). Never uses held-out items; drawn from the eval's seeded rng. The runs in results/ were made
-   before src/utils switched to this rule, when positives came from the cluster the item should join and
-   negatives from its current cluster (their edits.json also has `target_cluster`).
+   with an earlier version (Benchmark.sample_triplets) that was also label-correct but picked the item
+   differently (one split from a classmate), took positives of its class only from the cluster it should
+   join and negatives of another class from its current cluster (their edits.json also has `target_cluster`).
    The LLM reads each as `item_A should be closer to item_P than to item_N`.
 4. **`update`**, then back to 2. Stops after `--rounds`, at `--goal-ari`, when nothing is left to fix,
    or when the strategy raises `StopRun` (e.g. `--max-usd`).
