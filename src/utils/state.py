@@ -14,6 +14,10 @@ import time
 
 
 class ClusterState:
+    """Base class for the full Human Guided Dynamic Embedding (HGDE) pipeline
+    
+    Runs the full loop simulating HGDE using embedding adaptater methods, benchmark datasets, and adaptation evaluations. Also tracks performance over the course of multiple rounds of guidance.
+    """
     def __init__(self, benchmark: Benchmark, eval: ClusterEval, adapter: EmbeddingAdapter, verbose: bool = True):
         self.benchmark = benchmark
         self.eval = eval

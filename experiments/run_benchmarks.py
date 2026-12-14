@@ -82,8 +82,11 @@ def make_parts(args, benchmark_data: benchmarks.Benchmark, k):
             scaling_factor=args.scaling_factor,
             verbose=args.verbose,
         )
+    elif args.model == 'sae':
+        clusterer = make_clusterer(args, k)
+        adapter = adapters.SAEAdapter(clusterer, epochs=args.epochs, learning_rate=args.lr, embeddings=benchmark_data.embeddings, hidden_size=args.hidden_size, key_features_size=args.key_features_size, verbose=args.verbose)
     else:
-        raise SystemExit('unrecognized model; choose contrastive, triplet, projection, classifier, or feedback_classifier or gnn')
+        raise SystemExit('unrecognized model; choose contrastive, triplet, projection, classifier, feedback_classifier, gnn or sae')
 
     if args.eval == 'contrastive':
         eval = evals.ContrastiveEval(batch_size=args.batch_size,
@@ -239,8 +242,8 @@ def main(rounds, save_file, args):
 def parse_args(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True,
-                        choices=["contrastive", "triplet", "projection", "classifier", "feedback_classifier", "gnn"],
-                        help="contrastive = user-weighted contrastive learning method; triplet = triplet learning method; gnn = graph neural network; projection = projection contrastive learning method; classifier = supervised NN baseline; feedback_classifier = pairwise NN baseline")
+                        choices=["contrastive", "triplet", "projection", "classifier", "feedback_classifier", "gnn", "sae"],
+                        help="contrastive = user-weighted contrastive learning method; triplet = triplet learning method; gnn = graph neural network; sae = sparse autoencoder; projection = projection contrastive learning method; classifier = supervised NN baseline; feedback_classifier = pairwise NN baseline")
     parser.add_argument("--eval", required=True, choices=["contrastive", "triplet", "projection"],
                         help="feedback format: contrastive pairs, triplets, or projection pairs")
     parser.add_argument("--lr", type=float)
@@ -264,8 +267,8 @@ def parse_args(argv=None):
     parser.add_argument("--triplets_per_round", type=int, default=64)
     parser.add_argument("--normalize_embeddings", action='store_true')
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--graph_k", type=int,
-                    help="number of nearest neighbors used to build the GNN graph")
+    parser.add_argument("--graph_k", type=int, help="number of nearest neighbors used to build the GNN graph")
+    parser.add_argument("--key_features_size", type=int, default=128, help="dimension size of key features encoding for the SAE method")
     args = parser.parse_args(argv)
 
     if args.model == "gnn":

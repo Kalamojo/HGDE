@@ -4,6 +4,17 @@ from typing import Optional
 
 
 class Predictions:
+    """Class for Human Guided Dynamic Embedding (HGDE) Adapter predictions
+    
+    Stores the labels, embeddings, and/or hints produced by the an embedding adaptation method
+
+    Consumers:
+
+    `EmbeddingAdapter` -> initialized by the class
+                       -> called when predictions are initially set up by `setup_predictions`
+                       -> called after final predictions are made with `predict`
+    `ClusterEval`      -> passed to `update` to provide the predicted labels necessary for sampling embedding reclustering suggestions
+    """
     def __init__(self):
         self.labels: Optional[NDArray[np.int_]] = None
         self.embeddings: Optional[NDArray[np.float64]] = None

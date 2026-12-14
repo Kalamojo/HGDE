@@ -15,6 +15,15 @@ from src.utils.predictions import Predictions
 
 
 class ClusterEval:
+    """Base class for evaluating Human Guided Dynamic Embedding (HGDE) Adaptation methods
+    
+    Implements the base sampling methods for simulating human reclustering suggestions. Also provides the datasets of training Adaptation methods in batches. Finally, provides specific loss functions for adaptation performance.
+
+    Consumers:
+
+    `EmbeddingAdapter` -> passed to `learn` for use of its dataloader, as well as its loss function, for adapter training
+    `ClusterState`     -> routed to `EmbeddingAdapter` class
+    """
     def __init__(
         self, batch_size, shuffle_data, seed: Optional[int]
     ):
