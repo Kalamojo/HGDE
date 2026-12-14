@@ -487,6 +487,9 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
         self.predictions.update_embeddings(benchmark.embeddings)
         return pred_labels
 
+'''
+Graph Neural Network Adapter
+'''
 class GNNAdapter(NNAdapter):
     def __init__(
             self, clusterer: Clusterer, epochs: int, learning_rate: float,
@@ -517,6 +520,9 @@ class GNNAdapter(NNAdapter):
 
         super().__init__(clusterer, epochs, model, optimizer, verbose)
 
+    '''
+    GNN runs one forward pass on the entire graph, then selects the transformed embeddings for each triplet.
+    '''
     def learn(self, eval: TripletEval) -> list[float]:
         if not isinstance(eval, TripletEval):
             raise TypeError(

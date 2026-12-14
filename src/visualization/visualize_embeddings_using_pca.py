@@ -1,13 +1,19 @@
-"""Create a PCA visualization from a result bundle directory.
+r"""Create a PCA visualization from a benchmark result bundle.
 
 The input directory must contain baseline_embeddings.npy, transformed_embeddings.npy,
 and assignments.csv. The script writes one PNG with baseline and transformed views;
 add ``--interactive`` to also write a combined interactive HTML page. Each view uses
 its own PCA basis. Outputs go into the input directory unless ``--output-dir`` is set.
 
-Run from the repo root:
-    python visualization/visualize_embeddings_using_pca.py --input-dir PATH_TO_RESULT_BUNDLE
-    python visualization/visualize_embeddings_using_pca.py --input-dir PATH_TO_RESULT_BUNDLE --interactive
+Here's an example of how to run a benchmark and then visualize the embeddings:
+
+  From the repo root, run the red-vs-blue image benchmark with visualization exports enabled.
+      python -m experiments.run_benchmarks --model gnn --eval triplet --benchmark1_only \
+          --save_file results/gnn_pca.json --visualization_dir results/gnn_vis
+
+  Pass the bundle directory printed after "Saved visualization data to" to the plotting script.
+      python src/visualization/visualize_embeddings_using_pca.py \
+          --input-dir results/gnn_vis/pokemon_image_vector_color_blue-red --interactive
 """
 
 from __future__ import annotations
@@ -26,7 +32,9 @@ PALETTE = ["#3584c5", "#a96e5c", "#64bdcf", "#d75c62", "#9d78c1", "#d6a448"]
 SEMANTIC_COLORS = {"blue": "#3182bd", "brown": "#8c564b", "green": "#2ca02c"}
 LABEL_COLORS = SEMANTIC_COLORS
 
-
+'''
+Pack PCA coordinates, labels, and axis information for the interactive plot.
+'''
 def build_view(name: str, coords: np.ndarray, labels: np.ndarray, clusters: np.ndarray, variance: np.ndarray) -> dict:
     return {
         "name": name,
@@ -38,7 +46,9 @@ def build_view(name: str, coords: np.ndarray, labels: np.ndarray, clusters: np.n
         ],
     }
 
-
+'''
+Render one HTML plot panel with its embedded data, legend, and tooltip.
+'''
 def view_section(view: dict) -> str:
     data = json.dumps(view, separators=(",", ":")).replace("</", "<\\/")
     view_id = "pca-" + view["name"].lower().replace(" ", "-")
@@ -76,6 +86,7 @@ SCRIPT = r'''<script>
   const ns = 'http://www.w3.org/2000/svg';
   const modeSelect = document.getElementById('color-mode');
   const views = [];
+  // Create an SVG element with the supplied attributes and optional text.
   const make = (tag, attrs, text) => {
     const el = document.createElementNS(ns, tag);
     for (const key of Object.keys(attrs)) el.setAttribute(key, attrs[key]);
@@ -92,6 +103,7 @@ SCRIPT = r'''<script>
     const axes = data.variance.map((v, i) => `PC${i + 1} (${v.toFixed(1)}%)`);
     const view = {yaw: -.72, pitch: .48, zoom: 1, projected: []};
     const colors = new Map();
+    // Rotate and scale a 3D PCA point into SVG coordinates, retaining its depth.
     function project(v) {
       const x = (v[0] - center[0]) / span, y = (v[1] - center[1]) / span, z = (v[2] - center[2]) / span;
       const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
@@ -100,6 +112,7 @@ SCRIPT = r'''<script>
       const scale = Math.min(720, 430) * 1.2 * view.zoom;
       return {x: 360 + px * scale, y: 215 - py * scale, depth};
     }
+    // Redraw the axes and depth-sorted points for the current view.
     function draw() {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       const half = span * .55;
@@ -138,6 +151,7 @@ SCRIPT = r'''<script>
     svg.addEventListener('wheel',e=>{e.preventDefault();view.zoom=Math.max(.45,Math.min(3.5,view.zoom*(e.deltaY<0?1.08:.92)));draw()},{passive:false});
     views.push({root, data, colors, draw});
   }
+  // Share colors across panels and rebuild each legend for the selected label type.
   function updateColorMode() {
     const mode = modeSelect.value;
     const allValues = [...new Set(views.flatMap(v => v.data.points.map(p => mode === 'cluster' ? p.cluster : p.label)))];
@@ -172,7 +186,9 @@ SCRIPT = r'''<script>
 })();
 </script>'''
 
-
+'''
+Write a self-contained HTML page with both scatter plots.
+'''
 def write_page(path: Path, title: str, views: list[dict]) -> None:
     content = "".join(view_section(v) for v in views)
     page = (
@@ -190,7 +206,9 @@ def write_page(path: Path, title: str, views: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page, encoding="utf-8")
 
-
+'''
+Save side-by-side 3D scatter plots colored by ground-truth label.
+'''
 def write_static_pngs(
     output_dir: Path,
     baseline: np.ndarray,
@@ -208,6 +226,7 @@ def write_static_pngs(
         fig.add_subplot(1, 2, 2, projection="3d"),
     ]
     for ax, name, embeddings in zip(axes, ("Baseline", "Transformed"), (baseline, transformed)):
+        # Fit PCA separately to this embedding set and project each row onto its first three components.
         pca = PCA(n_components=3)
         coordinates = pca.fit_transform(embeddings)
         for i, label in enumerate(categories):
@@ -282,6 +301,7 @@ def main() -> None:
         parser.error(f"interactive output requires assignment columns: {missing}")
 
     names = assignments["name"].astype(str).to_numpy() if "name" in assignments else np.array([f"row {i}" for i in range(len(labels))])
+    # Fit separate PCA bases and use each one to project its embeddings for the interactive view.
     baseline_pca = PCA(n_components=3).fit(baseline)
     transformed_pca = PCA(n_components=3).fit(transformed)
     baseline_view = build_view("Baseline", baseline_pca.transform(baseline), labels,

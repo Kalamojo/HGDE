@@ -240,7 +240,7 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True,
                         choices=["contrastive", "triplet", "projection", "classifier", "feedback_classifier", "gnn"],
-                        help="contrastive = user-weighted contrastive learning method; triplet = triplet learning method; projection = projection contrastive learning method; classifier = supervised NN baseline; feedback_classifier = pairwise NN baseline")
+                        help="contrastive = user-weighted contrastive learning method; triplet = triplet learning method; gnn = graph neural network; projection = projection contrastive learning method; classifier = supervised NN baseline; feedback_classifier = pairwise NN baseline")
     parser.add_argument("--eval", required=True, choices=["contrastive", "triplet", "projection"],
                         help="feedback format: contrastive pairs, triplets, or projection pairs")
     parser.add_argument("--lr", type=float)

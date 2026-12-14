@@ -107,10 +107,13 @@ class SparseAutoencoder(nn.Module):
         adaptation = self.key_adapter(key_features)
         return encoded, adaptation, decoded
 
-
+'''
+Architecture of the graph neural network model
+'''
 class GraphNeuralNet(torch.nn.Module):
     def __init__(self, dimensions: int, hidden_size: int = 128, scaling_factor: float = 0.2):
         super().__init__()
+        # The GraphSAGE convolutional layers are used to aggregate information from neighboring nodes in the graph.
         self.conv1 = SAGEConv(dimensions, hidden_size)
         self.conv2 = SAGEConv(hidden_size, dimensions)
         self.scaling_factor = scaling_factor
@@ -118,4 +121,5 @@ class GraphNeuralNet(torch.nn.Module):
     def forward(self, x, edge_index) -> torch.Tensor:
         update = self.conv1(x, edge_index).relu()
         update = self.conv2(update, edge_index)
+        # The residual connection is added to the original input, scaled by a factor to control the influence of the update.
         return F.normalize(x + self.scaling_factor * update, dim=-1)
