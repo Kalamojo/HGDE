@@ -1,5 +1,81 @@
 # Human-Guided Dynamic Embeddings
 
+## Project Structure
+
+```bash
+.
+├── data
+│   ├── celeba_db
+│   ├── ground_truth_visual.npy
+│   ├── pokemon_data
+│   │   ├── failures.jsonl
+│   │   ├── images
+│   │   ├── manifest.jsonl
+│   │   ├── metadata.jsonl
+│   │   └── pokemon_pages.json
+│   └── pokemon_db
+├── experiments
+│   ├── run_benchmarks.py
+│   └── single_eval.py
+├── llm_experimentation
+│   ├── check_models.py
+│   ├── compare_results.py
+│   ├── llm_cluster
+│   │   ├── data.py
+│   │   ├── direct_strategy.py
+│   │   ├── harness.py
+│   │   ├── __init__.py
+│   │   ├── llm.py
+│   │   ├── open_strategy.py
+│   │   └── schema_strategy.py
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── run_experiment.py
+│   └── summarize_methods.py
+├── README.md
+├── results
+│   ├── final_results
+│   ├── final_vis
+│   └── llm_experimentation
+├── src
+│   ├── __init__.py
+│   ├── preprocessing
+│   │   ├── embed_pokemon.py
+│   │   └── scrape_bulbapedia.py
+│   ├── utils
+│   │   ├── adapters.py
+│   │   ├── clusterings.py
+│   │   ├── data
+│   │   │   ├── benchmarks.py
+│   │   │   └── datasets.py
+│   │   ├── eval.py
+│   │   ├── graphs.py
+│   │   ├── metrics.py
+│   │   ├── modality.py
+│   │   ├── models
+│   │   │   ├── llm.py
+│   │   │   └── neural_nets.py
+│   │   ├── predictions.py
+│   │   └── state.py
+│   └── visualization
+│       └── visualize_embeddings_using_pca.py
+└── tests
+    ├── llm_experimentation
+    │   ├── conftest.py
+    │   ├── helpers.py
+    │   ├── integration
+    │   │   └── test_end_to_end.py
+    │   ├── README.md
+    │   └── unit
+    ├── test_adapters.py
+    ├── test_benchmarks.py
+    ├── test_classification_adapters.py
+    ├── test_core_utils.py
+    ├── test_evaluation.py
+    ├── test_metrics.py
+    └── test_state.py
+```
+
 # Research Problem
 When working with large datasets, oftentimes only limited subsets of the data are actually needed for a given task. If desired labels do not already exist, then it can be quite difficult to retrieve or organize by certain attributes.
 Clustering is often the most simple way to create partitions of such data, but it comes with limitations. Most methods are unsupervised, and so it’s often difficult or impossible to tailor clustering towards desired objectives for a given user, outside of hard must-link and cannot-link constraints. If users have vague groupings in mind, and especially if they’re dealing with large amounts of data, cluster adaptation becomes quite a daunting task.

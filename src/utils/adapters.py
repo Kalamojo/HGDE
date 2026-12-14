@@ -23,6 +23,15 @@ from src.utils.predictions import Predictions
 
 
 class EmbeddingAdapter:
+    """Base class for Human Guided Dynamic Embedding (HGDE) Adapation methods
+    
+    Takes a collection of datapoints and transforms them into representations that ideally naturally partition into desired clusters. Each method is designed to learn these representations with minimal examples of items that should be together, or should be apart.
+
+    Consumers:
+
+    `ClusterState` -> used as the main manipulator of HGDE state
+                   -> powers all metrics
+    """
     def __init__(self, verbose: bool):
         self.verbose = verbose
         self.predictions = Predictions()

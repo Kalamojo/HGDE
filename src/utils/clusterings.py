@@ -6,6 +6,15 @@ from typing import Optional
 
 
 class Clusterer:
+    """Base Class for clustering embedding data
+    
+    Performs unsupervised clustering of lists of data embeddings, returning the labels of resulting clusters.
+
+    Consumers:
+
+    `NNAdapter:EmbeddingAdapter` -> called on initial embeddings to provide first predicted labels in `setup_predictions`
+                                 -> used to produce prediction labels given adapted embeddings in `predict`
+    """
     def __init__(self, method: ClusterMixin):
         self.method = method
 
