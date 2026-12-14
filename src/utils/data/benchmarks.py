@@ -12,6 +12,18 @@ from src.utils.models.llm import Item
 
 
 class Benchmark:
+    """Base class for sourcing data for Human Guided Dynamic Embeddings (HGDE) Benchmarks
+    
+    Loads pre-prepared LanceDB vector databases. Takes options for the path of a database, the label and vector columns to be used, and specific categories to be filtered.
+
+    Consumers:
+
+    `ClusterEval`      -> passed to `setup_data` to provide initial data for datasets
+                       -> passed to `update` to provide the true labels necessary for sampling embedding reclustering suggestions
+    `EmbeddingAdapter` -> passed to `setup_predictions` to provide initial embeddings/items for primary predictions
+    `ClusterState`     -> routed to the `ClusterEval` and `EmbeddingAdapter` classes for setup
+                       -> used for various metrics logging
+    """
     def __init__(
         self, db_path: Path, table_name: str, label_col: str,
         categories: Optional[list[str]] = None

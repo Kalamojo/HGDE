@@ -50,6 +50,7 @@ class JayNet(nn.Module):
         out = x + self.scaling_factor * F.sigmoid(x_adj)
         return F.normalize(out, p=2, dim=1)
 
+# SparseAutoencoder Adapater model. Reserves a key portion of intermediate encodings to be used to create embedding adapatations
 class SparseAutoencoder(nn.Module):
     def __init__(self, dimensions: int, hidden_size: int = 5488, key_features_size: int = 16, xavier_norm_init=True):
         super().__init__()
