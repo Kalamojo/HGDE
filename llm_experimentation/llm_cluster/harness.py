@@ -191,7 +191,7 @@ class Harness:
             if fb is None:
                 stop_reason = "no remaining label/cluster disagreement"
                 break
-            anchor, target_cluster, new_triplets = fb
+            anchor, new_triplets = fb
             before = satisfied(E, new_triplets)          # share of the new hints satisfied before the update
             try:
                 state, changes = strat.update(state, RoundInput(r, new_triplets, list(self.all_triplets), E, pred,
@@ -208,9 +208,9 @@ class Harness:
                                  **strat.log_columns(state)})
             it = self.items[anchor]
             self.edits.append({"round": r, "anchor_index": int(anchor), "anon_id": it.anon_id, "name": it.name,
-                               "target_label": it.label, "target_cluster": target_cluster, "changes": changes})
+                               "target_label": it.label, "changes": changes})
             self.save(state, V, r, baseline, pred)
-            self.report(self.history[-1], f"{it.name} (to cluster {target_cluster}), {strat.summary(state, changes)}")
+            self.report(self.history[-1], f"{it.name} ({it.label}), {strat.summary(state, changes)}")
         print(f"Stopped: {stop_reason}")
         (self.out / "stop_reason.txt").write_text(stop_reason, encoding="utf-8")
 

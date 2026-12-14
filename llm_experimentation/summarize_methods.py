@@ -44,12 +44,12 @@ def main(argv=None):
     print(f"{cfg['model_id']} | strategy={cfg['strategy']} | inputs={cfg['inputs']} | drafts/round={cfg['drafts']}")
     print(f"\nRound 0: test ARI {float(hist[0]['test_ari']):.3f}\n  approach: {state(0)['approach']}")
     # one block per round. "all/new" = share of all hints so far / of this round's hints satisfied;
-    # runs saved before the move to src/utils feedback have feedback_type instead of target_cluster
+    # (<class>) after the anchor = its true class (the class its positives P come from)
     for e in edits:
         r, ch = e["round"], e["changes"]
         drafts = ", ".join(f"d{x['draft']} {pct(x['sat_all'])}/{pct(x['sat_new'])}" for x in ch.get("drafts", [])) or "none"
         before = ch.get("satisfied_before", {})
-        print(f"\nRound {r}: anchor {e['name']} (to cluster {e.get('target_cluster', e.get('feedback_type'))}) | test ARI {float(hist[r]['test_ari']):.3f} | "
+        print(f"\nRound {r}: anchor {e['name']} ({e.get('target_label')}) | test ARI {float(hist[r]['test_ari']):.3f} | "
               f"hints satisfied all/new: before {pct(before.get('all'))}/{pct(before.get('new'))}, "
               f"after {pct(hist[r]['all_triplets_satisfied'])}/{pct(hist[r]['new_triplets_after'])}")
         print(f"  drafts tested (all/new): {drafts} | committed: {ch.get('committed')}")
