@@ -91,7 +91,7 @@ def gnn_case():
     return benchmark, graph, adapter
 
 '''
- Verify that prediction passes the graph to the model and clusters the model's output.
+ tests that prediction passes the graph to the model and clusters the model's output.
 '''
 def test_gnn_predict_clusters_model_output(gnn_case, monkeypatch):
     benchmark, graph, adapter = gnn_case
@@ -115,7 +115,7 @@ def test_gnn_predict_clusters_model_output(gnn_case, monkeypatch):
 
 
 '''
- Verify that the adapter gives the triplet loss the requested rows from the model output.
+ tests that the adapter gives the triplet loss the requested rows from the model output.
 '''
 def test_gnn_learn_passes_the_selected_triplet_rows_to_the_loss(gnn_case, monkeypatch):
     benchmark, _, adapter = gnn_case
@@ -137,7 +137,7 @@ def test_gnn_learn_passes_the_selected_triplet_rows_to_the_loss(gnn_case, monkey
     torch.testing.assert_close(negative, transformed[3:4])
 
 '''
-    Verify that an initialized round with zero feedback skips the optimizer step.
+    tests that an initialized round with zero feedback skips the optimizer step.
 '''
 def test_gnn_learn_skips_an_empty_feedback_round(gnn_case, monkeypatch):
     benchmark, _, adapter = gnn_case
@@ -154,7 +154,7 @@ def test_gnn_learn_skips_an_empty_feedback_round(gnn_case, monkeypatch):
     step.assert_not_called()
 
 '''
-    Verify that the adapter rejects malformed edge arrays and invalid node IDs.
+    tests that the adapter rejects malformed edge arrays and invalid node IDs.
 '''
 @pytest.mark.parametrize("edge_index, error", [
     pytest.param([0, 1], "edge_index must have shape", id="wrong-shape"),
