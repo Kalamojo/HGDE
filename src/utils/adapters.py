@@ -113,11 +113,12 @@ class JohnAdapter(NNAdapter):
         if embeddings is None:
             raise ValueError("Embedding dimensions must be known to create Adapter")
         
-        model = JohnNet(embeddings.shape[1], hidden_size, dropout)
+        model = JohnNet(embeddings.shape[1], hidden_size, dropout) # MLP with architecture described in paper
         optimizer = optim.Adam(model.parameters(), lr=learning_rate)
         self.l1_reg = l1_reg
         super().__init__(clusterer, epochs, model, optimizer, verbose)
 
+    # use l1 norm to push unimportant features to 0
     def penalty(self) -> torch.Tensor:
         l1_norm = sum(p.abs().sum() for name, p in self.model.named_parameters() if 'bias' not in name)
         return self.l1_reg * l1_norm
@@ -144,6 +145,7 @@ class ProjectionAdapter(NNAdapter):
         self.l1_reg = l1_reg
         super().__init__(clusterer, epochs, model, optimizer, verbose)
 
+    # Scale each embedding to unit length; clamp the norm to avoid division by zero.
     @staticmethod
     def normalize(x: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
         norm = torch.linalg.vector_norm(x, dim=-1, keepdim=True)
@@ -151,12 +153,14 @@ class ProjectionAdapter(NNAdapter):
 
     def embed_call(self, embeddings: torch.Tensor, ind1: torch.Tensor,
                    ind2: torch.Tensor, closer: torch.Tensor) -> torch.Tensor:
-        """Build a generalizable linear feature projection from pairwise feedback."""
+        """Apply pairwise feedback to a learned linear projection and encode both items."""
+        # Start with the identity matrix so feedback changes embeddings only when applied.
         if self.projection_matrix is None:
             self.projection_matrix = torch.eye(
                 embeddings.shape[1], device=embeddings.device, dtype=embeddings.dtype
             )
 
+        # Projection updates do not require gradients and only need to run once per feedback.
         with torch.no_grad():
             for first, second, is_closer in zip(ind1, ind2, closer):
                 i = int(first.item())
@@ -166,7 +170,7 @@ class ProjectionAdapter(NNAdapter):
                 if i == j or key in self._applied_directions:
                     continue
 
-                # Keep the feature direction rather than a pair-specific embedding change.
+                # A sum emphasizes shared features; a difference emphasizes discriminating features.
                 if positive:
                     direction = embeddings[i] + embeddings[j]
                 else:
@@ -177,19 +181,23 @@ class ProjectionAdapter(NNAdapter):
                 if not torch.isfinite(norm) or norm.item() < 1e-6:
                     continue
 
-                # Gram-Schmidt prevents duplicate feedback from repeatedly changing the same feature.
+                # Remove components parallel to earlier directions, preventing duplicate feedback
+                # from reinforcing the same feature more than once.
                 for existing in self._direction_units:
                     unit = unit - torch.dot(unit, existing) * existing
                 unit = self.normalize(unit)
                 if torch.linalg.vector_norm(unit).item() < 1e-6:
                     continue
 
+                # Add positive-feedback features or subtract negative-feedback features
+                # by updating the corresponding rank-one projection.
                 sign = 1.0 if positive else -1.0
                 self.projection_matrix = self.projection_matrix + sign * torch.outer(unit, unit)
                 self._direction_units.append(unit.detach().clone())
                 self._applied_directions.add(key)
                 self.directions += 1
 
+        # Project all embeddings, normalize them, and pass each pair through the neural model.
         if self.projection_matrix is None:
             projected = embeddings
         else:
@@ -199,10 +207,12 @@ class ProjectionAdapter(NNAdapter):
         return self.model(self.projections[ind1]), self.model(self.projections[ind2])
 
     def penalty(self) -> torch.Tensor:
+        # Sum absolute, non-bias model weights so L1 regularization can encourage sparsity.
         l1_norm = sum(p.abs().sum() for name, p in self.model.named_parameters() if 'bias' not in name)
         return self.l1_reg * l1_norm
 
     def predict(self, benchmark: EmbeddingBenchmark) -> NDArray[np.int_]:
+        # Convert benchmark embeddings to tensors and apply the same learned projection used in training.
         original_embeddings = torch.from_numpy(benchmark.embeddings)
         if self.projection_matrix is None:
             embeddings = original_embeddings
@@ -210,6 +220,7 @@ class ProjectionAdapter(NNAdapter):
             matrix = self.projection_matrix.to(original_embeddings.device)
             embeddings = self.normalize(original_embeddings @ matrix.T)
 
+        # Run inference, then cluster and cache the resulting embeddings.
         self.model.eval()
         embeddings = self.model(embeddings).detach().numpy()
         new_pred_labels = self.clusterer.run(embeddings)
@@ -298,14 +309,21 @@ class SAEAdapter(NNAdapter):
     Neural-network supervised baseline trained on the benchmark's non-test labels.
 '''
 class SupervisedClassifierAdapter(EmbeddingAdapter):
-    """MLP classifier trained on the benchmark's non-test labels."""
+    """MLP classifier trained on the benchmark's non-test labels.
+
+    This adapter provides a supervised baseline: it converts the benchmark's
+    string labels to class IDs, trains an MLP on embeddings outside the test
+    set, and predicts a class for every embedding in the benchmark.
+    """
 
     def __init__(self, epochs: int = 100, learning_rate: float = 1e-3,
                  hidden_size: int = 256, verbose: bool = True):
         super().__init__(verbose)
+        # Training duration and the size of the MLP's hidden layers.
         self.epochs = epochs
         self.learning_rate = learning_rate
         self.hidden_size = hidden_size
+        # Populated once setup_predictions builds and trains the model.
         self.classifier: Optional[nn.Module] = None
         self.optimizer: Optional[optim.Optimizer] = None
 
@@ -313,8 +331,12 @@ class SupervisedClassifierAdapter(EmbeddingAdapter):
         if benchmark.embeddings is None:
             raise ValueError("Benchmark embeddings must be initialized to setup Adapter predictions")
 
+        # CrossEntropyLoss requires integer class IDs instead of string labels.
         label_to_id = {label: index for index, label in enumerate(benchmark.unique_labels)}
         labels = np.asarray([label_to_id[label] for label in benchmark.true_labels], dtype=np.int64)
+
+        # Train only on non-test items when a test mask is available, while
+        # retaining support for benchmarks that do not define a test split.
         test_mask = getattr(benchmark, "test_mask", None)
         train_mask = np.ones(len(labels), dtype=bool) if test_mask is None else ~test_mask
         if not np.any(train_mask):
@@ -326,6 +348,8 @@ class SupervisedClassifierAdapter(EmbeddingAdapter):
         train_labels = torch.as_tensor(labels[train_mask], dtype=torch.long)
         n_classes = len(benchmark.unique_labels)
         input_size = benchmark.embeddings.shape[1]
+
+        # The network maps each embedding to one logit per benchmark class.
         self.classifier = nn.Sequential(
             nn.Linear(input_size, self.hidden_size),
             nn.ReLU(),
@@ -335,6 +359,7 @@ class SupervisedClassifierAdapter(EmbeddingAdapter):
         )
         self.optimizer = optim.Adam(self.classifier.parameters(), lr=self.learning_rate)
 
+        # Optimize the classifier with full-batch cross-entropy training.
         self.classifier.train()
         criterion = nn.CrossEntropyLoss()
         for _ in range(self.epochs):
@@ -342,9 +367,12 @@ class SupervisedClassifierAdapter(EmbeddingAdapter):
             loss = criterion(self.classifier(train_embeddings), train_labels)
             loss.backward()
             self.optimizer.step()
+
+        # Generate and store predictions for the complete benchmark.
         self.predict(benchmark)
 
     def learn(self, eval: ClusterEval) -> list[float]:
+        # This baseline learns only during setup and does not perform feedback updates.
         _ = eval
         return []
 
@@ -357,7 +385,10 @@ class SupervisedClassifierAdapter(EmbeddingAdapter):
         embeddings = torch.as_tensor(benchmark.embeddings, dtype=torch.float32)
         self.classifier.eval()
         with torch.no_grad():
+            # The highest-logit class becomes the predicted integer label.
             pred_labels = self.classifier(embeddings).argmax(dim=1).cpu().numpy().astype(np.int_)
+
+        # Keep both the labels and source embeddings available to downstream code.
         self.predictions.update_labels(pred_labels)
         self.predictions.update_embeddings(benchmark.embeddings)
         return pred_labels
@@ -375,10 +406,13 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
         self.epochs = epochs
         self.learning_rate = learning_rate
         self.hidden_size = hidden_size
+        # Preserve the number of clusters implied by the benchmark labels.
         self.n_clusters: Optional[int] = None
+        # The MLP predicts whether a pair of embeddings belongs together.
         self.classifier: Optional[nn.Module] = None
         self.optimizer: Optional[optim.Optimizer] = None
         self.is_fitted = False
+        # Store embeddings once so later feedback can be converted into pair features.
         self.embedding_matrix: Optional[NDArray[np.float64]] = None
 
     def setup_predictions(self, benchmark: EmbeddingBenchmark):
@@ -387,6 +421,7 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
         if len(benchmark.unique_labels) < 2:
             raise ValueError("At least two benchmark classes are required for hierarchical clustering")
 
+        # Establish the target cluster count and a baseline clustering before feedback arrives.
         self.n_clusters = len(benchmark.unique_labels)
         self.embedding_matrix = benchmark.embeddings
         pred_labels = self.clusterer.run(benchmark.embeddings)
@@ -397,6 +432,7 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
     def _pair_features(
         embeddings: NDArray[np.float64], pairs: NDArray[np.int_]
     ) -> NDArray[np.float64]:
+        # Absolute differences capture dissimilarity and elementwise products capture similarity.
         first = embeddings[pairs[:, 0]]
         second = embeddings[pairs[:, 1]]
         return np.concatenate((np.abs(first - second), first * second), axis=1)
@@ -406,6 +442,7 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
         if dataset is None or self.embedding_matrix is None:
             raise ValueError("Feedback data must be initialized before training the classifier")
 
+        # Convert user feedback into pair indices and binary labels: 1 means similar, 0 means different.
         if isinstance(dataset, ContrastiveDataset):
             pairs = [(first, second) for first, second, _ in dataset.pairs]
             targets = [int(closer) for _, _, closer in dataset.pairs]
@@ -413,6 +450,7 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
             pairs = []
             targets = []
             for anchor, positive, negative in dataset.triplets:
+                # Each triplet adds one positive pair and one negative pair for the MLP.
                 pairs.extend(((anchor, positive), (anchor, negative)))
                 targets.extend((1, 0))
         else:
@@ -423,15 +461,18 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
 
         pair_indices = np.asarray(pairs, dtype=np.int_)
         pair_labels = np.asarray(targets, dtype=np.int_)
+        # Training requires examples from both classes; otherwise the baseline clustering remains unchanged.
         if np.unique(pair_labels).size < 2:
             if self.verbose and not self.is_fitted:
                 print("Pairwise classifier needs both same- and different-class feedback; keeping the current clustering.")
             return []
 
+        # Build fixed-length features from every feedback pair for neural-network training.
         features = np.asarray(self._pair_features(self.embedding_matrix, pair_indices), dtype=np.float32)
         feature_tensor = torch.as_tensor(features)
         label_tensor = torch.as_tensor(pair_labels, dtype=torch.long)
         if self.classifier is None:
+            # Create a small MLP on the first training call, with two similarity outputs.
             self.classifier = nn.Sequential(
                 nn.Linear(features.shape[1], self.hidden_size),
                 nn.ReLU(),
@@ -458,12 +499,15 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
             raise ValueError("Benchmark embeddings must be initialized to make predictions")
         if self.n_clusters is None or self.predictions.labels is None:
             raise ValueError("Adapter predictions must be initialized before calling predict")
+        # Before enough feedback is available, retain the adapter's original clustering.
         if not self.is_fitted or self.classifier is None:
             return self.predictions.labels
 
         embeddings = benchmark.embeddings
         n_items = len(embeddings)
+        # Initialize a symmetric pairwise matrix; the diagonal represents each item with itself.
         similarities = np.eye(n_items, dtype=np.float64)
+        # Process each row in chunks to limit temporary memory usage for large datasets.
         chunk_size = 4096
         self.classifier.eval()
         for first in range(n_items - 1):
@@ -474,11 +518,13 @@ class PairwiseClassifierAdapter(EmbeddingAdapter):
                 pairs = np.column_stack((first_indices, second_indices))
                 features = np.asarray(self._pair_features(embeddings, pairs), dtype=np.float32)
                 with torch.no_grad():
+                    # Class 1 probability is the learned similarity score for each item pair.
                     probabilities = torch.softmax(self.classifier(torch.as_tensor(features)), dim=1)
                     scores = probabilities[:, 1].cpu().numpy()
                 similarities[first, second_indices] = scores
                 similarities[second_indices, first] = scores
 
+        # Agglomerative clustering expects distances, so invert the predicted similarities.
         distances = np.clip(1.0 - similarities, 0.0, 1.0)
         pred_labels = AgglomerativeClustering(
             n_clusters=self.n_clusters, metric="precomputed", linkage="average"

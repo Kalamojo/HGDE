@@ -149,15 +149,20 @@ class ContrastiveEval(ClusterEval):
         if self.dataset.pred_labels is None:
             raise ValueError("Dataset labels must be initialized to call eval loss")
 
+        # ind1 contains the indices of the first item in each pair, ind2 contains the second and
+        # closer is a list of True or False depending on if the pairs should be closer or not
         ind1, ind2, closer = batch["ind1"], batch["ind2"], batch["closer"]
         item1 = self.dataset.embeddings[ind1]
         item2 = self.dataset.embeddings[ind2]
         label1 = self.dataset.pred_labels[ind1]
         label2 = self.dataset.pred_labels[ind2]
+        # unconstrained are all the embeddings after a pass through the current model
         unconstrained = self.dataset.unconstrained
         pred_labels = self.dataset.pred_labels
         item1_out, item2_out = embed_call(item1), embed_call(item2)
 
+        # To avoid redundant feedback, goal oriented means if we have already satisfied this constraint
+        # then we do not need to learn it again so it is passed
         if goal_oriented:
             goal = [bool(l1 == l2) == bool(c) for l1, l2, c in zip(label1, label2, closer)]
         else:
@@ -171,6 +176,7 @@ class ContrastiveEval(ClusterEval):
 
         indices = None
         distance = None
+        # calculates the distance for constrained pairs
         if non_goal_indices:
             indices = torch.tensor(non_goal_indices, device=item1_out.device)
             distance = torch.linalg.vector_norm(
@@ -179,6 +185,7 @@ class ContrastiveEval(ClusterEval):
         
         unconstrained_loss_mean = 0
 
+        # iterates through the non-specified pairs
         if self.unconstrained_weight > 0:
             unconstrained_loss = []
             for uncon in range(len(unconstrained)):
@@ -199,7 +206,7 @@ class ContrastiveEval(ClusterEval):
                         unconstrained_loss.append(uncon_weight * F.relu(self.margin - distance2).square())
             if unconstrained_loss:
                 unconstrained_loss_mean = torch.stack(unconstrained_loss).mean()
-        
+
         if non_goal_indices:
             non_goal_closer = closer.index_select(0, indices)
             loss = torch.where(
@@ -210,7 +217,7 @@ class ContrastiveEval(ClusterEval):
         else:
             loss = item1_out.sum() * 0
 
-        final_loss = loss.mean() + self.unconstrained_weight * unconstrained_loss_mean
+        final_loss = loss.mean() + self.unconstrained_weight * unconstrained_loss_mean # l1 loss is added later
         return final_loss
 
     def render_batch(self, batch: dict[str, torch.Tensor]) -> list[str]:
@@ -242,6 +249,7 @@ class ContrastiveProjectionEval(ContrastiveEval):
                 self, batch: dict[str, torch.Tensor],
                 embed_call: Callable[[torch.Tensor], torch.Tensor],
         ) -> torch.Tensor:
+            # similar to contrastive loss
             ind1, ind2, closer = batch["ind1"], batch["ind2"], batch["closer"]
             item1 = self.dataset.embeddings[ind1]
             item2 = self.dataset.embeddings[ind2]
@@ -268,7 +276,8 @@ class ContrastiveProjectionEval(ContrastiveEval):
 
                 # Vectorize over unconstrained items and contrastive pairs.
                 projection = unconstrained @ directions.T  # [unconstrained, pairs]
-                positive1 = projection > 0
+                positive1 = projection > 0 # if the projection is positive that it is positive for item 1
+                # positive2 is true if the projection is positive and closer is true
                 positive2 = positive1.T & closer.unsqueeze(1)
 
                 distance1 = torch.cdist(item1_out, unconstrained)
