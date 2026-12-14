@@ -523,6 +523,8 @@ class GNNAdapter(NNAdapter):
                 f"GNNAdapter.learn requires TripletEval, got {type(eval).__name__}"
             )
         if eval.loader is None:
+            if eval.dataset is not None and len(eval.dataset) == 0:
+                return []
             raise ValueError("TripletEval loader has not been initialized")
 
         x = eval.dataset.embeddings
