@@ -51,7 +51,7 @@ def test_neural_embedding_adapters_setup_and_predict(adapter_type):
             clusterer, 1, 1e-3, benchmark.embeddings,
             hidden_size=6, key_features_size=2, verbose=False,
         )
-        expected_dimensions = 2
+        expected_dimensions = 3
     elif adapter_type is JayAdapter:
         adapter = adapter_type(
             clusterer, 1, 1e-3, benchmark.embeddings, hidden_size=6, verbose=False
@@ -200,7 +200,7 @@ def test_sae_adapter_emits_and_resets_its_cumulative_penalty():
     encoded = adapter.embed_call(torch.as_tensor(benchmark.embeddings))
     penalty = adapter.penalty()
 
-    assert encoded.shape == (4, 2)
+    assert encoded.shape == (4, 3)
     assert torch.isfinite(penalty)
     assert penalty.item() >= 0
     assert adapter.penalty() == 0

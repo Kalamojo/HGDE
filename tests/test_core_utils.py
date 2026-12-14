@@ -79,8 +79,9 @@ def test_neural_networks_preserve_batch_shape_and_normalize_outputs():
         assert output.shape == embeddings.shape
         assert torch.allclose(torch.linalg.vector_norm(output, dim=1), torch.ones(4), atol=1e-5)
 
-    encoded, decoded = SparseAutoencoder(3, hidden_size=6, key_features_size=2)(embeddings)
+    encoded, adaption, decoded = SparseAutoencoder(3, hidden_size=6, key_features_size=2)(embeddings)
     assert encoded.shape == (4, 6)
+    assert adaption.shape == embeddings.shape
     assert decoded.shape == embeddings.shape
 
 '''
